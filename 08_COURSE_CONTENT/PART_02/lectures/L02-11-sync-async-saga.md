@@ -42,6 +42,8 @@ Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 Use synchronous REST where the caller needs an immediate decision: order to inventory reserve/release and order to payment authorize/capture. Use events for side effects: audit, notification, analytics, invoice events. Checkout is an order-service orchestrated saga because explicit sequencing, timeout and compensation need one coordinator.
 
+Command/query separation: a command changes state and needs an explicit result (reserve stock, authorize payment); a query reads a projection without changing state (GET products, GET orders). API composition is used only where an immediate read requires combining a small number of service responses; it must not become a hidden shared database. Read models are eventually consistent: the analytics API is updated by Flink after events, not synchronously on the checkout request. One aggregate has one writer; cross-service reads use APIs or event-derived snapshots.
+
 ## Exact implementation steps
 
 1. Read ADR-0003 decision rules.
@@ -49,6 +51,8 @@ Use synchronous REST where the caller needs an immediate decision: order to inve
 3. Classify five interactions as sync or async.
 4. Compare orchestration vs choreography for checkout.
 5. Identify where compensation occurs.
+6. Label each endpoint as command or query and explain why `analytics-service` is a read model, not a command service.
+7. Explain API composition for a checkout read: order data is fetched from order-service; product snapshots or catalogue API supply display fields; no cross-service SQL join.
 
 ## Full code references
 
@@ -76,7 +80,7 @@ sed -n "/## Decision/,/## Consequences/p" 02_ARCHITECTURE/adr/ADR-0004-event-con
 
 ## Spoken narration
 
-The big integration question is not which style is modern; it is what answer the caller needs and what failure we can tolerate. Checkout needs an immediate answer, so order-service calls inventory and payment synchronously and compensates if a later step fails. Audit, notification and analytics must not block the shopper, so they consume events asynchronously. This is why the course teaches both REST and events together. Each style is used for a reason, not as a fashion choice.
+The big integration question is not which style is modern; it is what answer the caller needs and what failure we can tolerate. Checkout needs an immediate answer, so order-service calls inventory and payment synchronously and compensates if a later step fails. Commands change state and need an explicit result; queries read projections. API composition is limited to small read-time combinations and never becomes a shared database. Read models are eventually consistent. Audit, notification and analytics must not block the shopper, so they consume events asynchronously.
 
 ## On-screen action
 
@@ -94,7 +98,7 @@ No code; classify interactions in notes.
 
 ## Expected output
 
-You can classify interactions and explain why checkout orchestrates.
+You can classify interactions as sync/async and command/query, explain API composition limits and why checkout orchestrates.
 
 ## Pause / checkpoint
 

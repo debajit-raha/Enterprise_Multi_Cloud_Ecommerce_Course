@@ -16,6 +16,14 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, Part 02 blueprint coverage fix)
+
+1. Re-verified Part 02 against the DOCX blueprint and Addendum v1.1. Found gaps: threat model/PII classification/retention/auditability/tenant boundaries were not covered in sufficient detail, and required practical deliverable artifacts were not mapped to exact files/commands.
+2. Updated L02-13 to cover event contracts plus threat model table, data classification/PII rules, retention, auditability and single-tenant boundary.
+3. Updated L02-11 with explicit command/query separation, API composition limits and eventual-consistency read-model explanation.
+4. Added `PART_02/DELIVERABLE_CHECKLIST.md` mapping context map, responsibility matrix, event catalogue, API interaction diagram and boundary ADR to exact architecture files and inspection commands; updated L02-14, PART_BRIEF, RESOURCE_MAP, catalogue, traceability/lessons index/title.
+5. No application code, runtime test or cloud resource was created.
+
 ## What was completed in this turn (2026-12-15, Part 03 full 18-lecture rebuild)
 
 1. Verified the PDF text using a local Python PDF extractor; Part 03 text matches the DOCX and requires 18 lecture units covering workstation installation and verification across macOS/Windows/Linux.

@@ -172,3 +172,11 @@
 - Authored all 18 blueprint-aligned Part 03 lectures: terminal/PATH, JDK 21 + JDK 25 lab, IDE, Git/SSH/rebase, Docker/Buildx/Compose, Node version manager, Python venv, AWS CLI v2/SSO, Terraform/HashiCorp/Azure/GCP/Confluent CLIs, certificates/DNS/proxy/ports, IDE click-through, complete preflight scripts (bash + PowerShell), macOS preflight, Windows smoke, no-IDE build/test/Docker proof, secret scanning, troubleshooting clinic, exit evidence/transition.
 - Updated Part 03 brief/manual/resource map/index, catalogue, traceability and lessons index; compatibility links point to appendix.
 - No application code, service start, cloud resource or application test created; all lectures remain DRAFT — NOT RECORDING-READY.
+
+## Part 02 blueprint coverage fix — 2026-12-15
+
+- Updated L02-13 with threat model, PII classification, retention, auditability and tenant boundaries.
+- Updated L02-11 with command/query separation, API composition limits and eventual consistency.
+- Added `08_COURSE_CONTENT/PART_02/DELIVERABLE_CHECKLIST.md` mapping every required Part 02 deliverable to exact architecture files/commands and exit-test evidence.
+- Updated L02-14, PART_BRIEF, RESOURCE_MAP, LECTURE_INDEX, COURSE_LECTURE_CATALOGUE and lessons/index.yaml.
+- No application code, runtime test or cloud resource was created.

@@ -20,3 +20,5 @@
 Rules:
 - Application and infrastructure files are `NOT CREATED`; Part 02 is domain design.
 - Evidence is `NOT_RUN`; no runtime tests in this Part.
+
+Required practical deliverable: `DELIVERABLE_CHECKLIST.md` (inspection commands and exit-test evidence map).

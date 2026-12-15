@@ -9,3 +9,5 @@
 - Infrastructure increment: None; no cloud resources.
 - Required tests/evidence: Architecture inspection checklist; no runtime code in Part 02.
 - Exit criteria: Every service has owner/responsibility/contract/data owner; no shared aggregate; failure/compensation story; events uniquely identified and versioned.
+
+Required practical deliverable checklist: `DELIVERABLE_CHECKLIST.md` maps context map, responsibility matrix, event catalogue, API interaction diagram and boundary ADR to exact files and inspection commands.

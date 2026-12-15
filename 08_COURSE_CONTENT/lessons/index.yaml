@@ -627,7 +627,7 @@ lessons:
     next_lesson_id: "NEXT"
   - lesson_id: "L02-13"
     module_id: "PART_02"
-    title: "Domain Events, Contracts and Event Catalogue"
+    title: "Domain Events, Contracts, Event Catalogue, Threat Model, PII Classification, Retention and Tenant Boundaries"
     estimated_duration: "TBD in recording review"
     learning_objective: "Read the event catalogue, explain envelope, naming, schema compatibility, ownership and PII classification."
     prerequisites: "L02-12"
