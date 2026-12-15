@@ -3,7 +3,7 @@
 - Status: **IN PROGRESS — no version VERIFIED yet**
 - Work package: COMP-01 / Prompt 02
 - Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
-- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md` and `PART_03/lectures/L03-01-workstation-first-setup.md`; full installation and proof lab belongs to Part 03 (developer workstation)
 
 ## Why this page exists
 

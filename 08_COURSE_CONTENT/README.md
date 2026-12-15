@@ -29,3 +29,7 @@ each lesson to a decision ID, ADR, numbered diagram, real-data demonstration and
 ## Compatibility checks
 
 Initial compatibility checks and blockers are explained in `COMPATIBILITY_CHECKS.md`. It is linked from Part 01 Lecture L01-10 and must be updated when each COMP-01 technology family finishes or a version becomes verified.
+
+## Part 03 pilot
+
+- `PART_03/` contains the pilot instructor lesson `L03-01 — First Workstation Setup on macOS and Windows` with exact click paths, commands, expected outputs and checkpoints for both OS tracks. L03-02 to L03-18 are reserved.

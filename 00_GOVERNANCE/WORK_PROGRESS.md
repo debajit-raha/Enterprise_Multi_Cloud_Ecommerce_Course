@@ -16,6 +16,18 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, instructor pilot L03-01)
+
+1. Added Part 03 pilot lecture `08_COURSE_CONTENT/PART_03/lectures/L03-01-workstation-first-setup.md`
+   with exact macOS Apple Silicon and Windows 11 installation steps, URLs, click paths, commands,
+   expected outputs, checkpoints, troubleshooting, security/cost notes, exercise and answer key.
+2. Added `PART_03` brief, instructor manual, resource map and lecture index (L03-01 authored;
+   L03-02 to L03-18 reserved).
+3. Updated stable lecture catalogue, legacy/content traceability, lessons index and compatibility
+   baseline links for L03-01.
+4. Marked the lesson **PILOT — RECORDING DRAFT**, not recording-ready: the workspace has not run it
+   on a clean macOS or Windows machine; actual version outputs and evidence are required.
+
 ## What was completed in this turn (2026-12-15, COMP-01 Terraform/OpenTofu/providers family)
 
 1. Researched Terraform, OpenTofu and AWS/AzureRM/Google providers from official sources accessed
@@ -291,4 +303,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Docker/Compose family |
 | 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Compatibility checks in course Markdown |
 | 2026-12-15 | COMP-01 course compatibility page | Added `COMPATIBILITY_CHECKS.md` and linked it from Part 01 L01-10 | `08_COURSE_CONTENT/`, `03_COMPATIBILITY/README.md` | None executable (documentation) | Terraform/providers family |
-| 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | CDK/Maven family |
+| 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | Instructor pilot L03-01 |
+| 2026-12-15 | Instructor pilot L03-01 | Authored first click-by-click Mac/Windows workstation setup lesson and Part 03 scaffold; no code, no cloud | `08_COURSE_CONTENT/PART_03/`, `COURSE_LECTURE_CATALOGUE.csv`, `CONTENT_TRACEABILITY.csv`, `lessons/index.yaml` | None executable (pilot draft) | Record pilot review / continue COMP-01 |

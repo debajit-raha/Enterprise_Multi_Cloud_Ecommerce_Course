@@ -105,3 +105,11 @@
 - Captured local environment evidence (`E-COMP01-03`): Terraform 1.17.2 darwin_arm64, OpenTofu missing; proof BLOCKED.
 - Updated `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`.
 - No application code, cloud resource, Terraform apply or application test was created.
+
+## Instructor pilot L03-01 — 2026-12-15
+
+- Added `08_COURSE_CONTENT/PART_03/lectures/L03-01-workstation-first-setup.md`: click-by-click macOS Apple Silicon and Windows 11 setup for Git, Eclipse Temurin JDK 25, IntelliJ IDEA Community, Docker Desktop and Docker Compose, with narration, screen/terminal/code actions, expected outputs, checkpoints, troubleshooting, cost/security and exercise.
+- Added Part 03 brief, instructor manual, resource map and 18-row lecture index (L03-01 authored, L03-02..18 reserved).
+- Updated lecture catalogue, traceability, lessons index and compatibility baseline links.
+- Status PILOT — RECORDING DRAFT; not recording-ready until instructor records actual outputs and reviews.
+- No application code, cloud resource or application test was created.
