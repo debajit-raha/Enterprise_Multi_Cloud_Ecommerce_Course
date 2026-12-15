@@ -1,0 +1,31 @@
+Docker/Compose environment capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## OS
+Darwin Debajits-MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:21 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6030 arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+## Docker CLI / Engine
+Docker version 28.3.3, build 980b856
+Client 28.3.3 / Server 28.3.3
+
+## Docker Compose
+Docker Compose version v2.39.2-desktop.1
+
+## Docker Buildx
+github.com/docker/buildx v0.27.0-desktop.1 0ea7d3a2239bb57d1c598c691c5d00101ca936b7
+
+## Docker Desktop app version
+4.45.0
+
+## Docker Desktop CLI plugin
+Docker Desktop CLI plugin version: v0.2.0
+
+## Docker info (selected)
+ServerVersion=28.3.3 OSType=linux Architecture=aarch64
+
+## Alternatives installed
+colima: NOT FOUND
+podman: NOT FOUND

@@ -16,6 +16,20 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, COMP-01 Docker/Compose family)
+
+1. Researched Docker Engine, Docker Desktop, Docker Compose and Buildx from official Docker
+   sources on 2026-12-15; recorded candidates (Engine 29.10.2, Desktop 4.102.0, Compose v5.8.1,
+   Buildx v0.39.1), OS prerequisites for macOS/Windows/Linux, licensing and constraints in
+   `03_COMPATIBILITY/RESEARCH_docker_compose.md`.
+2. Added 7 candidate rows to `COMPATIBILITY_MATRIX.csv` (14 total rows) and appended the
+   `docker_container_compose` family to `tools-versions.yaml`.
+3. Captured local environment honestly: Docker Desktop 4.45.0, Engine 28.3.3, Compose
+   v2.39.2-desktop.1, Buildx v0.27.0-desktop.1 on macOS 27.2.1 arm64; all older than candidate
+   pins. No upgrade or proof run; Docker/Compose proof remains BLOCKED.
+4. Kept Java proof blockers visible (Gradle 9.9.4, Maven 3.10.3, OpenJDK distribution choice).
+5. No application code, cloud resource or application test was created.
+
 ## What was completed in this turn (2026-12-15, human approval + COMP-01 start)
 
 1. Recorded human approval in `DECISION_LOG.md` section 6; all previously PROPOSED decisions are
@@ -230,9 +244,10 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **Docker / container runtime
-   and local Compose stack** (then Terraform/providers, CDK/Maven proof, AWS services, Kafka/Confluent,
-   data/keycloak, observability, HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **Terraform, OpenTofu
+   comparison and AWS/Azure/GCP providers** (then CDK/Maven proof, AWS services, Kafka/Confluent,
+   data/keycloak, observability, HashiCorp, Azure/GCP and frontend families in
+   `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -251,4 +266,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | ARCH-01 rev 2 | Platform components, stories, guide, real-data policy, lesson template, nine rebuilt diagrams; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `08_COURSE_CONTENT/PART_TEMPLATE/`, governance | `E-ARCH01-02` diagram render | User review |
 | 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | Blueprint alignment audit |
 | 2026-12-15 | ARCH-01 rev 4 | Blueprint alignment: CDK restored, HashiCorp ecosystem, 734 lecture catalogue, 304 legacy map, glossary, canonical manifest; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/` | None executable (document audit) | Human approval |
-| 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Continue COMP-01 next family (Docker/Compose) |
+| 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Docker/Compose family |
+| 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Terraform/providers family |

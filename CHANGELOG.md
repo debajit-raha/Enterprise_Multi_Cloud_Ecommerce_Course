@@ -82,3 +82,11 @@
 - 74 decisions ACCEPTED, 2 DEFERRED (D-058, D-061); 21 ADRs ACCEPTED; ARCH-01 APPROVED.
 - COMP-01 (Prompt 02 compatibility research) started; Java/Spring Boot/Gradle family researched from official sources.
 - No application code, cloud deployment or application test was created.
+
+## COMP-01 Docker/Compose family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_docker_compose.md` with official Docker sources accessed 2026-12-15.
+- Added candidates: Docker Engine 29.10.2, Docker Desktop 4.102.0, Docker Compose v5.8.1, Buildx v0.39.1; OS prerequisites and licensing recorded.
+- Added 7 candidate rows to `COMPATIBILITY_MATRIX.csv` and family entry to `tools-versions.yaml`.
+- Captured local environment evidence (`E-COMP01-02`): Desktop 4.45.0, Engine 28.3.3, Compose v2.39.2-desktop.1, Buildx v0.27.0-desktop.1; older than candidates; proof BLOCKED.
+- No application code, cloud resource or application test was created.

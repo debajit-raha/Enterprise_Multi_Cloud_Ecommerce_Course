@@ -35,3 +35,36 @@ families:
       status: BLOCKED
       reason: "Local machine has Java 25.0.2 and Maven 3.9.10, but Gradle 9.9.4 and Maven 3.10.3 are not installed; no minimal build has been run."
       evidence: "03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt"
+  docker_container_compose:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    docker_engine:
+      selected: "29.10.2"
+      rationale: "Current Engine 29.10 patch per official release notes dated 2026-12-10; includes security fixes."
+      source_url: "https://docs.docker.com/engine/release-notes/29/"
+      status: CANDIDATE
+    docker_desktop:
+      selected: "4.102.0"
+      rationale: "Current official Docker Desktop release observed 2026-12-07."
+      source_url: "https://docs.docker.com/desktop/release-notes/"
+      status: CANDIDATE
+    docker_compose:
+      selected: "v5.8.1"
+      rationale: "Current official Docker Compose release observed 2026-11-27."
+      source_url: "https://github.com/docker/compose/releases"
+      status: CANDIDATE
+    docker_buildx:
+      selected: "v0.39.1"
+      rationale: "Current official Buildx release observed 2026-11-19."
+      source_url: "https://github.com/docker/buildx/releases"
+      status: CANDIDATE
+    local_observed:
+      docker_desktop: "4.45.0"
+      docker_engine: "28.3.3"
+      docker_compose: "v2.39.2-desktop.1"
+      docker_buildx: "v0.27.0-desktop.1"
+      os: "macOS 27.2.1 arm64"
+    proof:
+      status: BLOCKED
+      reason: "Local Docker desktop/Engine/Compose/Buildx are older than candidate pins; no upgrade or real proof container/compose run yet; Compose v5 syntax compatibility untested."
+      evidence: "03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt"
