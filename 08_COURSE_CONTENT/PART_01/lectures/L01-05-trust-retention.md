@@ -17,11 +17,17 @@ L01-04. If the previous lecture checkpoint was not completed, repeat it before c
 
 A bank has a public lobby, a staff corridor and a vault. Visitors stay in the lobby; staff enter the corridor with a badge; only authorised staff open the vault.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: privacy, trust boundaries, retention, auditability. Uses SECURITY_AND_INGRESS.md, DATA_OWNERSHIP.md section 6 and ADR-0006.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Trust boundary
 - PII

@@ -300,8 +300,8 @@ can change without rewriting business code. The exact AWS path is verified in CO
 
 ## 8. Terraform ownership map
 
-All platform cloud resources are Terraform-owned. The CDK lab is excluded from this course run;
-if reinstated later it must be a separate, fully isolated appendix with its own ADR.
+All platform cloud resources are Terraform-owned. The isolated CDK lab is a later required
+blueprint track (Part 10 / Prompt 07); it owns no platform resource used by the main environment.
 
 ```text
 terraform/
@@ -402,7 +402,7 @@ Proposed:
   lab uses a Basic cluster; Standard later; Cluster Linking later.
 - ELK is the log/search stack: local containers and Elastic Cloud in AWS.
 - Traces: Tempo locally, CloudWatch/X-Ray in the first AWS lab.
-- All platform cloud resources are Terraform-owned; CDK lab is dropped from this run.
+- All platform cloud resources are Terraform-owned; isolated CDK lab is a later required blueprint track.
 - First demo is local complete; AWS account setup is requested only after the local exit gate.
 
 Resolved proposals are recorded in `OPEN_DECISIONS_RESOLUTION.md`. The remaining items still

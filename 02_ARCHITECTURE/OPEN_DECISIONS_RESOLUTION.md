@@ -138,13 +138,14 @@ achievable. It also matches the course rule that core development requires no cl
 
 ### 2.8 CDK lab: optional or dropped
 
-- **Dropped from this course run.** This run is **Terraform-only** for all infrastructure. The CDK
-  lab is not a work package, not an environment and not a dependency.
-- ADR-0010 is amended: Terraform owns all platform resources; the CDK/CloudFormation comparison
-  remains an optional appendix only if a later ADR reinstates it as a fully isolated lab.
-- **Why:** the user requires one IaC standard (Terraform), and two IaC tracks increase cost,
-  review surface and teardown ambiguity. The CDK teaching objective remains in the blueprint and
-  can be restored later without changing the platform.
+- **Restored as a later required blueprint track, not part of the first local demo.** Blueprint
+  Part 10 and Prompt 07 require AWS CDK v2/CloudFormation teaching; the earlier drop conflicted
+  with the blueprint.
+- Terraform remains the only owner of platform resources. The CDK track owns one fully isolated
+  lab stack with disjoint resources and is delivered after the local core and Terraform foundation.
+- ADR-0010 is amended accordingly. No CDK resource is created in the first local demo.
+- **Why:** one IaC owner per resource removes overlap risk, while retaining the required blueprint
+  Part 10 teaching objective and Prompt 07.
 
 ## 3. Other open decisions resolved
 
@@ -163,7 +164,7 @@ achievable. It also matches the course rule that core development requires no cl
 | D-062 Local object storage | MinIO with presigned URLs and bucket notifications; verify notification target support | Real S3-compatible API locally; standard Docker image |
 | D-063 Local PostgreSQL | One PostgreSQL container with eight databases and eight roles, no cross-database grants | Easier on a laptop; ownership still enforced by credentials |
 | D-065 Confluent first demo | Not in first minimal demo; time-boxed Confluent Basic lab later | Local Kafka first; cloud cost deferred |
-| D-041/043/072 CDK | Drop CDK from this run; Terraform-only | One IaC owner and simpler teardown |
+| D-041/043/072 CDK | Isolated later required CDK track; Terraform owns all platform resources | One IaC owner per resource and blueprint Part 10 coverage |
 
 ## 4. What this means for status
 

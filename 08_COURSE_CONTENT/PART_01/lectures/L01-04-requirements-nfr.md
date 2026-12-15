@@ -17,11 +17,17 @@ L01-03. If the previous lecture checkpoint was not completed, repeat it before c
 
 A restaurant menu tells you which dishes exist. The health certificate, fire exits and service time tell you how safely and quickly the restaurant must operate.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: functional and non-functional requirements for availability, latency, throughput, durability, privacy, cost and recovery. Uses OBSERVABILITY_AND_RESILIENCE.md, SECURITY_AND_INGRESS.md.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Functional requirement
 - Non-functional requirement

@@ -65,3 +65,13 @@
   NOT RECORDING-READY.
 - Sources checked on 2026-12-15: Open Food Facts terms/data pages and Confluent cluster-types page.
 - No application code, cloud resource, build or application test was created.
+
+## ARCH-01 revision 4 — 2026-12-15
+
+- Added blueprint alignment audit (`BLUEPRINT_ALIGNMENT_AUDIT.md`).
+- Restored isolated AWS CDK v2 track as a later required blueprint Part 10 track; Terraform remains sole owner of platform resources.
+- Added HashiCorp ecosystem coverage (Vault, Packer, Consul, Boundary, Nomad comparison-only) via `HASHICORP_ECOSYSTEM.md` and ADR-0021; added D-076.
+- Added canonical course artifacts: `COURSE_MANIFEST.md`, 734-row stable lecture catalogue, 304-lesson legacy preservation map, glossary, Part 01 lessons index.yaml.
+- Added "Where the analogy is not exact" and glossary links to all 14 Part 01 lectures.
+- Decision register: 76 decisions (74 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED); review recommendations 52 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT.
+- No application code, cloud deployment or application test was run. PDFs were not directly readable; DOCX/Markdown equivalents were used.

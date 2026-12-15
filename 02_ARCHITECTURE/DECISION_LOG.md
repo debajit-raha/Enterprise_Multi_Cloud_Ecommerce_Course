@@ -21,11 +21,11 @@ Use `VERIFY-IN-COMP-01` for those.
 
 | Status | Count | Meaning |
 |---|---:|---|
-| PROPOSED | 73 | A recommendation exists and needs a human verdict |
+| PROPOSED | 74 | A recommendation exists and needs a human verdict |
 | OPEN | 0 | All previously open items now have proposed resolutions in section 4 |
 | DEFERRED | 2 | Intentionally postponed |
 | ACCEPTED | 0 | None; this is a proposal package |
-| **Total** | **75** | D-001 … D-075 |
+| **Total** | **76** | D-001 … D-076 |
 
 Counts are for the rows in section 3. They must be updated if rows are added or removed.
 
@@ -73,9 +73,9 @@ Counts are for the rows in section 3. They must be updated if rows are added or 
 | D-038 | Approve the proposed SLO targets in A-06 §4 as initial objectives; they must be measured before being claimed achieved | ADR-0009 | PROPOSED |  | ACCEPT — Adopt the proposed targets as initial objectives; no target is claimed achieved before measurement. |
 | D-039 | Resilience baseline: timeouts, bounded retries with jitter, circuit breaker, bulkhead, DLQ, replay, graceful shutdown | ADR-0009 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
 | D-040 | Terraform is the primary multi-cloud IaC and owns all shared environments | ADR-0010 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
-| D-041 | CDK lab is dropped from this course run; Terraform-only infrastructure. CDK/CloudFormation remains an optional appendix only if reinstated by a new ADR | ADR-0010 | PROPOSED |  | AMEND — Drop CDK from this run; Terraform-only reduces cost, review surface and teardown ambiguity. |
+| D-041 | Terraform owns all platform resources; CDK owns one fully isolated teaching lab as a later required blueprint track (Part 10 / Prompt 07), with no overlap | ADR-0010 | PROPOSED |  | AMEND — Restore isolated CDK track per blueprint Part 10 and Prompt 07; it is later than the first local demo and never shares Terraform resources. |
 | D-042 | Remote state with encryption/versioning and native lockfile; one state per root/environment | ADR-0010 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
-| D-043 | Active environments: local and aws-dev; azure-dev/gcp-dev comparison-only; aws-cdk-lab removed from this run; no production environment | ADR-0013 | PROPOSED |  | AMEND — Remove aws-cdk-lab from active environments; keep Azure/GCP comparison-only. |
+| D-043 | Environments: local and aws-dev first; aws-cdk-lab isolated later blueprint track; azure-dev/gcp-dev comparison-only; no production | ADR-0013 | PROPOSED |  | AMEND — Keep aws-cdk-lab as isolated later track; Azure/GCP comparison-only; no production. |
 | D-044 | AWS is the primary implementation; Azure/GCP are later portability slices | ADR-0011 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
 | D-045 | Azure and GCP are comparison-only in this run; implementation slices follow after the local and AWS vertical slice | ADR-0011 | PROPOSED |  | AMEND — Comparison-only for Azure/GCP in this run; implement after local and AWS slice. |
 | D-046 | Portability rules: portable contracts, native infrastructure, adapters, separate state | ADR-0011 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
@@ -104,10 +104,12 @@ Counts are for the rows in section 3. They must be updated if rows are added or 
 | D-069 | Flink jobs write analytics read models; `analytics-service` is read-only and does not consume Kafka in the Flink profile | ADR-0016 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
 | D-070 | Confluent Cloud is the managed Kafka/Schema Registry/connector track; local Kafka remains the default | ADR-0017 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
 | D-071 | ELK (Elasticsearch + Logstash/Fluent Bit + Kibana) is the log stack; OpenTelemetry traces go to Tempo/Jaeger or X-Ray | ADR-0018 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
-| D-072 | Terraform owns every platform cloud resource including Consul, Flink, Confluent and ELK; no CDK resources in this course run | ADR-0010, A-17 | PROPOSED |  | AMEND — Terraform-only for all platform resources in this run. |
+| D-072 | Terraform owns every platform cloud resource including Consul, Flink, Confluent, ELK and HashiCorp labs; CDK lab is separate and isolated | ADR-0010, ADR-0015, A-27 | PROPOSED |  | AMEND — Terraform owns all platform resources; CDK isolated track has disjoint resources. |
 | D-073 | Integration/E2E/performance/cloud tests use real services and the Open Food Facts dataset (ODbL; images CC BY-SA with attribution and share-alike); only synthetic identities and provider sandbox payments are labelled safety exceptions | ADR-0019 | PROPOSED |  | AMEND — Select Open Food Facts; record ODbL and CC BY-SA obligations; keep safety exceptions labelled. |
 | D-074 | Every diagram answers one question, uses numbered flows, high contrast and a companion reading guide | ADR-0020 | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
 | D-075 | Course lessons use the design-decision story template with options, trade-offs, diagram walkthrough, real-data demo and evidence | A-20, `08_COURSE_CONTENT/PART_TEMPLATE/` | PROPOSED |  | ACCEPT — Recommend as written; verification obligations remain in section 5. |
+
+| D-076 | HashiCorp ecosystem: Vault secrets, Packer AMIs, Consul discovery, Boundary advanced access, Nomad comparison-only; all staged and Terraform-owned | ADR-0021, A-27 | PROPOSED |  | ACCEPT — Aligns with blueprint Part 09 without putting every tool in the first local demo. |
 
 ## 4. Decisions that must be supplied by the human owner
 
@@ -172,9 +174,9 @@ Until this record is filled, `ARCH-01` is `IN_PROGRESS` and no downstream packag
 
 ## 7. Review verdict summary (agent recommendation, 2026-12-15)
 
-- Decisions reviewed: **75**
-- Status counts: PROPOSED **73**, OPEN **0**, DEFERRED **2**, ACCEPTED **0**
-- Review recommendations: ACCEPT **51**, AMEND **22**, REJECT **0**, DEFER **2**
+- Decisions reviewed: **76**
+- Status counts: PROPOSED **74**, OPEN **0**, DEFERRED **2**, ACCEPTED **0**
+- Review recommendations: ACCEPT **52**, AMEND **22**, REJECT **0**, DEFER **2**
 
 Important: "ACCEPT" in the review column is an agent recommendation, not an approval. The human
 verdict column and the approval record remain blank; every decision and ADR remains `PROPOSED`.

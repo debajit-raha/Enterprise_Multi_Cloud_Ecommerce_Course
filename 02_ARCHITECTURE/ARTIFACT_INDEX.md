@@ -26,7 +26,7 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | A-08 | `PQC_AND_CRYPTO_AGILITY.md` | PQC scope, inventory, verification gates, evidence labels | PROPOSED |
 | A-09 | `LOCAL_FIRST_AND_CLOUD_DEMO.md` | Local profiles, lifecycle, disposable cloud demo | PROPOSED |
 | A-10 | `DECISION_LOG.md` | Decision register with status and owners | PROPOSED |
-| A-11 | `adr/ADR-0001` … `adr/ADR-0020` | Architecture decision records | PROPOSED |
+| A-11 | `adr/ADR-0001` … `adr/ADR-0021` | Architecture decision records | PROPOSED |
 | A-12 | `diagrams/01-system-context.mmd` | System context with numbered flows | RENDERED (SVG/PNG), not human-reviewed |
 | A-13 | `diagrams/02-request-path.mmd` | Ingress and request path | RENDERED (SVG/PNG), not human-reviewed |
 | A-14 | `diagrams/03-service-ownership.mmd` | Service-to-store ownership | RENDERED (SVG/PNG), not human-reviewed |
@@ -42,6 +42,13 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | A-24 | `OPEN_DECISIONS_RESOLUTION.md` | Proposed answers to all open decisions, with reasons and sources | PROPOSED |
 | A-25 | `DIAGRAM_REVIEW.md` | Per-diagram clipping, overlap, contrast and numbering review | REVIEWED by agent; human approval pending |
 | A-26 | `08_COURSE_CONTENT/PART_01/` | 14 Part 01 lecture Markdown files, brief, index, manual and resource map | DRAFT — not recording-ready |
+| A-27 | `HASHICORP_ECOSYSTEM.md` | Vault, Packer, Consul, Boundary and Nomad jobs, staging and Terraform ownership | PROPOSED |
+| A-28 | `adr/ADR-0021-hashicorp-ecosystem.md` | HashiCorp ecosystem scope ADR | PROPOSED |
+| A-29 | `BLUEPRINT_ALIGNMENT_AUDIT.md` | Blueprint/README/addendum alignment audit and gap fixes | REVIEWED BY AGENT; human approval pending |
+| A-30 | `00_GOVERNANCE/COURSE_MANIFEST.md` | Canonical course manifest and path mapping | PROPOSED |
+| A-31 | `08_COURSE_CONTENT/COURSE_LECTURE_CATALOGUE.csv` | 734 stable lecture IDs for 34 Parts | Part 01 authored; rest reserved |
+| A-32 | `08_COURSE_CONTENT/LEGACY_304_TRACEABILITY.csv` | 304-lesson preservation map | COMPLETE — human review pending |
+| A-33 | `08_COURSE_CONTENT/GLOSSARY.md`, `lessons/index.yaml` | Glossary and Part 01 stable lesson metadata | DRAFT |
 
 ## 2. Coverage of Prompt 01 requirements
 

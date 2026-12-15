@@ -43,6 +43,8 @@ prove that checkout works. The evidence index must say so.
 
 ## 3. Dataset policy
 
+**Addendum v1.1 alignment:** no production customer data is used. The public licensed Open Food Facts product catalogue is real product data; customer identities, orders and payment credentials remain deterministic synthetic/sandbox data. The snapshot and checksum are pinned.
+
 ### 3.1 Required properties
 
 - Real-world origin, not invented rows.

@@ -17,11 +17,17 @@ L01-06. If the previous lecture checkpoint was not completed, repeat it before c
 
 The cashier checks the stockroom before taking money. If the card is declined, the stockroom puts the sofa back on hold. The receipt is written in the ledger before the noticeboard announcement.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 diagram reading and Part 02 preview. Uses diagrams 03 and 04, DIAGRAM_GUIDE.md sections 3-4 and ADR-0003.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Saga
 - Compensation

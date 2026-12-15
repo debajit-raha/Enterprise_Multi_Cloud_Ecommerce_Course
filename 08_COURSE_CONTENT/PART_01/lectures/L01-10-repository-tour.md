@@ -17,11 +17,17 @@ L01-09. If the previous lecture checkpoint was not completed, repeat it before c
 
 A library has a catalogue and labelled shelves. If a book is returned to the wrong shelf, nobody can find it. The repository map is our catalogue.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: repository tour, naming conventions, diagram format, ADRs and evidence folder. Uses README_START_HERE.md, PROJECT_RULES.md, DELIVERY_AND_EVIDENCE_STANDARD.md.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Workspace root
 - Application repository

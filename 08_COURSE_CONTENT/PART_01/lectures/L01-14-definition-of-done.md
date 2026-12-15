@@ -17,11 +17,17 @@ L01-13. If the previous lecture checkpoint was not completed, repeat it before c
 
 A pilot does not say the flight is finished when the engine starts. The flight is finished when the checklist is complete, the landing is safe and the logbook is signed.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: definition of done for lecture, code change, infrastructure deployment and capstone; exit tests and evidence; transition to Part 02.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Definition of done
 - Exit test

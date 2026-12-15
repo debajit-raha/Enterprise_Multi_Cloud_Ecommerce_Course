@@ -17,11 +17,17 @@ None. This is the first lecture of the course. If the previous lecture checkpoin
 
 A student wants to build a real online shop but has never opened a cloud bill. The course gives them a practice kitchen at home first, then takes them to a commercial kitchen only when the local dishes are tested.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: course introduction, prerequisites, learning path, workstation capabilities; delivery decision: complete local stack first, AWS account requested later.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Repository
 - Part

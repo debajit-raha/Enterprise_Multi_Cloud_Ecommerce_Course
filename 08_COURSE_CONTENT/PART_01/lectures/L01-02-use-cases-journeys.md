@@ -17,11 +17,17 @@ L01-01. If the previous lecture checkpoint was not completed, repeat it before c
 
 Think of a shopping mall. A shopper browses, pays and asks for a receipt. Staff manage products and invoices. Operators keep the lights on and the fire exits working.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: e-commerce use cases, user journeys, catalogue, checkout, invoices, audit and analytics. Uses SYSTEM_CONTEXT_AND_JOURNEYS.md.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Actor
 - Capability

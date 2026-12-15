@@ -17,11 +17,17 @@ L01-12. If the previous lecture checkpoint was not completed, repeat it before c
 
 Before a restaurant opens to the public, the chef cooks every dish in the training kitchen and checks the fire exits. Only then does the restaurant open the front door to paying guests.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 definition of done and delivery planning. Uses LOCAL_FIRST_AND_CLOUD_DEMO.md and OPEN_DECISIONS_RESOLUTION.md section 1.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Phase A
 - Exit gate

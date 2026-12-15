@@ -17,11 +17,17 @@ L01-08. If the previous lecture checkpoint was not completed, repeat it before c
 
 A building has a directory, a calculator, a courier with a strict form, a diary room and a flight recorder. Each does one job and none should do every job.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 architecture baseline and ADR-0015 to ADR-0018. Uses PLATFORM_COMPONENTS.md.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Consul
 - Flink

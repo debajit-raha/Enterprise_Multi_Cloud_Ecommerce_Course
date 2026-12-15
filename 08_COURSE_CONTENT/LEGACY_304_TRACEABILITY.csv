@@ -1,0 +1,305 @@
+original_lesson_number,original_coverage_preserved,new_home_parts,treatment,trace_path
+1,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+2,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+3,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+4,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+5,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+6,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+7,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+8,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+9,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+10,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+11,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+12,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+13,Course/project introductions; AWS concepts/account/environment; billing alarm; CloudFormation/CDK v2/IAM/project structure,"Parts 1, 3-5, 7, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+14,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+15,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+16,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+17,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+18,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+19,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+20,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+21,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+22,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+23,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+24,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+25,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+26,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+27,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+28,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+29,Spring Boot ProductsService; IntelliJ; controller; Dockerfile/image; ECR; CDK bootstrap/image push,"Parts 3, 10-14",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+30,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+31,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+32,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+33,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+34,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+35,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+36,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+37,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+38,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+39,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+40,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+41,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+42,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+43,"VPC, AZ, security groups, subnets, IGW, NAT, PrivateLink, CDK networking, deploy/inspect/teardown","Parts 6-8, 10",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+44,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+45,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+46,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+47,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+48,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+49,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+50,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+51,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+52,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+53,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+54,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+55,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+56,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+57,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+58,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+59,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+60,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+61,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+62,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+63,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+64,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+65,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+66,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+67,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+68,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+69,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+70,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+71,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+72,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+73,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+74,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+75,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+76,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+77,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+78,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+79,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+80,"ECS cluster/task/service/scaling/AZ, ALB/NLB, target groups, health checks, deployment/troubleshooting","Parts 6, 8, 10-12, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+81,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+82,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+83,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+84,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+85,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+86,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+87,"API Gateway, ECS/VPC Link, API resource/method, stacks, integration tests","Parts 6, 10, 12, 15",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+88,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+89,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+90,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+91,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+92,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+93,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+94,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+95,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+96,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+97,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+98,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+99,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+100,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+101,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+102,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+103,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+104,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+105,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+106,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+107,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+108,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+109,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+110,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+111,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+112,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+113,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+114,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+115,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+116,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+117,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+118,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+119,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+120,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+121,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+122,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+123,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+124,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+125,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+126,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+127,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+128,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+129,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+130,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+131,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+132,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+133,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+134,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+135,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+136,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+137,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+138,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+139,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+140,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+141,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+142,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+143,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+144,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+145,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+146,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+147,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+148,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+149,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+150,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+151,"DynamoDB tables/capacity, SDK, model/repository/CRUD, API DTOs, CloudWatch, X-Ray, validation, GSI, code uniqueness","Parts 13-15, 25-26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+152,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+153,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+154,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+155,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+156,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+157,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+158,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+159,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+160,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+161,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+162,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+163,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+164,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+165,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+166,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+167,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+168,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+169,"SNS, topic permissions, SNS-SQS, product event models/publishing/failure events",Parts 16-19,modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+170,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+171,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+172,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+173,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+174,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+175,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+176,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+177,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+178,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+179,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+180,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+181,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+182,"AuditService project, Dockerfile, Gradle, config, DynamoDB/X-Ray, ECR, stack, deploy/teardown","Parts 9, 11-14, 25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+183,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+184,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+185,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+186,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+187,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+188,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+189,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+190,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+191,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+192,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+193,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+194,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+195,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+196,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+197,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+198,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+199,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+200,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+201,"SQS queues, DLQ, subscriptions/filtering, AuditService consumers, permissions/tests","Parts 16, 18, 26-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+202,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+203,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+204,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+205,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+206,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+207,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+208,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+209,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+210,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+211,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+212,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+213,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+214,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+215,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+216,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+217,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+218,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+219,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+220,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+221,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+222,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+223,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+224,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+225,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+226,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+227,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+228,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+229,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+230,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+231,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+232,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+233,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+234,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+235,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+236,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+237,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+238,"Events DynamoDB table/repos, product event persistence, failure events, consumer tracing, autoscaling, load test, Events API","Parts 13, 16, 18, 20-21, 25-27",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+239,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+240,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+241,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+242,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+243,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+244,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+245,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+246,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+247,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+248,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+249,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+250,"InvoicesService strategy/project, Dockerfile/Gradle/config, DynamoDB/X-Ray, ECR, infrastructure","Parts 11-14, 22-25",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+251,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+252,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+253,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+254,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+255,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+256,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+257,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+258,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+259,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+260,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+261,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+262,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+263,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+264,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+265,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+266,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+267,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+268,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+269,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+270,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+271,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+272,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+273,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+274,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+275,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+276,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+277,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+278,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+279,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+280,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+281,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+282,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+283,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+284,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+285,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+286,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+287,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+288,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+289,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+290,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+291,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+292,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+293,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+294,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+295,"S3 invoice uploads, SQS notifications, presigned URL, transaction status, S3 events, invoice CRUD, invalid files, lifecycle","Parts 13, 15-16, 22, 26",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+296,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+297,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+298,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+299,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+300,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+301,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+302,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+303,"Application/infrastructure alarms, DynamoDB throttling metrics, CloudWatch and Cost Explorer","Parts 5, 21, 25, 27, 32-33",modernized,COURSE_LECTURE_CATALOGUE.csv / Part work packages
+304,Thank you / course closure,Part 34,retained,COURSE_LECTURE_CATALOGUE.csv / Part work packages

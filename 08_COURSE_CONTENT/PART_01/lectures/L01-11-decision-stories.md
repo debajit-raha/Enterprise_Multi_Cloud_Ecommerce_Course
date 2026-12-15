@@ -17,11 +17,17 @@ L01-10. If the previous lecture checkpoint was not completed, repeat it before c
 
 A good architecture teacher does not say use Kafka because it is popular. They say here is the noticeboard problem, here are three options, here is what we chose and here is what we gave up.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 architecture baseline and course teaching style. Uses DECISION_STORIES.md and ADR_TEMPLATE.md.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Analogy
 - Trade-off

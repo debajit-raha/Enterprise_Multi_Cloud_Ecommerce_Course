@@ -2,3 +2,12 @@ work_package,stage,scope,status,dependencies,acceptance_criteria,output_paths,ne
 ARCH-01,Architecture,Define service boundaries and system design,IN_PROGRESS,,"Proposal ADRs, numbered diagrams, decision stories and real-data policy delivered; human approval pending",02_ARCHITECTURE/,Human ratification via 02_ARCHITECTURE/DECISION_LOG.md
 COMP-01,Compatibility,Research and prove versions,NOT_STARTED,ARCH-01,Official sources and build proof,03_COMPATIBILITY/,Run Prompt 02 after architecture approval
 REPO-01,Repository,Bootstrap clean application repo,NOT_STARTED,ARCH-01;COMP-01,Reproducible local build,04_APPLICATION/ecommerce-platform/,Run Prompt 03
+APP-01,Application,Implement service slices,NOT_STARTED,REPO-01;COMP-01,Build and tests pass per slice,04_APPLICATION/ecommerce-platform/,Run Prompt 04
+CONTRACT-01,Contracts,API and event contracts with integration tests,NOT_STARTED,APP-01;ARCH-01,Contract and schema tests pass,05_CONTRACTS/ (proposed),Run Prompt 05
+INFRA-01,Infrastructure,Terraform platform modules and environments,NOT_STARTED,ARCH-01;COMP-01,Terraform fmt/validate/plan reviewed,05_INFRASTRUCTURE/terraform/,Run Prompt 06
+CDK-01,CDK,Isolated AWS CDK v2 track (later),NOT_STARTED,ARCH-01;COMP-01;INFRA-01,CDK synth/diff; no Terraform overlap,05_INFRASTRUCTURE/aws-cdk/,Run Prompt 07 after Terraform foundation
+LIFE-01,Operations,Environment up/down/status/residual automation,NOT_STARTED,INFRA-01,Up/down/up and residual tests pass,06_OPERATIONS/,Run Prompt 08
+OBS-01,Quality,"Test, security and observability increment",NOT_STARTED,APP-01;INFRA-01,Evidence captured for tests/scans/telemetry,07_TEST_EVIDENCE/,Run Prompt 09
+LAB-01,Course,Lab and instructor manual per Part,NOT_STARTED,CONTRACT-01;OBS-01,Technical review of lab/manual,08_COURSE_CONTENT/,Run Prompt 10
+SCRIPT-01,Course,Recording scripts and student materials,NOT_STARTED,LAB-01,Teaching review of scripts,08_COURSE_CONTENT/,Run Prompt 11
+AUDIT-01,Release,Independent release audit per Part,NOT_STARTED,All prior packages,Human approval with evidence,07_TEST_EVIDENCE/; 00_GOVERNANCE/,Run Prompt 12

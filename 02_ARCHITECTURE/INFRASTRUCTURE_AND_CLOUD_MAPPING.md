@@ -11,6 +11,7 @@
 |---|---|---|---|
 | `local` | Daily development, unit/integration tests, demos | Disposable | None |
 | `aws-dev` | Primary disposable AWS demo | Disposable, synthetic | AWS |
+| `aws-cdk-lab` | Isolated CDK teaching stack (later track) | Disposable | AWS |
 | `azure-dev` | Azure portability slice (later) | Disposable | Azure |
 | `gcp-dev` | GCP portability slice (later) | Disposable | GCP |
 | `production` | **Not created by this course** | — | — |
@@ -54,11 +55,11 @@ shares a database, bucket, cluster, load balancer or IAM role with another.
 6. No secret is stored in a variable or state if a secret manager reference can be used.
 7. Every resource has tags: `env`, `owner`, `purpose`, `expiry`, `iac-owner`.
 
-## 3. AWS CDK ownership boundary (optional appendix — excluded from this course run)
+## 3. AWS CDK ownership boundary (isolated later blueprint track)
 
-**This course run is Terraform-only.** The CDK lab is dropped from the active course, has no
-environment or work package, and must not create resources. The boundary below is retained only
-as an optional appendix if a later ADR reinstates it. It is not a second active track.
+**Terraform owns all platform resources.** The isolated CDK lab is restored as a later required
+track per blueprint Part 10 and Prompt 07. It is **not** part of the first local demo and must
+never share a VPC, subnet, ECR, ALB, database, IAM role or other resource with Terraform.
 
 ### Boundary
 
@@ -138,9 +139,9 @@ Route 53
   → Identity: Amazon Cognito (selected; verify in COMP-01)
 ```
 
-Terraform is the only IaC owner for these platform resources. The CDK lab is excluded from this
-course run and owns no resource in this topology. The detailed component roles, Terraform module
-map and verification gates are in `PLATFORM_COMPONENTS.md`.
+Terraform is the only IaC owner for these platform resources. The isolated CDK lab is a later
+blueprint track and owns no resource in this topology. The detailed component roles, Terraform
+module map and verification gates are in `PLATFORM_COMPONENTS.md`.
 
 The full profile is the teaching target. The minimal profile (ALB only) is the cost-constrained
 demo default until a budget is approved.
@@ -167,7 +168,7 @@ requires official verification in COMP-01 before implementation.
 | Stream processing | Managed Flink / Flink on ECS/EKS | Flink or Confluent Flink | Flink or Confluent Flink | State backend, connectors, savepoints |
 | Log search | ELK (Elastic Cloud/ECK) or OpenSearch (label clearly) | Elastic Cloud on Azure or self-managed ELK | Elastic Cloud on GCP or self-managed ELK | Licensing, API differences, cost |
 | Service discovery | Consul on ECS/EC2 (verify) | Consul or Azure-native alternative | Consul or GCP-native alternative | Integration, DNS, mesh support |
-| IaC | Terraform (CDK lab excluded from this run) | Terraform AzureRM (comparison-only for now) | Terraform Google (comparison-only for now) | State, provider behavior, feature parity |
+| IaC | Terraform + isolated CDK lab (later track) | Terraform AzureRM (comparison-only for now) | Terraform Google (comparison-only for now) | State, provider behavior, feature parity |
 
 ### Explicit non-equivalences
 
@@ -197,7 +198,7 @@ requires official verification in COMP-01 before implementation.
 <provider>-<env>-<component>-<purpose>
 ```
 
-Examples: `tf-aws-dev-network-vpc`, `tf-aws-dev-catalog-table`.
+Examples: `tf-aws-dev-network-vpc`, and for the isolated CDK track `cdk-aws-cdk-lab-catalog-table`.
 
 Required tags/labels:
 

@@ -17,11 +17,17 @@ L01-11. If the previous lecture checkpoint was not completed, repeat it before c
 
 A cookery school uses real flour, real heat and real knives. It uses a training kitchen and a gas cut-off switch for safety, but never serves a photograph of a cake and calls it dinner.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: definition of done and evidence. Uses REAL_DATA_AND_TEST_STRATEGY.md and ADR-0019.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Licensed dataset
 - Provenance manifest

@@ -2,7 +2,7 @@
 
 - Workspace: 2.0.0-draft
 - Application implementation: NOT_STARTED
-- Architecture: PROPOSED / NOT_APPROVED (ARCH-01 revision 3 complete; human ratification pending)
+- Architecture: PROPOSED / NOT_APPROVED (ARCH-01 revision 4 blueprint alignment complete; human ratification pending)
 - Compatibility: NOT_RESEARCHED_FOR_THIS_FRESH_BUILD
 - Local build: NOT_RUN
 - Automated tests: NOT_RUN
@@ -13,20 +13,37 @@
 
 `ARCH-01` — Fresh project architecture and scope.
 
-Status: `IN_PROGRESS`. The proposal package and revisions 2-3 are written. The package cannot be marked
+Status: `IN_PROGRESS`. The proposal package and revisions 2-4 are written. The package cannot be marked
 `IMPLEMENTED`, `REVIEWED` or `APPROVED` until a human records verdicts in
 `02_ARCHITECTURE/DECISION_LOG.md` and accepts/amends the ADRs.
+
+## What was completed in revision 4 (2026-12-15, blueprint alignment)
+
+1. Audited the workspace against `README_START_HERE.md`, the blueprint DOCX/Markdown sources and
+   Addendum v1.1 (PDFs were not directly readable; equivalent sources used).
+2. Restored the isolated AWS CDK track as a later required blueprint track (Part 10 / Prompt 07);
+   Terraform still owns all platform resources. ADR-0010 and D-041/D-043/D-072 updated.
+3. Added HashiCorp ecosystem coverage: `HASHICORP_ECOSYSTEM.md`, ADR-0021 and D-076 (Vault,
+   Packer, Consul, Boundary, Nomad comparison-only; staged and Terraform-owned).
+4. Added canonical course artefacts: `00_GOVERNANCE/COURSE_MANIFEST.md`, full 734-row
+   `COURSE_LECTURE_CATALOGUE.csv`, `LEGACY_304_TRACEABILITY.csv` (all 304 rows), `GLOSSARY.md`,
+   `lessons/index.yaml` for Part 01.
+5. Added `BLUEPRINT_ALIGNMENT_AUDIT.md` with gap/fix table, addendum-vs-README conflict resolution,
+   teaching-method check and honest remaining limitations.
+6. Added "Where the analogy is not exact" and glossary links to all 14 Part 01 lectures.
+7. Decision register is 76 decisions: 74 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED; review
+   recommendations 52 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT.
 
 ## What was completed in revision 3 (2026-12-15)
 
 1. Reviewed all nine diagrams for clipping, overlap, contrast and numbered-flow accuracy; fixed
    the shared-platform row label in diagram 03 and two guide numbering mismatches (AWS steps 5-11,
    invoice steps 1-15). See `02_ARCHITECTURE/DIAGRAM_REVIEW.md`.
-2. Reviewed all 75 decisions and added a review recommendation and reason to each row of
-   `DECISION_LOG.md`: 51 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT. All remain PROPOSED; human verdicts
-   and approval record are blank.
+2. Reviewed all 75 decisions then added D-076 in revision 4; current register is 76 decisions
+   with 52 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT review recommendations. All remain PROPOSED; human
+   verdicts and approval record are blank.
 3. Resolved the 19 OPEN items into PROPOSED recommendations in `OPEN_DECISIONS_RESOLUTION.md` and
-   updated the decision register to 73 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED.
+   updated the decision register to 74 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED.
 4. Applied the main amendments:
    - local complete demo first; AWS account setup requested only after the local exit gate;
    - Open Food Facts selected (ODbL database; images CC BY-SA with attribution/share-alike);
@@ -36,7 +53,7 @@ Status: `IN_PROGRESS`. The proposal package and revisions 2-3 are written. The p
    - Confluent Basic first managed lab, Standard later, Cluster Linking later;
    - Stripe test-mode sandbox, no custom domain initially, GitHub Actions CI, SLOs and retention
      approved as initial proposals;
-   - CDK lab dropped from this course run; Terraform-only.
+   - Terraform owns all platform resources; isolated CDK lab restored as a later required blueprint track.
 5. Updated ADR-0006, ADR-0007, ADR-0010, ADR-0018, ADR-0019, PLATFORM_COMPONENTS,
    INFRASTRUCTURE_AND_CLOUD_MAPPING, LOCAL_FIRST_AND_CLOUD_DEMO, OBSERVABILITY_AND_RESILIENCE,
    SECURITY_AND_INGRESS, REAL_DATA_AND_TEST_STRATEGY and DECISION_LOG to match the amendments.
@@ -117,7 +134,7 @@ The full recommendation set is in `02_ARCHITECTURE/DECISION_LOG.md`. The major o
 - ELK for logs; OTel traces to Tempo/Jaeger or X-Ray; metrics to Prometheus/CloudWatch.
 - Presigned invoice upload with quarantine and validation.
 - OpenTelemetry telemetry, explicit resilience patterns and SLO targets (targets not measured).
-- Terraform owns every platform cloud resource; CDK lab is dropped from this course run.
+- Terraform owns every platform cloud resource; isolated CDK lab is a later required blueprint track.
 - Portable contracts, provider-native infrastructure, independent state per cloud.
 - PQC scope with per-leg evidence labels and capability verification gates.
 - Local-first development with a disposable, budgeted cloud demo.
@@ -149,7 +166,7 @@ All 19 previously OPEN items now have proposed resolutions in
 15. Local stack: Traefik, MinIO, one PostgreSQL container with eight databases/roles, ELK opt-in.
 16. Malware scanner: extension point only in v1.
 17. Catalogue outbox: DynamoDB Streams with idempotent consumer.
-18. CDK lab: dropped from this run; Terraform-only.
+18. CDK lab: isolated later required blueprint track; Terraform owns all platform resources.
 19. PQC cloud capabilities remain NOT_VERIFIED until COMP-01 evidence.
 20. Dataset licence, image attribution and Manifest are recorded in the resolution document and
     must be verified with a checksum in COMP-01.
@@ -205,12 +222,21 @@ application source was opened. No application code was written.
 ## Next action
 
 1. Human review of `ARTIFACT_INDEX.md`, `DECISION_LOG.md`, `OPEN_DECISIONS_RESOLUTION.md`,
-   `DIAGRAM_REVIEW.md`, the nine diagrams, ADR-0001 … ADR-0020 and `08_COURSE_CONTENT/PART_01/`.
-2. Record `ACCEPT` / `AMEND` / `REJECT` / `DEFER` verdicts for all 75 decisions.
-3. Supply the missing budget, account, region, dataset licence and component-staging choices.
-4. If accepted, change ADR statuses to `ACCEPTED` and mark `ARCH-01` `IMPLEMENTED` (then `REVIEWED`
-   only after independent review).
-5. Only then start `COMP-01` via `09_PROMPTS/02_COMPATIBILITY_RESEARCH_PROMPT.md`.
+   `DIAGRAM_REVIEW.md`, `BLUEPRINT_ALIGNMENT_AUDIT.md`, the nine diagrams, ADR-0001 … ADR-0021
+   and `08_COURSE_CONTENT/PART_01/`.
+2. Record `ACCEPT` / `AMEND` / `REJECT` / `DEFER` verdicts for all 76 decisions and fill the
+   approval record in `DECISION_LOG.md`.
+3. Confirm or amend the proposed resolutions (local-first sequence, Open Food Facts, staged labs,
+   Elastic Cloud, Consul mesh advanced, Confluent Basic first, Stripe sandbox, no custom domain,
+   GitHub Actions, SLOs/retention, isolated CDK later track, HashiCorp ecosystem staging).
+4. If accepted, change approved ADR statuses to `ACCEPTED` and mark `ARCH-01` `IMPLEMENTED` (then
+   `REVIEWED` only after independent review).
+5. Next sequential prompt: **Prompt 02 — Compatibility research and proof**
+   (`09_PROMPTS/02_COMPATIBILITY_RESEARCH_PROMPT.md`), producing `03_COMPATIBILITY/`,
+   `tools-versions.yaml` and the compatibility matrix. Do not start implementation before that.
+6. After COMP-01, follow `09_PROMPTS/PROMPT_INDEX.md`: Prompt 03 repository bootstrap, then
+   Prompts 04-12 in order. Part 02 lecture scripts may be authored in a separate bounded turn
+   after architecture approval using reserved IDs `L02-01…L02-14`.
 
 ## Turn log
 
@@ -219,4 +245,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | Workspace reset | Fresh workspace created; no app code generated | Workspace v2.0 | ZIP manifest | WP-00 |
 | 2026-12-15 | ARCH-01 rev 1 | Proposal package written; no code, no deploy, no app tests | `02_ARCHITECTURE/` | `E-ARCH01-01` diagram render | User review |
 | 2026-12-15 | ARCH-01 rev 2 | Platform components, stories, guide, real-data policy, lesson template, nine rebuilt diagrams; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `08_COURSE_CONTENT/PART_TEMPLATE/`, governance | `E-ARCH01-02` diagram render | User review |
-| 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | ARCH-01 human ratification |
+| 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | Blueprint alignment audit |
+| 2026-12-15 | ARCH-01 rev 4 | Blueprint alignment: CDK restored, HashiCorp ecosystem, 734 lecture catalogue, 304 legacy map, glossary, canonical manifest; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/` | None executable (document audit) | ARCH-01 human ratification then Prompt 02 |

@@ -1,6 +1,6 @@
 # ADR-0010: Terraform and AWS CDK Ownership Boundary
 
-- Status: PROPOSED — amended 2026-12-15: **CDK lab dropped from this course run; Terraform-only**
+- Status: PROPOSED — amended 2026-12-15: **Terraform owns all platform resources; isolated CDK lab restored as a later required blueprint track**
 - Date: 2026-12-15
 - Owners: Infrastructure owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, INFRA-01, CDK-01
@@ -26,27 +26,26 @@ per resource. The course also needs a realistic CDK lab without duplicating the 
 2. **CDK only.** Native AWS, but not multi-cloud and not the workspace's primary IaC.
 3. **Both manage the same environment.** Rejected: state conflict, destroy ambiguity, ownership
    violation.
-4. **Terraform only for this course run; CDK lab retired to an optional appendix.** Chosen. The
-   earlier proposal to run a separate isolated CDK lab is deferred because this run uses one IaC
-   standard and one teardown path.
+4. **Terraform owns all shared environments; CDK owns one fully isolated lab stack, delivered as a
+   later required blueprint track.** Chosen. CDK is not part of the first local demo and must not
+   overlap any Terraform resource.
 5. **CDK generates Terraform or vice versa.** Rejected: brittle and pedagogically confusing.
 
 ## Decision
 
 ### Terraform
 
-- Primary and only active IaC for this course run.
+- Primary IaC and the only owner of platform resources in this course run.
 - Owns `local` (where applicable), `aws-dev`, later `azure-dev`/`gcp-dev` comparison slices and all
   platform resources.
 - Roots: bootstrap, network, platform, data, runtime, observability, confluent, per-cloud.
 - Remote state with encryption/versioning and a lock mechanism; one state per root/environment.
 - Resource prefix `tf-`, tag `iac-owner=terraform`.
 
-### CDK (optional appendix — excluded from this course run)
+### CDK (isolated AWS-native teaching track — later blueprint Part 10)
 
-The following design is retained only as an optional appendix. It creates **no environment, no
-work package and no resource** in this run. If CDK is reinstated later, it requires a new ADR and
-must remain fully isolated:
+CDK is a required blueprint track (Part 10 and Prompt 07) but is delivered **after the local core
+and Terraform foundation**. It is not part of the first local demo and must remain fully isolated:
 - One self-contained stack (proposal: `EcomCdkLab-<env>`) owning its own VPC, ECR, one ECS
   service (catalogue), ALB, DynamoDB table and log group.
 - No shared VPC, subnet, security group, ECR, ALB, database or IAM role with Terraform.
@@ -95,11 +94,9 @@ Mitigations:
 
 ## Cost and operational impact
 
-- In this run there is one deployment pipeline, one state store and one teardown path because the
-  CDK lab is excluded.
-- If the optional CDK appendix is reinstated later, it has its own NAT/ALB/ECS/DynamoDB costs and
-  must be time-boxed.
-- Two state stores, two destroy paths and CI for both tracks apply only if CDK is reinstated.
+- Terraform is the only active pipeline for the first local/AWS vertical slice.
+- The later isolated CDK lab has its own NAT/ALB/ECS/DynamoDB costs and must be time-boxed.
+- It has a separate stack, state, destroy path and residual check; Terraform never manages it.
 
 ## Local development impact
 

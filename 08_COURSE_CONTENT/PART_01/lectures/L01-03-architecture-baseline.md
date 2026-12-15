@@ -17,11 +17,17 @@ L01-02. If the previous lecture checkpoint was not completed, repeat it before c
 
 Eight specialist shops sit in one mall. Each shop has its own stockroom key. No shop reaches into another shop stockroom; it asks through the front desk or waits for the noticeboard.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 architecture baseline and Part 02 preview. Uses SERVICE_BOUNDARIES.md, DATA_OWNERSHIP.md and diagram 03.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - Bounded context
 - Aggregate

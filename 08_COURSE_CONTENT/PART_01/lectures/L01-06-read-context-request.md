@@ -17,11 +17,17 @@ L01-05. If the previous lecture checkpoint was not completed, repeat it before c
 
 A visitor enters the mall through the main door, passes security, walks down a private corridor and enters the right shop. The building directory tells the guard which shops are open.
 
+## Where the analogy is not exact
+
+The story is a teaching analogy, not a literal deployment diagram. People do not literally ask a software directory or drop files into a physical box; the real component names, boundaries and numbered flows are in the Technical mapping, Architecture explanation and the diagrams listed in this lecture. Use the story to remember the idea, then use the diagram and source file to explain the real system.
+
 ## Technical mapping
 
 Part 01 scope: architecture diagram reading, deployment boundaries and data flow. Uses DIAGRAM_GUIDE.md sections 1-2 and diagrams 01-02.
 
 ## Terminology
+
+Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 - System context
 - Container
