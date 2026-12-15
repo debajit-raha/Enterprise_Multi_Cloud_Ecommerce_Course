@@ -113,3 +113,13 @@
 - Updated lecture catalogue, traceability, lessons index and compatibility baseline links.
 - Status PILOT — RECORDING DRAFT; not recording-ready until instructor records actual outputs and reviews.
 - No application code, cloud resource or application test was created.
+
+## COMP-01 CDK/CloudFormation/Maven family + L03-01 review — 2026-12-15
+
+- Reviewed L03-01 pilot and applied clarity fixes for macOS/Windows (Homebrew commands, version-tolerant Git expectations, JDK recovery, IntelliJ note, Docker app version capture, pilot review notes).
+- Added `03_COMPATIBILITY/RESEARCH_cdk_cloudformation_maven.md` with official sources accessed 2026-12-15.
+- Candidates: Node 24.24.0 LTS, TypeScript 7.0.2, aws-cdk 2.1150.0, aws-cdk-lib 2.279.0, Maven 3.10.3; CloudFormation bootstrap/quota constraints and licensing recorded.
+- Added 6 candidate rows to COMPATIBILITY_MATRIX.csv (27 data rows) and family entry to tools-versions.yaml.
+- Local evidence E-COMP01-04: Node v24.7.0, npm 11.5.1, Maven 3.9.10, Java 25.0.2, cdk missing; proof BLOCKED.
+- Updated course COMPATIBILITY_CHECKS.md.
+- No application code, cloud resource, CDK bootstrap/deploy or application test was created.

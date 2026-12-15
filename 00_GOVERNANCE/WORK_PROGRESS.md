@@ -16,6 +16,22 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, COMP-01 CDK/CloudFormation/Maven + L03-01 review)
+
+1. Reviewed L03-01 instructor pilot for macOS Apple Silicon and Windows 11; added exact Homebrew
+   install/PATH lines, version-tolerant Git expectations, JDK recovery checks, IntelliJ wording
+   note, Docker Desktop app version capture and pilot review notes. Still PILOT — AGENT REVIEWED;
+   not recorded on clean OS.
+2. Researched AWS CDK v2, CloudFormation and Maven from official sources accessed 2026-12-15:
+   Node 24.24.0 LTS, TypeScript 7.0.2, aws-cdk 2.1150.0, aws-cdk-lib 2.279.0, Maven 3.10.3;
+   CloudFormation bootstrap/quota constraints; licensing and prerequisites recorded.
+3. Added 6 candidate rows to COMPATIBILITY_MATRIX.csv (27 data rows total) and appended the
+   `cdk_cloudformation_maven` family to tools-versions.yaml.
+4. Local environment: Node v24.7.0, npm 11.5.1, Maven 3.9.10, Java 25.0.2, cdk not installed; no
+   synth/unit-test/Maven proof. Proof BLOCKED.
+5. Updated course-readable COMPATIBILITY_CHECKS.md with the fourth family.
+6. No application code, cloud resource, CDK bootstrap/deploy or application test was created.
+
 ## What was completed in this turn (2026-12-15, instructor pilot L03-01)
 
 1. Added Part 03 pilot lecture `08_COURSE_CONTENT/PART_03/lectures/L03-01-workstation-first-setup.md`
@@ -279,9 +295,9 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **AWS CDK v2 /
-   CloudFormation and Maven build proof** (then AWS services, Kafka/Confluent, data/keycloak,
-   observability, HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **AWS SDK Java v2, Spring
+   Cloud AWS (if used), and AWS services** (then Kafka/Confluent, data/keycloak, observability,
+   HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -304,4 +320,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Compatibility checks in course Markdown |
 | 2026-12-15 | COMP-01 course compatibility page | Added `COMPATIBILITY_CHECKS.md` and linked it from Part 01 L01-10 | `08_COURSE_CONTENT/`, `03_COMPATIBILITY/README.md` | None executable (documentation) | Terraform/providers family |
 | 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | Instructor pilot L03-01 |
-| 2026-12-15 | Instructor pilot L03-01 | Authored first click-by-click Mac/Windows workstation setup lesson and Part 03 scaffold; no code, no cloud | `08_COURSE_CONTENT/PART_03/`, `COURSE_LECTURE_CATALOGUE.csv`, `CONTENT_TRACEABILITY.csv`, `lessons/index.yaml` | None executable (pilot draft) | Record pilot review / continue COMP-01 |
+| 2026-12-15 | Instructor pilot L03-01 | Authored first click-by-click Mac/Windows workstation setup lesson and Part 03 scaffold; no code, no cloud | `08_COURSE_CONTENT/PART_03/`, `COURSE_LECTURE_CATALOGUE.csv`, `CONTENT_TRACEABILITY.csv`, `lessons/index.yaml` | None executable (pilot draft) | Pilot review / COMP-01 CDK family |
+| 2026-12-15 | COMP-01 CDK/CloudFormation/Maven | Official CDK/Node/TypeScript/CloudFormation/Maven research; 6 candidate rows; L03-01 pilot clarity fixes; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-04` environment capture (not version verification) | Part 02 lecture gap fix / AWS SDK family |

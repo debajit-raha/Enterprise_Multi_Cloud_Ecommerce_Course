@@ -1,6 +1,6 @@
 # L03-01 — First Workstation Setup on macOS and Windows
 
-- Status: **PILOT — RECORDING DRAFT; NOT RECORDING-READY UNTIL INSTRUCTOR REVIEW**
+- Status: **PILOT — AGENT REVIEWED; RECORDING DRAFT (not yet recorded on clean macOS/Windows)**
 - Part: 03 — Developer workstation, installation and reproducible tooling
 - Course blueprint allocation: Part 03 (18 planned units), lecture L03-01 of 18
 - Prerequisites: L01-01 to L01-14 and L02 completion (or instructor approval to use this as a style pilot)
@@ -116,7 +116,8 @@ path if the output is different.
    git --version
    ```
 
-   Expected shape: `git version 2.50.x` (your exact version can differ; record it).
+   Expected shape: `git version 2.x` (Apple Command Line Tools may provide a different 2.x
+   version than the standalone Git download; record the exact output).
 
 **Windows**
 
@@ -146,27 +147,49 @@ path if the output is different.
    git --version
    ```
 
-   Expected shape: `git version 2.50.x.windows.1`.
+   Expected shape: `git version 2.x.windows.1` (wording of installer pages can vary slightly by
+   Git release; choose the equivalent options and record the exact version).
 
 ### Step 2 — Install Eclipse Temurin JDK 25
 
 **macOS Apple Silicon**
 
-1. Install with Homebrew (recommended on a Mac that has Homebrew):
+1. Check whether Homebrew is installed:
+
+   ```bash
+   command -v brew || true
+   ```
+
+   If no path is printed, install Homebrew using the official command from `https://brew.sh`:
+
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+   On Apple Silicon, add Homebrew to zsh if the installer asks you to (these lines may already
+   exist; insert only if missing):
+
+   ```bash
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   Then install the pinned Java 25 cask:
 
    ```bash
    brew install --cask temurin@25
    ```
 
-   If Homebrew is not installed, install it from `https://brew.sh`, then run the command again.
-   If the cask asks for your password, enter your Mac login password.
+   If the cask asks for your password, enter your Mac login password. The cask installs a `.pkg`
+   and places the JDK under `/Library/Java/JavaVirtualMachines`.
 2. Verify all installed JDKs:
 
    ```bash
    /usr/libexec/java_home -V
    ```
 
-   Expected: a line containing a `temurin-25` JDK.
+   Expected: a line containing `temurin-25` (or `Eclipse Temurin 25`). If you see the Oracle or
+   Homebrew 24/21 JDK only, install the Temurin cask again and check the path.
 3. Set `JAVA_HOME` for zsh. Check whether the line already exists before appending:
 
    ```bash
@@ -194,7 +217,9 @@ path if the output is different.
    javac -version
    ```
 
-   Expected: `JAVA_HOME` points to a Temurin 25 folder; `java` and `javac` report `25.x`.
+   Expected: `JAVA_HOME` points to a Temurin 25 folder; `java -version` and `javac -version`
+   report `25.x`. If the shell still uses an older JDK, close the terminal, reopen it and run
+   `source ~/.zshrc` again.
 
 **Windows 11**
 
@@ -235,8 +260,8 @@ path if the output is different.
 4. In the window, drag **IntelliJ IDEA CE** into **Applications**.
 5. Open **Finder → Applications**, double-click **IntelliJ IDEA CE**.
 6. If macOS asks “IntelliJ IDEA CE is an app downloaded from the Internet”, click **Open**.
-7. In the first-run dialog choose **Do not import settings**, choose your theme, and click **Continue**.
-8. Do not create a project yet. We only verify the IDE opens.
+7. In the first-run dialog choose **Do not import settings**, choose your theme, and click **Continue**. Button wording can vary slightly by IntelliJ version; choose the equivalent option.
+8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 25.
 
 **Windows**
 
@@ -247,8 +272,8 @@ path if the output is different.
 5. On **Installation Options**, tick **Create Desktop Shortcut**, **Update context menu**, and
    **Add "bin" folder to the PATH** if available; click **Next**.
 6. Click **Install**, wait, click **Finish** (leave **Run IntelliJ IDEA** ticked if you want).
-7. In the first-run dialog choose **Do not import settings**, choose a theme, click **Continue**.
-8. Do not create a project yet. We only verify the IDE opens.
+7. In the first-run dialog choose **Do not import settings**, choose a theme, click **Continue**. Button wording can vary slightly by IntelliJ version; choose the equivalent option.
+8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 25.
 
 ### Step 4 — Install Docker Desktop and verify Compose
 
@@ -473,7 +498,9 @@ This message shows that your installation appears to be working correctly.
 
 Exact version numbers may differ; what matters is that each command resolves, Java is 25.x, Docker
 is running, Compose answers, and `hello-world` runs. Record the actual versions, not the sample
-text above.
+text above. On macOS, `docker --version` may show the desktop-bundled version; also record
+`defaults read /Applications/Docker.app/Contents/Info.plist CFBundleShortVersionString` for the
+Docker Desktop app version.
 
 ## Pause / checkpoint
 
@@ -538,3 +565,18 @@ now would bypass the compatibility process. Verification commands: `git --versio
 L03-02 installs the remaining reproducible tooling: Gradle wrapper verification, Terraform pinned
 candidate, Node.js for CDK/frontend tooling, AWS CLI v2, Confluent CLI and the preflight script.
 Do not start L03-02 until the L03-01 checkpoint passes on your OS.
+
+
+## Pilot review notes (agent, 2026-12-15)
+
+Reviewed for macOS Apple Silicon and Windows 11 clarity. Clarifications applied in this revision:
+
+1. Added the exact Homebrew installation command and Apple Silicon shellenv lines instead of saying "install Homebrew".
+2. Made Git version expectations version-tolerant because Apple Command Line Tools and Git for Windows versions vary.
+3. Added the exact JDK failure recovery: check `/usr/libexec/java_home -V` and `where.exe java`; reopen terminal after PATH changes.
+4. Added a note that IntelliJ button wording varies by version and the exact SDK selection path for the next lecture.
+5. Added Docker Desktop app-version capture on macOS in addition to `docker --version`.
+6. Kept the honest warning that this pilot has not been recorded or verified on a clean Mac or Windows machine.
+
+Remaining before recording-ready: record actual macOS and Windows terminal outputs, confirm Docker
+Desktop licensing for the course audience, and verify the installer screens on the recording date.

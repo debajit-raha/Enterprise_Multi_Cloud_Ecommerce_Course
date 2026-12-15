@@ -108,3 +108,46 @@ families:
       status: BLOCKED
       reason: "Local Terraform 1.17.2 is older than candidate 1.17.3; OpenTofu not installed; no init/validate/plan proof for providers; no cloud account authorized."
       evidence: "03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt"
+  cdk_cloudformation_maven:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    nodejs:
+      selected: "24.24.0 LTS (Krypton)"
+      rationale: "AWS CDK supports Node 24.x and requires Node 22.x+; current Node 24 patch observed 2026-12-07."
+      source_url: "https://nodejs.org/dist/index.json"
+      license: "Node.js project license (MIT-style with third-party notices)"
+      status: CANDIDATE
+    typescript:
+      selected: "7.0.2"
+      rationale: "Current npm release; CDK requires TypeScript 3.8+; compatibility with JSII/ts-node needs proof."
+      source_url: "https://www.npmjs.com/package/typescript"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    aws_cdk_cli:
+      selected: "2.1150.0"
+      rationale: "Current npm aws-cdk package; engines node >=22; pin locally and use npx aws-cdk."
+      source_url: "https://www.npmjs.com/package/aws-cdk"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    aws_cdk_lib:
+      selected: "2.279.0"
+      rationale: "Current aws-cdk-lib release observed 2026-12-11; engines node >=20."
+      source_url: "https://github.com/aws/aws-cdk/releases/tag/v2.279.0"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    maven:
+      selected: "3.10.3"
+      rationale: "CDK Java prerequisites require Maven 3.5+; current Maven 3.10.3 candidate shared with Java family."
+      source_url: "https://maven.apache.org/docs/3.10.3/release-notes.html"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    local_observed:
+      node: "v24.7.0"
+      npm: "11.5.1"
+      maven: "3.9.10"
+      java: "25.0.2 via Homebrew/MAVEN runtime"
+      cdk: "NOT FOUND"
+    proof:
+      status: BLOCKED
+      reason: "Local Node v24.7.0 older than candidate 24.24.0; cdk not installed; Maven 3.10.3 not installed; no CDK synth/unit test or Maven build; no AWS account/bootstrap authorized."
+      evidence: "03_COMPATIBILITY/evidence/env-cdk-maven-2026-12-15.txt"

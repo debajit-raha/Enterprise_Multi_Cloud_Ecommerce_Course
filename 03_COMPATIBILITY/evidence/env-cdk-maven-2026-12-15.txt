@@ -1,0 +1,36 @@
+CDK/CloudFormation/Maven environment capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## OS
+Darwin Debajits-MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:21 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6030 arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+## Node.js and npm
+v24.7.0
+11.5.1
+11.5.1
+
+## Maven and Java
+Apache Maven 3.9.10 (5f519b97e944483d878815739f519b2eade0a91d)
+Maven home: /opt/homebrew/Cellar/maven/3.9.10/libexec
+Java version: 25.0.2, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home
+Default locale: en_IN, platform encoding: UTF-8
+OS name: "mac os x", version: "27.2.1", arch: "aarch64", family: "mac"
+
+## AWS CDK CLI
+cdk: NOT FOUND
+
+## Official release metadata
+Node latest LTS from nodejs.org/dist/index.json:
+[('v26.15.0', 'Lithium', '2026-12-07'), ('v26.14.0', 'Lithium', '2026-11-30'), ('v26.13.1', 'Lithium', '2026-11-10')]
+Node latest v24 from nodejs.org/dist/index.json:
+[('v24.24.0', 'Krypton', '2026-12-07'), ('v24.23.0', 'Krypton', '2026-11-30')]
+aws-cdk-lib latest GitHub release:
+  "tag_name": "v2.279.0",
+  "published_at": "2026-12-11T16:33:07Z",
+npm latest versions:
+aws-cdk 2.1150.0
+aws-cdk-lib 2.279.0
+typescript 7.0.2
