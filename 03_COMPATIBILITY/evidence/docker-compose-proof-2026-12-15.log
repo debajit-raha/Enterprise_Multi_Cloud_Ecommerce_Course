@@ -1,0 +1,54 @@
+## compose config
+name: ecom-compat-proof
+services:
+  db:
+    environment:
+      POSTGRES_DB: proof
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres -d proof
+      timeout: 3s
+      interval: 2s
+      retries: 15
+    image: postgres:18.7
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "55432"
+        protocol: tcp
+networks:
+  default:
+    name: ecom-compat-proof_default
+## up
+ Network ecom-compat-proof_default  Creating
+ Network ecom-compat-proof_default  Created
+ Container ecom-compat-proof-db-1  Creating
+ Container ecom-compat-proof-db-1  Created
+ Container ecom-compat-proof-db-1  Starting
+ Container ecom-compat-proof-db-1  Started
+up_rc=0
+## wait for health
+check 1: starting
+check 2: starting
+check 3: healthy
+## psql version
+        server_version         
+-------------------------------
+ 18.7 (Debian 18.7-1.pgdg13+5)
+(1 row)
+
+psql_rc=0
+## down
+ Container ecom-compat-proof-db-1  Stopping
+ Container ecom-compat-proof-db-1  Stopped
+ Container ecom-compat-proof-db-1  Removing
+ Container ecom-compat-proof-db-1  Removed
+ Network ecom-compat-proof_default  Removing
+ Network ecom-compat-proof_default  Removed
+down_rc=0
+## residual containers/volumes/networks

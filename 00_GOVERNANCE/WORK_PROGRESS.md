@@ -16,6 +16,14 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, COMP-01 proof turn 1)
+
+1. Selected Eclipse Temurin 21.0.13.1+2 LTS aarch64 macOS archive, verified SHA-256 against Adoptium API, ran java/javac and used it for all proofs.
+2. Downloaded Gradle 9.9.4 bin.zip (SHA-256 verified) and Maven 3.10.3 (SHA-512 verified); created minimal proof modules under `03_COMPATIBILITY/proofs/` (no application service code).
+3. Passed minimal Spring Boot 4.2.0 + Java 21 + Gradle 9.9.4 wrapper context test (BUILD SUCCESSFUL; test XML saved) and Maven 3.10.3 validate on Java 21.
+4. Decided to accept older local Docker stack for Phase A (Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 / Buildx v0.27.0); ran real Compose up/health/psql/down with `postgres:18.7` and verified PostgreSQL server 18.7 with empty residual containers/volumes/networks. Candidate Docker pins remain CANDIDATE.
+5. Promoted only evidenced rows to LOCALLY_VERIFIED (Java/Temurin 21, Spring Boot 4.2.0, Gradle 9.9.4, Maven 3.10.3, Docker Phase A accepted stack, PostgreSQL 18.7/image); left unproven rows CANDIDATE/PARTIAL/BLOCKED. Updated matrix, tools-versions, evidence, COMPATIBILITY_CHECKS, README, course notes, EVIDENCE_INDEX and CHANGELOG. No cloud resource/deploy or application service code created.
+
 ## What was completed in this turn (2026-12-15, Part 03 single-source consolidation)
 
 1. Documented the distinction: `PART_03/lectures/` is the single learner instruction source for the 18 blueprint units; `03_COMPATIBILITY/` is the single research/version/evidence source; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` is the single course-facing compatibility summary.
@@ -378,8 +386,7 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. All planned COMP-01 research families are complete. Begin **proof/unblock turns** with the
-   Java/Gradle/Maven/OpenJDK and Docker/Compose proof plan, then data/observability/Kafka/HashiCorp/Azure-GCP/frontend proofs; no new family research remains.
+1. Continue **COMP-01 proof turn 2** using the verified local Docker/Compose + Java/Gradle/Maven path: prove Flyway 13.14.0 + PostgreSQL 18.7 migration, Testcontainers 2.0.5 with PostgreSQL module alignment, MinIO source/legacy image and AGPLv3 decision, and Keycloak 26.8.2 local OIDC/JWKS flow; then observability stack proof. No new family research remains; no cloud allowed.
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -412,3 +419,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 HashiCorp ecosystem | Official Consul/Vault/Packer/Boundary/Nomad research; 10 rows; L03-09 + appendix authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-09` environment/release capture (not verification) | Azure/GCP family |
 | 2026-12-15 | COMP-01 Azure/GCP tools | Official Azure CLI/gcloud/Terraform provider mapping research; 4 rows; L03-09 + appendix; comparison-only proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-10` environment/release capture (not verification) | Frontend/CI family |
 | 2026-12-15 | COMP-01 frontend/CI | Official Node/Vite/React/TS/Vitest/GitHub Actions research; 11 rows; L03-06 + appendix; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-11` environment/release capture (not verification) | Proof/unblock turns |
+| 2026-12-15 | COMP-01 proof turn 1 | Temurin 21/Gradle 9.9.4/Spring Boot 4.2.0/Maven 3.10.3 proof passed; Docker Phase A accepted + Compose postgres:18.7 proof passed; cloud not used | `03_COMPATIBILITY/proofs/`, `03_COMPATIBILITY/evidence/`, matrix/tools, course notes, governance | `E-COMP01-12`, `E-COMP01-13` real local proofs | Proof turn 2 |

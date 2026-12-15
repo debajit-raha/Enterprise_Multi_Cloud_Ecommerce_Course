@@ -1,0 +1,86 @@
+COMP-01 Java/Gradle/Maven proof evidence — 2026-12-15
+
+## Official source checksums
+Temurin 21.0.13.1+2 aarch64 macOS archive SHA-256 observed: 48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14 (matches Adoptium API checksum)
+Gradle 9.9.4 bin.zip SHA-256 observed: b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b (matches services.gradle.org)
+Maven 3.10.3 bin.tar.gz SHA-512 observed: 7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff (matches archive.apache.org)
+
+## Temurin 21 java -version
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+
+## Temurin 21 javac -version
+javac 21.0.13.1
+
+## Gradle wrapper properties
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+networkTimeout=10000
+retries=0
+retryBackOffMs=500
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
+
+## gradlew --version
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+
+------------------------------------------------------------
+Gradle 9.9.4
+------------------------------------------------------------
+
+Build time:    2026-12-10 13:31:58 UTC
+Revision:      2ba2e7612d71111c28a471d1c68e0a7bf8605a7c
+
+Kotlin:        2.4.21
+Groovy:        4.0.33
+Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+Launcher JVM:  21.0.13.1 (Eclipse Adoptium 21.0.13.1+2-LTS)
+Daemon JVM:    /private/var/folders/ng/7vx_3sc56px7c_ct5pkqjqcc0000gn/T/opencode/tools/jdk-21.0.13.1+2/Contents/Home (no Daemon JVM specified, using current Java home)
+OS:            Mac OS X 27.2.1 aarch64
+
+
+## gradlew clean test
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :clean
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :test
+
+BUILD SUCCESSFUL in 14s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+
+## Maven version
+Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)
+Maven home: /private/var/folders/ng/7vx_3sc56px7c_ct5pkqjqcc0000gn/T/opencode/tools/apache-maven-3.10.3
+Java version: 21.0.13.1, vendor: Eclipse Adoptium, runtime: /private/var/folders/ng/7vx_3sc56px7c_ct5pkqjqcc0000gn/T/opencode/tools/jdk-21.0.13.1+2/Contents/Home
+Default locale: en_IN, platform encoding: UTF-8, time zone: Asia/Kolkata
+OS name: "mac os x", version: "27.2.1", arch: "aarch64", family: "mac"
+
+## Maven validate
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.example.proof:maven-proof >--------------------
+[INFO] Building maven-proof 0.0.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.034 s
+[INFO] Finished at: 2026-12-15T16:47:33+05:30
+[INFO] ------------------------------------------------------------------------
+
+exit=0

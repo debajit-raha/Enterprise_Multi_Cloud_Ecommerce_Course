@@ -212,3 +212,10 @@
 - Kept `03_COMPATIBILITY/` as the canonical compatibility research/matrix/evidence source and `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` as the course-facing summary.
 - Removed duplicate `PART_03/compatibility-appendix/` after redirecting references and preserving unique details in canonical files; added `SINGLE_SOURCE_OF_TRUTH.md`.
 - No lecture IDs changed; no application code, cloud resource or test created.
+
+## COMP-01 proof turn 1 — 2026-12-15
+
+- Selected and verified Eclipse Temurin 21.0.13.1+2 LTS (Adoptium aarch64 macOS archive SHA-256), Gradle 9.9.4 (distribution SHA-256), Maven 3.10.3 (archive SHA-512).
+- Added minimal proof modules under `03_COMPATIBILITY/proofs/` (no application service code): Spring Boot 4.2.0 + Java 21 + Gradle 9.9.4 context test passed; Maven validate passed.
+- Accepted older local Docker stack for Phase A (Desktop 4.45.0/Engine 28.3.3/Compose v2.39.2/Buildx v0.27.0); real Compose up/health/psql/down with `postgres:18.7` passed and PostgreSQL 18.7 verified, residual inventory empty.
+- Promoted evidenced rows to LOCALLY_VERIFIED; updated matrix, tools-versions, evidence, COMPATIBILITY_CHECKS, README, course notes, EVIDENCE_INDEX and WORK_PROGRESS. Candidate Docker pins and all other unproven rows remain CANDIDATE/PARTIAL/BLOCKED; no cloud resource or application service code created.

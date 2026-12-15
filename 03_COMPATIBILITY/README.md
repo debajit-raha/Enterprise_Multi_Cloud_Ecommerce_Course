@@ -10,9 +10,19 @@ No version is pre-approved in this fresh workspace. Research and verify exact ve
 - Local environment evidence: `evidence/env-java-gradle-maven-2026-12-15.txt`, `evidence/env-docker-compose-2026-12-15.txt`, `evidence/env-terraform-2026-12-15.txt`, `evidence/env-cdk-maven-2026-12-15.txt`, `evidence/env-aws-sdk-2026-12-15.txt` and `evidence/env-kafka-confluent-flink-2026-12-15.txt` and `evidence/env-data-testcontainers-keycloak-2026-12-15.txt` and `evidence/env-observability-2026-12-15.txt` and `evidence/env-hashicorp-2026-12-15.txt` and `evidence/env-azure-gcp-2026-12-15.txt` and `evidence/env-frontend-ci-2026-12-15.txt`.
 - Selected candidates recorded in root `tools-versions.yaml` with access dates and status.
 
+## Proof progress
+
+Proof turn 1 completed locally on macOS 27.2.1 aarch64:
+
+- **LOCALLY_VERIFIED:** Temurin 21.0.13.1+2 LTS (archive SHA-256 verified), Spring Boot 4.2.0, Gradle 9.9.4 wrapper (SHA-256 verified), Maven 3.10.3 (`mvn validate` on Java 21).
+- **LOCALLY_VERIFIED Phase A:** Docker Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2-desktop.1 / Buildx v0.27.0-desktop.1; real Compose up/health/psql/down with `postgres:18.7` passed and residual inventory was empty. Candidate Docker pins remain `CANDIDATE`.
+- **LOCALLY_VERIFIED:** PostgreSQL 18.7 via `postgres:18.7` Compose proof.
+- **Evidence:** `evidence/proof-java-gradle-maven-2026-12-15.txt`, `evidence/proof-docker-compose-2026-12-15.txt`, proof modules under `proofs/`.
+- **Still pending/blocked:** Java CDK/Maven project build, Windows/Linux Java proofs, Docker candidate upgrade/Compose v5, Flyway/Testcontainers/MinIO/Keycloak, observability, Kafka/Confluent/Flink, Terraform/OpenTofu/providers, CDK/Node/Actions, AWS SDK/services, HashiCorp, Azure/GCP, frontend npm build/CI. No cloud-verified rows.
+
 ## Remaining technology families (one per bounded turn)
 
-No research families remain. Next: proof/unblock turns (Java/Gradle/Docker, Terraform/CDK/data/observability/Kafka/HashiCorp/Azure-GCP/frontend proofs).
+No research families remain. Proof turn 1 done (Java/Gradle/Maven, Docker Phase A/PostgreSQL). Next: proof turn 2 for Flyway/Testcontainers/MinIO/Keycloak and/or observability local stacks using the verified Docker/Compose path.
 
 For each component record: selected version and why; supported Java/runtime/OS range; adjacent
 compatibility constraints; official source URL and access date; proof command/build/test; and

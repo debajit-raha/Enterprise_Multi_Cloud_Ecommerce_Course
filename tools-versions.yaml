@@ -5,39 +5,45 @@ schema_version: 1
 status: CANDIDATE
 families:
   java_spring_gradle_maven:
-    status: CANDIDATE
+    status: PARTIALLY_VERIFIED
     sources_accessed: "2026-12-15"
     java:
       selected: "21"
-      selected_build_observed_locally: "Homebrew OpenJDK 21.0.13.1 available; default java on PATH observed 24.0.1"
+      selected_distribution: "Eclipse Temurin 21.0.13.1+2 LTS (Adoptium aarch64 macOS archive)"
+      selected_build_observed_locally: "Temurin 21.0.13.1+2 archive SHA-256 verified; Spring Boot 4.2/Gradle proof passed; default java on PATH observed 24.0.1"
       upgrade_lab_candidate: "25 LTS (verify AWS SDK Java v2 full support before adopting)"
       rationale: "AWS SDK for Java v2 declares full support on Java 8, 11, 17 and 21; Spring Boot 4.2 supports Java 17-27; Gradle 9.9.4 supports JVM 17-27. Java 21 is the conservative primary; Java 25 is an upgrade lab candidate."
-      license_note: "OpenJDK distribution choice (Temurin 21 candidate) is pending; verify Oracle JDK 21 vs OpenJDK terms before use."
-      source_url: "https://www.oracle.com/java/technologies/downloads/"
-      status: CANDIDATE
+      license_note: "Eclipse Temurin 21.0.13.1+2 selected and verified locally; verify official Adoptium/OpenJDK licence notices before distribution; no Oracle JDK used."
+      source_url: "https://api.adoptium.net/v3/assets/latest/21/hotspot?architecture=aarch64&image_type=jdk&os=mac"
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-java-gradle-maven-2026-12-15.txt"
     spring_boot:
       selected: "4.2.0"
       rationale: "Spring Boot 4.2.0 requires Java 17-27 and Spring Framework 7.1.0+; supports Maven 3.6.3+ and Gradle 8.14+ or 9.x."
       source_url: "https://docs.spring.io/spring-boot/system-requirements.html"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-java-gradle-maven-2026-12-15.txt"
     gradle:
       selected: "9.9.4"
       rationale: "Current Gradle release observed from services.gradle.org on 2026-12-15; supports JVM 17-27; Spring Boot 4.2 supports Gradle 9.x."
       source_url: "https://docs.gradle.org/current/userguide/compatibility.html"
       distribution_url: "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip"
       distribution_checksum_sha256: "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-java-gradle-maven-2026-12-15.txt"
     maven:
       selected: "3.10.3"
-      rationale: "Current Maven 3.10 patch line per Apache release notes; requires Java 8+; used for the isolated CDK/Maven comparison track."
+      rationale: "Current Maven 3.10 patch line per Apache release notes; requires Java 8+; used for isolated CDK/Maven comparison track."
       source_url: "https://maven.apache.org/docs/3.10.3/release-notes.html"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-java-gradle-maven-2026-12-15.txt"
+      limitation: "mvn validate passed on Java 21; Java CDK/Maven project build proof still pending."
     proof:
-      status: BLOCKED
-      reason: "Local machine has Java 21.0.13.1 and 25.0.2 available and Maven 3.9.10, but Gradle 9.9.4 and Maven 3.10.3 are not installed; no minimal build has been run."
-      evidence: "03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt"
+      status: LOCALLY_VERIFIED
+      reason: "Temurin 21.0.13.1+2 archive SHA-256 verified; Gradle 9.9.4 wrapper checksum verified; minimal Spring Boot 4.2.0 context test and Maven 3.10.3 validate passed on macOS aarch64."
+      evidence: "03_COMPATIBILITY/evidence/proof-java-gradle-maven-2026-12-15.txt"
   docker_container_compose:
-    status: CANDIDATE
+    status: PARTIALLY_VERIFIED_PHASE_A
     sources_accessed: "2026-12-15"
     docker_engine:
       selected: "29.10.2"
@@ -65,10 +71,15 @@ families:
       docker_compose: "v2.39.2-desktop.1"
       docker_buildx: "v0.27.0-desktop.1"
       os: "macOS 27.2.1 arm64"
+    phase_a_decision:
+      status: LOCALLY_VERIFIED
+      decision: "Accepted older local stack for Phase A: Docker Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2-desktop.1 / Buildx v0.27.0-desktop.1. Candidate pins remain CANDIDATE for later upgrade."
+      compose_proof: "postgres:18.7 image pulled/started; compose config/up/health/psql/down --volumes passed; residual containers/volumes/networks empty."
+      evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt"
     proof:
-      status: BLOCKED
-      reason: "Local Docker desktop/Engine/Compose/Buildx are older than candidate pins; no upgrade or real proof container/compose run yet; Compose v5 syntax compatibility untested."
-      evidence: "03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt"
+      status: LOCALLY_VERIFIED_PHASE_A
+      reason: "Phase A Compose proof passed on older local stack; upgrading to candidate pins and Compose v5 syntax compatibility still pending."
+      evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt"
   terraform_opentofu_providers:
     status: CANDIDATE
     sources_accessed: "2026-12-15"
@@ -249,14 +260,15 @@ families:
       reason: "No local Kafka/Schema Registry/Flink installed; Docker proof blocked; no Gradle dependency/build proof; Debezium Kafka Connect 4.3.1 vs Kafka 4.4.0 risk; no Confluent account/cluster approved."
       evidence: "03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt"
   data_testcontainers_keycloak:
-    status: CANDIDATE
+    status: PARTIAL
     sources_accessed: "2026-12-15"
     postgresql:
       selected: "18.7"
       rationale: "Flyway official verified versions list includes PostgreSQL 18 (not 19); 18.7 is supported; PostgreSQL 19.0 is newest but requires Flyway proof."
       source_url: "https://www.postgresql.org/support/versioning/"
       license: "PostgreSQL License"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt"
     postgresql_jdbc:
       selected: "42.7.15"
       source_url: "https://repo1.maven.org/maven2/org/postgresql/postgresql/maven-metadata.xml"
@@ -288,8 +300,9 @@ families:
       license: "Apache-2.0"
       status: CANDIDATE
     postgres_image:
-      selected: "postgres:18.7 (candidate tag; verify digest)"
-      status: CANDIDATE
+      selected: "postgres:18.7 (tag pulled/started; digest not recorded)"
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt"
     local_observed:
       psql: "17.10 Homebrew"
       flyway: "NOT FOUND"
@@ -297,9 +310,9 @@ families:
       keycloak: "NOT FOUND"
       docker: "Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older, no Compose proof)"
     proof:
-      status: BLOCKED
-      reason: "No Flyway/MinIO/Keycloak installed; local psql 17.10 older than 18.7; Docker proof blocked; no Gradle/build proof; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk."
-      evidence: "03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt"
+      status: PARTIAL
+      reason: "PostgreSQL 18.7 via postgres:18.7 Compose proof passed; Flyway/MinIO/Keycloak/Testcontainers proof still pending; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk."
+      evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt; 03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt"
   observability_stack:
     status: CANDIDATE
     sources_accessed: "2026-12-15"

@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: proof
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d proof"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
