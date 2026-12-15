@@ -32,7 +32,7 @@ Initial compatibility checks and blockers are explained in `COMPATIBILITY_CHECKS
 
 ## Part 03 pilot
 
-- `PART_03/` contains the pilot instructor lesson `L03-01 — First Workstation Setup on macOS and Windows` with exact click paths, commands, expected outputs and checkpoints for both OS tracks. L03-02 to L03-18 are reserved.
+- `PART_03/` contains all 18 workstation installation and verification lectures (L03-01 to L03-18) with OS-specific steps, commands, expected outputs, checkpoints and troubleshooting. Compatibility summaries are archived in `PART_03/compatibility-appendix/`.
 
 ## Part 02 lecture set
 

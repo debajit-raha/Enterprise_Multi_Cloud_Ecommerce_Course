@@ -2,26 +2,26 @@
 
 | Lecture ID | Story / problem | Exact application files | Exact infrastructure files | Lab | Tests / evidence | ADR / research | Status |
 |---|---|---|---|---|---|---|---|
-| L03-01 | First Workstation Setup on macOS and Windows | `NOT CREATED` | `NOT CREATED` | L03-01 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md`; `03_COMPATIBILITY/RESEARCH_docker_compose.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | PILOT — AGENT REVIEWED; RECORDING DRAFT |
-| L03-02 | AWS SDK for Java v2 and Spring Cloud AWS Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-02 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_aws_sdk_services.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
-| L03-03 | Kafka, Confluent, Schema Registry, Flink and Connector Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-03 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
-| L03-04 | PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-04 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
-| L03-05 | OpenTelemetry, Prometheus, Grafana, Tempo and ELK Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-05 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_observability_stack.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
-| L03-06 | Git configuration, SSH signing, branches and conflict recovery | `NOT CREATED` | `NOT CREATED` | L03-06 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-07 | Install AWS CLI v2 and configure SSO profiles | `NOT CREATED` | `NOT CREATED` | L03-07 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-08 | Install Confluent CLI, Azure CLI and gcloud CLI | `NOT CREATED` | `NOT CREATED` | L03-08 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-09 | Install Vault, Packer and Consul CLI | `NOT CREATED` | `NOT CREATED` | L03-09 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-10 | Terminal navigation, PATH, shell profiles and exit codes | `NOT CREATED` | `NOT CREATED` | L03-10 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-11 | Install Python and virtual environments for utility scripts | `NOT CREATED` | `NOT CREATED` | L03-11 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-12 | Certificate stores, proxy, VPN, firewall and ports | `NOT CREATED` | `NOT CREATED` | L03-12 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-13 | Docker Buildx, Compose, volumes and networks lab | `NOT CREATED` | `NOT CREATED` | L03-13 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-14 | Machine-readable tool inventory and preflight script | `NOT CREATED` | `NOT CREATED` | L03-14 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-15 | Fresh environment preflight on macOS | `NOT CREATED` | `NOT CREATED` | L03-15 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-16 | Windows 11 smoke check of the preflight script | `NOT CREATED` | `NOT CREATED` | L03-16 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-17 | No-IDE build, unit test and Docker build proof | `NOT CREATED` | `NOT CREATED` | L03-17 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
-| L03-18 | Secret-safe verification and Part 03 evidence clinic | `NOT CREATED` | `NOT CREATED` | L03-18 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
+| L03-01 | Terminal Navigation, Shells, PATH, Profiles, Quoting and Exit Codes | `NOT CREATED` | `NOT CREATED` | L03-01 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-02 | Install JDK 21 LTS; Verify JAVA_HOME, jshell, javac and Multiple JDK Switching; JDK 25 Compatibility Test | `NOT CREATED` | `NOT CREATED` | L03-02 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-03 | Install IntelliJ IDEA Community / VS Code, Plugins, Formatter, Debugger, Test Runner and Terminal Integration | `NOT CREATED` | `NOT CREATED` | L03-03 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-04 | Install Git; Configure SSH Authentication/Signing, Branches, Remotes, Tags, Rebase and Conflict Recovery | `NOT CREATED` | `NOT CREATED` | L03-04 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-05 | Install Docker Desktop or Compatible Engine, Buildx and Compose; Inspect Images, Volumes, Networks and Run Real Container Checks | `NOT CREATED` | `NOT CREATED` | L03-05 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-06 | Install Node.js with a Version Manager; Pin Node 24.x LTS for CDK/Frontend Tooling | `NOT CREATED` | `NOT CREATED` | L03-06 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-07 | Install Python and Virtual Environments for Utility Scripts and Testing | `NOT CREATED` | `NOT CREATED` | L03-07 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-08 | Install AWS CLI v2; Configure Credential Profiles and IAM Identity Center SSO; Verify Role Without Exposing Secrets | `NOT CREATED` | `NOT CREATED` | L03-08 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-09 | Install Terraform, Provider Plugin Cache, Confluent CLI, Azure CLI, gcloud CLI, Vault, Packer and Consul CLI | `NOT CREATED` | `NOT CREATED` | L03-09 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-10 | Certificate Stores, Local DNS, Proxy Settings, VPN, Firewall, Ports and Trust-Store Troubleshooting | `NOT CREATED` | `NOT CREATED` | L03-10 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-11 | IDE Navigation and Console Click-by-Click Setup; Verify Menu Items and Project SDK | `NOT CREATED` | `NOT CREATED` | L03-11 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-12 | Create a Machine-Readable Tool Inventory and Preflight Script | `NOT CREATED` | `NOT CREATED` | L03-12 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-13 | Fresh Environment Preflight on Primary OS: macOS Apple Silicon | `NOT CREATED` | `NOT CREATED` | L03-13 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-14 | Second OS Smoke Check: Windows 11 Preflight and WSL 2 Docker Verification | `NOT CREATED` | `NOT CREATED` | L03-14 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-15 | Build, Unit Test and Docker Build Without IDE-Only State | `NOT CREATED` | `NOT CREATED` | L03-15 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-16 | No Secrets Printed in Logs or Checked Into Git; Install and Run Secret Scanning | `NOT CREATED` | `NOT CREATED` | L03-16 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-17 | Workstation Troubleshooting Clinic: PATH, JDK, Docker, Proxy, Certificates, Ports and Version Mismatches | `NOT CREATED` | `NOT CREATED` | L03-17 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
+| L03-18 | Part 03 Exit Evidence, Workstation Checklist and Transition to Part 04 | `NOT CREATED` | `NOT CREATED` | L03-18 | `NOT_RUN` | `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
 
 Rules:
-- L03-01 creates no application code and no cloud resources.
-- Evidence is `NOT_RUN` until an instructor records real outputs.
-- Update this map and `LECTURE_INDEX.csv` in the same change when a later unit is authored.
+- Application files are `NOT CREATED`; Part 03 performs workstation setup only.
+- Record actual OS outputs before marking any lecture recording-ready.
+- Update this map and `LECTURE_INDEX.csv` in the same change when a lecture changes.

@@ -164,3 +164,11 @@
 - Added 10 candidate rows to COMPATIBILITY_MATRIX.csv (61 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-08.
 - Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-05-observability-stack-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
 - No observability service, cloud resource, application code or application test was created.
+
+## Part 03 full 18-lecture rebuild — 2026-12-15
+
+- Extracted PDF text locally and confirmed Part 03 blueprint scope matches DOCX (18 workstation installation/verification units).
+- Archived concise compatibility lectures L03-01..05 under `PART_03/compatibility-appendix/`.
+- Authored all 18 blueprint-aligned Part 03 lectures: terminal/PATH, JDK 21 + JDK 25 lab, IDE, Git/SSH/rebase, Docker/Buildx/Compose, Node version manager, Python venv, AWS CLI v2/SSO, Terraform/HashiCorp/Azure/GCP/Confluent CLIs, certificates/DNS/proxy/ports, IDE click-through, complete preflight scripts (bash + PowerShell), macOS preflight, Windows smoke, no-IDE build/test/Docker proof, secret scanning, troubleshooting clinic, exit evidence/transition.
+- Updated Part 03 brief/manual/resource map/index, catalogue, traceability and lessons index; compatibility links point to appendix.
+- No application code, service start, cloud resource or application test created; all lectures remain DRAFT — NOT RECORDING-READY.

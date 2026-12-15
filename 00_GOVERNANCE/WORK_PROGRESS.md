@@ -16,6 +16,14 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, Part 03 full 18-lecture rebuild)
+
+1. Verified the PDF text using a local Python PDF extractor; Part 03 text matches the DOCX and requires 18 lecture units covering workstation installation and verification across macOS/Windows/Linux.
+2. Archived prior concise compatibility lectures L03-01..L03-05 as `PART_03/compatibility-appendix/`; they no longer replace blueprint installation units.
+3. Authored all 18 Part 03 lecture Markdown files with OS-specific install commands, verification steps, exact file/config changes, complete commands (including complete bash/PowerShell preflight scripts in L03-12), spoken narration, on-screen/terminal/code actions, expected outputs, checkpoints, troubleshooting, security/cost, evidence, exercise, answer and transition.
+4. Updated Part 03 brief, instructor manual, resource map, lecture index, catalogue, content traceability, lessons index and COMPATIBILITY_CHECKS links.
+5. No application code, local service start, cloud resource or application test was created. All lectures remain DRAFT — NOT RECORDING-READY until real OS output/evidence is recorded.
+
 ## What was completed in this turn (2026-12-15, observability stack family)
 
 1. Researched OpenTelemetry Java agent 2.34.0, OTel BOM 1.69.0, Spring Boot starter 2.34.0, Collector contrib 0.167.0, Prometheus 3.17.0, Grafana 13.4.0, Tempo 3.1.2, Elasticsearch/Kibana/Logstash 9.6.0 from official sources accessed 2026-12-15.

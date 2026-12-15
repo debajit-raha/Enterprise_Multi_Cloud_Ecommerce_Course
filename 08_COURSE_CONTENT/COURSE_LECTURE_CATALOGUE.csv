@@ -27,24 +27,24 @@ L02-11,02,E-commerce domain design and microservices decomposition,11,Synchronou
 L02-12,02,E-commerce domain design and microservices decomposition,12,"Failure Domains, Idempotency, Timeouts and Backpressure",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-12-failure-idempotency.md
 L02-13,02,E-commerce domain design and microservices decomposition,13,"Domain Events, Contracts and Event Catalogue",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-13-events-contracts.md
 L02-14,02,E-commerce domain design and microservices decomposition,14,"Context Map Deliverable, Exit Tests and Part 03 Transition",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-14-part02-exit.md
-L03-01,03,"Developer workstation, installation and reproducible tooling",1,First Workstation Setup on macOS and Windows,AUTHORED_PILOT_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-01-workstation-first-setup.md
-L03-02,03,"Developer workstation, installation and reproducible tooling",2,AWS SDK for Java v2 and Spring Cloud AWS Compatibility Check,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-02-aws-sdk-java-compatibility.md
-L03-03,03,"Developer workstation, installation and reproducible tooling",3,"Kafka, Confluent, Schema Registry, Flink and Connector Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md
-L03-04,03,"Developer workstation, installation and reproducible tooling",4,"PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md
-L03-05,03,"Developer workstation, installation and reproducible tooling",5,"OpenTelemetry, Prometheus, Grafana, Tempo and ELK Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-05-observability-stack-compatibility.md
-L03-06,03,"Developer workstation, installation and reproducible tooling",6,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-07,03,"Developer workstation, installation and reproducible tooling",7,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-08,03,"Developer workstation, installation and reproducible tooling",8,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-09,03,"Developer workstation, installation and reproducible tooling",9,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-10,03,"Developer workstation, installation and reproducible tooling",10,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-11,03,"Developer workstation, installation and reproducible tooling",11,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-12,03,"Developer workstation, installation and reproducible tooling",12,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-13,03,"Developer workstation, installation and reproducible tooling",13,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-14,03,"Developer workstation, installation and reproducible tooling",14,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-15,03,"Developer workstation, installation and reproducible tooling",15,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-16,03,"Developer workstation, installation and reproducible tooling",16,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-17,03,"Developer workstation, installation and reproducible tooling",17,RESERVED — title to be defined in this Part work package,PLANNED,
-L03-18,03,"Developer workstation, installation and reproducible tooling",18,RESERVED — title to be defined in this Part work package,PLANNED,
+L03-01,03,"Developer workstation, installation and reproducible tooling",1,"Terminal Navigation, Shells, PATH, Profiles, Quoting and Exit Codes",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-01-terminal-shell-path.md
+L03-02,03,"Developer workstation, installation and reproducible tooling",2,"Install JDK 21 LTS; Verify JAVA_HOME, jshell, javac and Multiple JDK Switching; JDK 25 Compatibility Test",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-02-jdk21-switching.md
+L03-03,03,"Developer workstation, installation and reproducible tooling",3,"Install IntelliJ IDEA Community / VS Code, Plugins, Formatter, Debugger, Test Runner and Terminal Integration",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-03-ide-setup.md
+L03-04,03,"Developer workstation, installation and reproducible tooling",4,"Install Git; Configure SSH Authentication/Signing, Branches, Remotes, Tags, Rebase and Conflict Recovery",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-04-git-ssh-workflow.md
+L03-05,03,"Developer workstation, installation and reproducible tooling",5,"Install Docker Desktop or Compatible Engine, Buildx and Compose; Inspect Images, Volumes, Networks and Run Real Container Checks",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-05-docker-buildx-compose.md
+L03-06,03,"Developer workstation, installation and reproducible tooling",6,Install Node.js with a Version Manager; Pin Node 24.x LTS for CDK/Frontend Tooling,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-06-node-version-manager.md
+L03-07,03,"Developer workstation, installation and reproducible tooling",7,Install Python and Virtual Environments for Utility Scripts and Testing,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-07-python-venv.md
+L03-08,03,"Developer workstation, installation and reproducible tooling",8,Install AWS CLI v2; Configure Credential Profiles and IAM Identity Center SSO; Verify Role Without Exposing Secrets,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-08-aws-cli-sso.md
+L03-09,03,"Developer workstation, installation and reproducible tooling",9,"Install Terraform, Provider Plugin Cache, Confluent CLI, Azure CLI, gcloud CLI, Vault, Packer and Consul CLI",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-09-terraform-hashicorp-other-clis.md
+L03-10,03,"Developer workstation, installation and reproducible tooling",10,"Certificate Stores, Local DNS, Proxy Settings, VPN, Firewall, Ports and Trust-Store Troubleshooting",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-10-certs-dns-proxy-ports.md
+L03-11,03,"Developer workstation, installation and reproducible tooling",11,IDE Navigation and Console Click-by-Click Setup; Verify Menu Items and Project SDK,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-11-ide-clickthrough.md
+L03-12,03,"Developer workstation, installation and reproducible tooling",12,Create a Machine-Readable Tool Inventory and Preflight Script,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-12-tool-inventory-preflight.md
+L03-13,03,"Developer workstation, installation and reproducible tooling",13,Fresh Environment Preflight on Primary OS: macOS Apple Silicon,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-13-preflight-macos.md
+L03-14,03,"Developer workstation, installation and reproducible tooling",14,Second OS Smoke Check: Windows 11 Preflight and WSL 2 Docker Verification,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-14-preflight-windows.md
+L03-15,03,"Developer workstation, installation and reproducible tooling",15,"Build, Unit Test and Docker Build Without IDE-Only State",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-15-no-ide-build-docker.md
+L03-16,03,"Developer workstation, installation and reproducible tooling",16,No Secrets Printed in Logs or Checked Into Git; Install and Run Secret Scanning,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-16-secret-scan.md
+L03-17,03,"Developer workstation, installation and reproducible tooling",17,"Workstation Troubleshooting Clinic: PATH, JDK, Docker, Proxy, Certificates, Ports and Version Mismatches",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-17-troubleshooting-clinic.md
+L03-18,03,"Developer workstation, installation and reproducible tooling",18,"Part 03 Exit Evidence, Workstation Checklist and Transition to Part 04",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-18-part03-evidence-transition.md
 L04-01,04,"Cloud foundations, shared responsibility and service selection",1,RESERVED — title to be defined in this Part work package,PLANNED,
 L04-02,04,"Cloud foundations, shared responsibility and service selection",2,RESERVED — title to be defined in this Part work package,PLANNED,
 L04-03,04,"Cloud foundations, shared responsibility and service selection",3,RESERVED — title to be defined in this Part work package,PLANNED,
