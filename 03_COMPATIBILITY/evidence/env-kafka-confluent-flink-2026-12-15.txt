@@ -1,0 +1,27 @@
+Kafka/Confluent/Flink environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+kafka tools: NOT FOUND
+confluent cli: NOT FOUND
+flink: NOT FOUND
+java version "24.0.1" 2025-04-15
+Java(TM) SE Runtime Environment (build 24.0.1+9-30)
+
+## Official release metadata
+Kafka releases dir: href="4.3.1/ href="4.3.2/ href="4.4.0/ 
+kafka-clients Maven latest: <release>4.4.0
+spring-kafka Maven latest: <release>4.2.0
+spring-kafka 4.2.0 kafka-clients dependency: <scope>compile</scope>
+Flink downloads: Apache Flink 2.3.1
+flink-connector-kafka Maven latest: <release>5.1.0-2.3
+Debezium postgres Maven versions tail: <version>3.7.1.Final <version>3.8.0.Alpha1 <version>3.8.0.Alpha2 <version>3.8.0.Beta1 <version>3.8.0.CR1 
+Confluent Platform docs current mention 8.4.1; release notes URL https://docs.confluent.io/platform/current/release-notes/index.html
+
+## Licenses
+apache/kafka "name":"LICENSE",
+apache/flink "name":"LICENSE",
+apache/flink-connector-kafka "name":"LICENSE",
+debezium/debezium "name":"LICENSE.txt",
+confluentinc/schema-registry "name":"LICENSE",
+spring-projects/spring-kafka "name":"LICENSE",

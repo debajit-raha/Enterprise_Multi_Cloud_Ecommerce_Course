@@ -187,3 +187,64 @@ families:
       status: BLOCKED
       reason: "No SDK dependency/build proof; Gradle 9.9.4 and Maven 3.10.3 missing; no AWS account/credentials/region approved; no cloud calls permitted in COMP-01."
       evidence: "03_COMPATIBILITY/evidence/env-aws-sdk-2026-12-15.txt"
+  kafka_confluent_flink:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    apache_kafka:
+      selected: "4.4.0"
+      rationale: "Current Apache Kafka release directory and clients Maven release at access date; Spring Kafka 4.2.0 uses kafka-clients 4.4.0."
+      source_url: "https://downloads.apache.org/kafka/"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    kafka_clients:
+      selected: "4.4.0"
+      source_url: "https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/maven-metadata.xml"
+      status: CANDIDATE
+    spring_kafka:
+      selected: "4.2.0"
+      rationale: "Current Maven release; POM depends on Spring Framework 7.1.0 and kafka-clients 4.4.0; verify Spring Boot 4.2.0 dependency management."
+      source_url: "https://spring.io/projects/spring-kafka"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    confluent_platform:
+      selected: "8.4.1"
+      rationale: "Current Confluent Platform release observed November 2026; local comparison/managed labs; component-specific licenses."
+      source_url: "https://docs.confluent.io/platform/current/release-notes/index.html"
+      status: CANDIDATE
+    schema_registry:
+      selected: "bundled with Confluent Platform 8.4.1 / Confluent Cloud"
+      rationale: "JSON Schema v1 with BACKWARD_TRANSITIVE policy per ADR-0004; verify JSON Schema support in chosen version."
+      source_url: "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html"
+      status: CANDIDATE
+    apache_flink:
+      selected: "2.3.1"
+      rationale: "Current stable Flink download observed 2026-12-05; Java 17 recommended."
+      source_url: "https://flink.apache.org/downloads/"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    flink_runtime_java:
+      selected: "17 LTS"
+      rationale: "Flink docs recommend Java 17; Java 21 is experimental; separate Flink runtime from application Java 21."
+      source_url: "https://github.com/apache/flink/blob/master/docs/content/docs/deployment/java_compatibility.md"
+      status: CANDIDATE
+    flink_connector_kafka:
+      selected: "5.1.0-2.3"
+      rationale: "Current Maven release aligned with Flink 2.3."
+      source_url: "https://repo1.maven.org/maven2/org/apache/flink/flink-connector-kafka/maven-metadata.xml"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    debezium_postgres:
+      selected: "3.7.1.Final"
+      rationale: "Latest stable observed; 3.8.0 is CR/beta; Debezium 3.7 tested with Kafka Connect 4.3.1."
+      source_url: "https://debezium.io/releases/3.7/release-notes"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    local_observed:
+      kafka_tools: "NOT FOUND"
+      confluent_cli: "NOT FOUND"
+      flink: "NOT FOUND"
+      docker: "older local stack, no Compose proof"
+    proof:
+      status: BLOCKED
+      reason: "No local Kafka/Schema Registry/Flink installed; Docker proof blocked; no Gradle dependency/build proof; Debezium Kafka Connect 4.3.1 vs Kafka 4.4.0 risk; no Confluent account/cluster approved."
+      evidence: "03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt"

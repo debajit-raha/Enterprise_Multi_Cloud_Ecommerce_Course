@@ -3,7 +3,7 @@
 - Status: **IN PROGRESS — no version VERIFIED yet**
 - Work package: COMP-01 / Prompt 02
 - Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
-- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/lectures/L03-01-workstation-first-setup.md` and `PART_03/lectures/L03-02-aws-sdk-java-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/lectures/L03-01-workstation-first-setup.md` and `PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` and `PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
 
 ## Why this page exists
 
@@ -36,7 +36,7 @@ For each component or family, record:
 | Terraform / OpenTofu / cloud providers | Terraform 1.17.3; OpenTofu v1.13.11; AWS provider 6.75.0; AzureRM 5.16.0; Google provider 8.12.0; licensing and OS targets recorded | `CANDIDATE` | Local Terraform 1.17.2 older than candidate; OpenTofu not installed; no init/validate/plan proof; no cloud account authorized |
 | AWS CDK v2 / CloudFormation / Maven | Node 24.24.0 LTS; TypeScript 7.0.2; aws-cdk 2.1150.0; aws-cdk-lib 2.279.0; Maven 3.10.3; CloudFormation bootstrap/quota constraints | `CANDIDATE` | Local Node v24.7.0 older; cdk not installed; Maven 3.10.3 not installed; no synth/unit-test/Maven proof; no AWS bootstrap/deploy |
 | AWS SDK Java v2 / Spring Cloud AWS / core AWS services | SDK BOM 2.61.0; Java 21 LTS primary; Spring Cloud AWS not selected; DynamoDB/S3/SQS/SNS constraints recorded | `CANDIDATE` | No SDK dependency/build proof; Gradle 9.9.4/Maven 3.10.3 missing; AWS CLI/account/region not approved; no cloud calls in COMP-01 |
-| Kafka / Confluent / Flink | Not started | Pending | Later family |
+| Kafka / Confluent / Schema Registry / Flink / connectors | Kafka 4.4.0, kafka-clients 4.4.0, Spring Kafka 4.2.0, Confluent Platform 8.4.1, Flink 2.3.1 (Java 17), flink-connector-kafka 5.1.0-2.3, Debezium 3.7.1.Final | `CANDIDATE` | No local Kafka/Schema Registry/Flink; Docker proof blocked; no Gradle/SDK build proof; Debezium Kafka Connect 4.3.1 vs Kafka 4.4.0 risk; no Confluent account |
 | PostgreSQL / Flyway / Testcontainers / MinIO / Keycloak | Not started | Pending | Later family |
 | OTel / Prometheus / Grafana / Tempo / ELK | Not started | Pending | Later family |
 | Consul / Vault / Packer / Boundary / Nomad | Not started | Pending | Later family |
@@ -81,11 +81,13 @@ cat 03_COMPATIBILITY/RESEARCH_docker_compose.md
 cat 03_COMPATIBILITY/RESEARCH_terraform_providers.md
 cat 03_COMPATIBILITY/RESEARCH_cdk_cloudformation_maven.md
 cat 03_COMPATIBILITY/RESEARCH_aws_sdk_services.md
+cat 03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-cdk-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-aws-sdk-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt
 ```
 
 ## Rule for learners

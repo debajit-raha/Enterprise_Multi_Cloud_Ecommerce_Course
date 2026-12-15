@@ -173,4 +173,4 @@ Write the five checkpoint answers in your own words and name one constraint for 
 
 ## Transition
 
-L03-03 installs and verifies the Gradle wrapper and Java 21 toolchain. Do not move to real AWS SDK implementation until the compatibility proof and later repository bootstrap gates pass.
+L03-03 checks Kafka, Confluent, Schema Registry, Flink and connector compatibility. Gradle wrapper and later tool installs follow in later Part 03 units. Do not move to real AWS SDK implementation until compatibility and repository bootstrap gates pass.

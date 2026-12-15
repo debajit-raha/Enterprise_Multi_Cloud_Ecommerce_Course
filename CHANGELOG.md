@@ -139,3 +139,12 @@
 - Amended Java primary candidate to 21 LTS across tools/matrix/research/COMPATIBILITY_CHECKS and L03-01 (installs Temurin 21).
 - Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index.
 - No application code, cloud call, cloud resource or application test was created.
+
+## COMP-01 Kafka/Confluent/Flink family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md` with official sources accessed 2026-12-15.
+- Candidates: Kafka 4.4.0, kafka-clients 4.4.0, Spring Kafka 4.2.0, Confluent Platform 8.4.1/Schema Registry, Flink 2.3.1 on Java 17, flink-connector-kafka 5.1.0-2.3, Debezium 3.7.1.Final.
+- Recorded Flink Java 17 vs app Java 21, Debezium 3.7.1/Kafka Connect 4.3.1 vs Kafka 4.4.0 risk, Schema Registry compatibility and Confluent licensing constraints.
+- Added 9 candidate rows to COMPATIBILITY_MATRIX.csv (42 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-06.
+- Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
+- No Kafka/Confluent/Flink run, cloud resource, application code or application test was created.
