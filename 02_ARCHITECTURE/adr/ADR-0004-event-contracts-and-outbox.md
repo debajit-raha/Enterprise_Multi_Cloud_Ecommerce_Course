@@ -1,6 +1,6 @@
 # ADR-0004: Event Contracts, Publishing Reliability and Schema Evolution
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Architecture owner + streaming owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, CONT-01

@@ -1,6 +1,6 @@
 # ADR-0014: Repository and Build Topology
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Application owner + architecture owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, REPO-01

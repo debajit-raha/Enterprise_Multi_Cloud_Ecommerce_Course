@@ -2,8 +2,8 @@
 
 - Workspace: 2.0.0-draft
 - Application implementation: NOT_STARTED
-- Architecture: PROPOSED / NOT_APPROVED (ARCH-01 revision 4 blueprint alignment complete; human ratification pending)
-- Compatibility: NOT_RESEARCHED_FOR_THIS_FRESH_BUILD
+- Architecture: APPROVED (human approval recorded 2026-12-15; ADR-0001…0021 ACCEPTED)
+- Compatibility: IN_PROGRESS (COMP-01 / Prompt 02 started)
 - Local build: NOT_RUN
 - Automated tests: NOT_RUN
 - Cloud deployment: NOT_APPROVED / NOT_RUN
@@ -11,11 +11,20 @@
 
 ## Current work package
 
-`ARCH-01` — Fresh project architecture and scope.
+`COMP-01` — Compatibility research and proof (Prompt 02).
 
-Status: `IN_PROGRESS`. The proposal package and revisions 2-4 are written. The package cannot be marked
-`IMPLEMENTED`, `REVIEWED` or `APPROVED` until a human records verdicts in
-`02_ARCHITECTURE/DECISION_LOG.md` and accepts/amends the ADRs.
+Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
+74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
+
+## What was completed in this turn (2026-12-15, human approval + COMP-01 start)
+
+1. Recorded human approval in `DECISION_LOG.md` section 6; all previously PROPOSED decisions are
+   `ACCEPTED` (74), two remain `DEFERRED` (D-058, D-061); all 21 ADRs are `ACCEPTED`.
+2. Updated ARCH-01 status to `APPROVED`; authorized COMP-01 (Prompt 02).
+3. Started COMP-01 compatibility research with the first technology family: Java, Spring Boot,
+   Gradle and Maven build toolchain. Official sources and access dates recorded in
+   `03_COMPATIBILITY/`; versions remain `CANDIDATE` until a local build proof runs.
+4. No application code, cloud resource or application test was created in this turn.
 
 ## What was completed in revision 4 (2026-12-15, blueprint alignment)
 
@@ -221,22 +230,17 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Human review of `ARTIFACT_INDEX.md`, `DECISION_LOG.md`, `OPEN_DECISIONS_RESOLUTION.md`,
-   `DIAGRAM_REVIEW.md`, `BLUEPRINT_ALIGNMENT_AUDIT.md`, the nine diagrams, ADR-0001 … ADR-0021
-   and `08_COURSE_CONTENT/PART_01/`.
-2. Record `ACCEPT` / `AMEND` / `REJECT` / `DEFER` verdicts for all 76 decisions and fill the
-   approval record in `DECISION_LOG.md`.
-3. Confirm or amend the proposed resolutions (local-first sequence, Open Food Facts, staged labs,
-   Elastic Cloud, Consul mesh advanced, Confluent Basic first, Stripe sandbox, no custom domain,
-   GitHub Actions, SLOs/retention, isolated CDK later track, HashiCorp ecosystem staging).
-4. If accepted, change approved ADR statuses to `ACCEPTED` and mark `ARCH-01` `IMPLEMENTED` (then
-   `REVIEWED` only after independent review).
-5. Next sequential prompt: **Prompt 02 — Compatibility research and proof**
-   (`09_PROMPTS/02_COMPATIBILITY_RESEARCH_PROMPT.md`), producing `03_COMPATIBILITY/`,
-   `tools-versions.yaml` and the compatibility matrix. Do not start implementation before that.
-6. After COMP-01, follow `09_PROMPTS/PROMPT_INDEX.md`: Prompt 03 repository bootstrap, then
-   Prompts 04-12 in order. Part 02 lecture scripts may be authored in a separate bounded turn
-   after architecture approval using reserved IDs `L02-01…L02-14`.
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **Docker / container runtime
+   and local Compose stack** (then Terraform/providers, CDK/Maven proof, AWS services, Kafka/Confluent,
+   data/keycloak, observability, HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
+2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
+   9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
+   those rows from `CANDIDATE` only after real output is saved.
+3. Do not start REPO-01 or application code until COMP-01 compatibility gates pass; no cloud
+   deployment is authorized. AWS account setup remains deferred until the local exit gate.
+4. Follow `09_PROMPTS/PROMPT_INDEX.md` sequentially after COMP-01: Prompt 03 repository bootstrap,
+   then Prompts 04-12. Part 02 lecture scripts may be authored in a separate bounded turn using
+   reserved IDs `L02-01…L02-14`.
 
 ## Turn log
 
@@ -246,4 +250,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | ARCH-01 rev 1 | Proposal package written; no code, no deploy, no app tests | `02_ARCHITECTURE/` | `E-ARCH01-01` diagram render | User review |
 | 2026-12-15 | ARCH-01 rev 2 | Platform components, stories, guide, real-data policy, lesson template, nine rebuilt diagrams; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `08_COURSE_CONTENT/PART_TEMPLATE/`, governance | `E-ARCH01-02` diagram render | User review |
 | 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | Blueprint alignment audit |
-| 2026-12-15 | ARCH-01 rev 4 | Blueprint alignment: CDK restored, HashiCorp ecosystem, 734 lecture catalogue, 304 legacy map, glossary, canonical manifest; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/` | None executable (document audit) | ARCH-01 human ratification then Prompt 02 |
+| 2026-12-15 | ARCH-01 rev 4 | Blueprint alignment: CDK restored, HashiCorp ecosystem, 734 lecture catalogue, 304 legacy map, glossary, canonical manifest; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/` | None executable (document audit) | Human approval |
+| 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Continue COMP-01 next family (Docker/Compose) |

@@ -1,6 +1,6 @@
 # ADR-0011: Multi-Cloud Portability Strategy and Provider Mapping
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Architecture owner + infrastructure owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, AZURE-01, GCP-01

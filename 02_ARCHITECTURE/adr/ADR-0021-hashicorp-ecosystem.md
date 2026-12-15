@@ -1,6 +1,6 @@
 # ADR-0021: HashiCorp Ecosystem Scope — Vault, Packer, Consul, Boundary and Nomad
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Platform/security owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, SEC-01, INFRA-02

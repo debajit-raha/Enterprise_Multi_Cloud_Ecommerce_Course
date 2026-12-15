@@ -1,0 +1,39 @@
+Command environment capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## uname -a
+Darwin Debajits-MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:21 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6030 arm64
+
+## sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+## java -version
+java version "24.0.1" 2025-04-15
+Java(TM) SE Runtime Environment (build 24.0.1+9-30)
+Java HotSpot(TM) 64-Bit Server VM (build 24.0.1+9-30, mixed mode, sharing)
+
+## /usr/libexec/java_home -V
+Matching Java Virtual Machines (4):
+    24.0.1 (arm64) "Oracle Corporation" - "Java SE 24.0.1" /Library/Java/JavaVirtualMachines/jdk-24.jdk/Contents/Home
+    24.0.1 (arm64) "Oracle Corporation" - "OpenJDK 24.0.1" /Users/debajitraha/Library/Java/JavaVirtualMachines/openjdk-24.0.1/Contents/Home
+    21.0.13.1 (arm64) "Homebrew" - "OpenJDK 21.0.13.1" /opt/homebrew/Cellar/openjdk@21/21.0.13.1/libexec/openjdk.jdk/Contents/Home
+    17.0.16 (arm64) "Homebrew" - "OpenJDK 17.0.16" /opt/homebrew/Cellar/openjdk@17/17.0.16/libexec/openjdk.jdk/Contents/Home
+/Library/Java/JavaVirtualMachines/jdk-24.jdk/Contents/Home
+
+## mvn -v
+Apache Maven 3.9.10 (5f519b97e944483d878815739f519b2eade0a91d)
+Maven home: /opt/homebrew/Cellar/maven/3.9.10/libexec
+Java version: 25.0.2, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home
+Default locale: en_IN, platform encoding: UTF-8
+OS name: "mac os x", version: "27.2.1", arch: "aarch64", family: "mac"
+
+## gradle
+gradle: NOT FOUND
+
+## services.gradle.org/versions/current (selected fields)
+  "version" : "9.9.4",
+  "buildTime" : "20261210133158+0000",
+  "downloadUrl" : "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+  "checksum" : "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",

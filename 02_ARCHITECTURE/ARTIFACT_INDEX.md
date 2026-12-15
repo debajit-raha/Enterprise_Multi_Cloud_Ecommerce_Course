@@ -3,7 +3,7 @@
 - Work package: `ARCH-01` — Fresh project architecture and scope
 - Prompt: `09_PROMPTS/01_FRESH_PROJECT_ARCHITECTURE_PROMPT.md`
 - Date: 2026-12-15
-- Status: **PROPOSED — NOT APPROVED**
+- Status: **APPROVED — human approval recorded 2026-12-15**
 - Application code written: **NONE**
 - Cloud resources deployed: **NONE**
 - Builds, tests, scans, deployments, teardowns executed: **NONE**
@@ -26,7 +26,7 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | A-08 | `PQC_AND_CRYPTO_AGILITY.md` | PQC scope, inventory, verification gates, evidence labels | PROPOSED |
 | A-09 | `LOCAL_FIRST_AND_CLOUD_DEMO.md` | Local profiles, lifecycle, disposable cloud demo | PROPOSED |
 | A-10 | `DECISION_LOG.md` | Decision register with status and owners | PROPOSED |
-| A-11 | `adr/ADR-0001` … `adr/ADR-0021` | Architecture decision records | PROPOSED |
+| A-11 | `adr/ADR-0001` … `adr/ADR-0021` | Architecture decision records | ACCEPTED (human approval 2026-12-15) |
 | A-12 | `diagrams/01-system-context.mmd` | System context with numbered flows | RENDERED (SVG/PNG), not human-reviewed |
 | A-13 | `diagrams/02-request-path.mmd` | Ingress and request path | RENDERED (SVG/PNG), not human-reviewed |
 | A-14 | `diagrams/03-service-ownership.mmd` | Service-to-store ownership | RENDERED (SVG/PNG), not human-reviewed |

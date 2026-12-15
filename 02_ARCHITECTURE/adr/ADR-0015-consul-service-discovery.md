@@ -1,6 +1,6 @@
 # ADR-0015: Consul for Service Discovery, Configuration and Intentions
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Platform/infrastructure owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, INFRA-04, OBS-02

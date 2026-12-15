@@ -1,6 +1,6 @@
 # ADR-0018: ELK for Logs and OpenTelemetry for Traces
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Observability owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, OBS-01, OBS-02

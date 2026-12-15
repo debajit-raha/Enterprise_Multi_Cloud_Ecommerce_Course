@@ -75,3 +75,10 @@
 - Added "Where the analogy is not exact" and glossary links to all 14 Part 01 lectures.
 - Decision register: 76 decisions (74 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED); review recommendations 52 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT.
 - No application code, cloud deployment or application test was run. PDFs were not directly readable; DOCX/Markdown equivalents were used.
+
+## ARCH-01 approval / COMP-01 start — 2026-12-15
+
+- Human owner approved all architecture decisions; DECISION_LOG approval record filled.
+- 74 decisions ACCEPTED, 2 DEFERRED (D-058, D-061); 21 ADRs ACCEPTED; ARCH-01 APPROVED.
+- COMP-01 (Prompt 02 compatibility research) started; Java/Spring Boot/Gradle family researched from official sources.
+- No application code, cloud deployment or application test was created.

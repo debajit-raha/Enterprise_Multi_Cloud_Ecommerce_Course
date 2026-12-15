@@ -1,6 +1,6 @@
 # ADR-0020: Diagram and Decision-Story Standard for Course Content
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Course content owner + architecture owner (not assigned)
 - Related work packages: ARCH-01, CONTENT-01

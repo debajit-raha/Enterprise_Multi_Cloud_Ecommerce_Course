@@ -1,6 +1,6 @@
 # ADR-0009: Observability and Resilience Baseline
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Test/reliability owner + architecture owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, OBS-01

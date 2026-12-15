@@ -1,6 +1,6 @@
 # ADR-0016: Flink Owns Analytics Stream Processing
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Data/streaming owner + analytics owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, STREAM-01, ANALYTICS-01

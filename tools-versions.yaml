@@ -1,0 +1,37 @@
+# Candidate version selection — COMP-01 / Prompt 02
+# Access date for official sources: 2026-12-15
+# No version is VERIFIED until a real build/test runs and evidence is saved.
+schema_version: 1
+status: CANDIDATE
+families:
+  java_spring_gradle_maven:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    java:
+      selected: "25"
+      selected_build_observed_locally: "Homebrew OpenJDK 25.0.2"
+      rationale: "Java 25 is the current LTS (Oracle, released 2025-09-16); Spring Boot 4.2.0 supports Java 17-27; Gradle 9.9.4 runs on JVM 17-27."
+      license_note: "Oracle JDK 25 is under NFTC until September 2028 and later updates under OTN; choose and record an OpenJDK distribution before REPO-01."
+      source_url: "https://www.oracle.com/java/technologies/downloads/"
+      status: CANDIDATE
+    spring_boot:
+      selected: "4.2.0"
+      rationale: "Spring Boot 4.2.0 requires Java 17-27 and Spring Framework 7.1.0+; supports Maven 3.6.3+ and Gradle 8.14+ or 9.x."
+      source_url: "https://docs.spring.io/spring-boot/system-requirements.html"
+      status: CANDIDATE
+    gradle:
+      selected: "9.9.4"
+      rationale: "Current Gradle release observed from services.gradle.org on 2026-12-15; supports Java 25; Spring Boot 4.2 supports Gradle 9.x."
+      source_url: "https://docs.gradle.org/current/userguide/compatibility.html"
+      distribution_url: "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip"
+      distribution_checksum_sha256: "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+      status: CANDIDATE
+    maven:
+      selected: "3.10.3"
+      rationale: "Current Maven 3.10 patch line per Apache release notes; requires Java 8+; used for the isolated CDK/Maven comparison track."
+      source_url: "https://maven.apache.org/docs/3.10.3/release-notes.html"
+      status: CANDIDATE
+    proof:
+      status: BLOCKED
+      reason: "Local machine has Java 25.0.2 and Maven 3.9.10, but Gradle 9.9.4 and Maven 3.10.3 are not installed; no minimal build has been run."
+      evidence: "03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt"

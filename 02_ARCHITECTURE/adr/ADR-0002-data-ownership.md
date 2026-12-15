@@ -1,6 +1,6 @@
 # ADR-0002: Data Ownership, Persistence Engines and Migration Ownership
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Architecture owner + data owners (not assigned)
 - Related work packages: ARCH-01, COMP-01

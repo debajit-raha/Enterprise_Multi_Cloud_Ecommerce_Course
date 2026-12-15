@@ -1,6 +1,6 @@
 # ADR-0010: Terraform and AWS CDK Ownership Boundary
 
-- Status: PROPOSED — amended 2026-12-15: **Terraform owns all platform resources; isolated CDK lab restored as a later required blueprint track**
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Infrastructure owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, INFRA-01, CDK-01

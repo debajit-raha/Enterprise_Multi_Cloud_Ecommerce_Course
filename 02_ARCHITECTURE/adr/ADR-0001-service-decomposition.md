@@ -1,6 +1,6 @@
 # ADR-0001: Service Decomposition and Initial Service Set
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Architecture owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, REPO-01

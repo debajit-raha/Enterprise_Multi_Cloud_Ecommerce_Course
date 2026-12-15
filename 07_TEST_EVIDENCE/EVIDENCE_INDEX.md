@@ -13,6 +13,7 @@ checks. The diagrams are marked `RENDERED (SVG/PNG), not human-reviewed` in
 
 | Evidence ID | Work package | Command | Environment | Result | Artifact path | Date |
 |---|---|---|---|---|---|---|
+| E-COMP01-01 | COMP-01 | `uname -a; sw_vers; java -version; /usr/libexec/java_home -V; mvn -v; curl services.gradle.org/versions/current` | Local macOS 27.2.1 arm64 | PASS — environment captured; versions remain CANDIDATE (no compatibility build) | `03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt` | 2026-12-15 |
 | E-ARCH01-01 | ARCH-01 rev 1 | `mmdc -i <diagram>.mmd -o <diagram>.svg` for five v1 diagrams | Local macOS, Mermaid CLI 11.9.0 | PASS — five SVG/PNG files generated; later archived after review | `02_ARCHITECTURE/diagrams/archive-v1/` | 2026-12-15 |
 | E-ARCH01-02 | ARCH-01 rev 2 | `mmdc -i <diagram>.mmd -o <diagram>.png -w 2200 -b '#FFFFFF' -s 2` and `.svg` for nine diagrams | Local macOS, Mermaid CLI 11.9.0 | PASS — nine SVG/PNG pairs generated; human readability review still pending | `02_ARCHITECTURE/diagrams/` | 2026-12-15 |
 | E-ARCH01-03 | ARCH-01 rev 3 | Visual review of nine rendered diagrams + source/guide number comparison; re-render diagram 03 | Local macOS, Mermaid CLI 11.9.0 | PASS WITH NOTES — 9/9 reviewed; 03 and 07 tall; guide steps corrected; human approval pending | `02_ARCHITECTURE/DIAGRAM_REVIEW.md` | 2026-12-15 |

@@ -1,6 +1,6 @@
 # ADR-0006: Identity, Authorization and Payment Security Boundary
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Security owner + architecture owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, SEC-01

@@ -1,6 +1,6 @@
 # ADR-0017: Confluent Cloud as the Managed Data-Streaming Track
 
-- Status: PROPOSED
+- Status: ACCEPTED (human approval 2026-12-15)
 - Date: 2026-12-15
 - Owners: Streaming owner + platform owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, STREAM-02
