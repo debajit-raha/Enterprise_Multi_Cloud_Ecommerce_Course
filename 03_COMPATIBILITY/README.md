@@ -27,3 +27,8 @@ compatibility constraints; official source URL and access date; proof command/bu
 status `CANDIDATE`, `LOCALLY_VERIFIED`, `CLOUD_VERIFIED` or `BLOCKED`.
 
 Do not copy old workspace version assumptions. Do not use `latest` in reproducible build files.
+
+## Course-readable baseline
+
+The course explanation of these checks, candidates and blockers is in
+`08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` (linked from Part 01 Lecture L01-10).

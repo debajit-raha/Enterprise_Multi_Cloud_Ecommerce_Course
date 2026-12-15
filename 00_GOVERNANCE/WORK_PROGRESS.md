@@ -16,6 +16,16 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, compatibility checks in course Markdown)
+
+1. Added `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`: what every family must record, the two
+   families researched so far, current candidate versions, blockers, the REPO-01 gate and the
+   remaining families.
+2. Linked the compatibility baseline from Part 01 Lecture L01-10 (sections, steps, references,
+   commands, on-screen/terminal actions and exercise answer) and from the course and compatibility
+   READMEs.
+3. No application code, cloud resource or application test was created.
+
 ## What was completed in this turn (2026-12-15, COMP-01 Docker/Compose family)
 
 1. Researched Docker Engine, Docker Desktop, Docker Compose and Buildx from official Docker
@@ -267,4 +277,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | Blueprint alignment audit |
 | 2026-12-15 | ARCH-01 rev 4 | Blueprint alignment: CDK restored, HashiCorp ecosystem, 734 lecture catalogue, 304 legacy map, glossary, canonical manifest; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/` | None executable (document audit) | Human approval |
 | 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Docker/Compose family |
-| 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Terraform/providers family |
+| 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Compatibility checks in course Markdown |
+| 2026-12-15 | COMP-01 course compatibility page | Added `COMPATIBILITY_CHECKS.md` and linked it from Part 01 L01-10 | `08_COURSE_CONTENT/`, `03_COMPATIBILITY/README.md` | None executable (documentation) | Terraform/providers family |

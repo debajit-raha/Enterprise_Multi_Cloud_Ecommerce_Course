@@ -90,3 +90,9 @@
 - Added 7 candidate rows to `COMPATIBILITY_MATRIX.csv` and family entry to `tools-versions.yaml`.
 - Captured local environment evidence (`E-COMP01-02`): Desktop 4.45.0, Engine 28.3.3, Compose v2.39.2-desktop.1, Buildx v0.27.0-desktop.1; older than candidates; proof BLOCKED.
 - No application code, cloud resource or application test was created.
+
+## COMP-01 course compatibility checks — 2026-12-15
+
+- Added `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` with initial checks, candidates, blockers, REPO-01 gate and remaining families.
+- Linked the course compatibility baseline from Part 01 Lecture L01-10 and READMEs.
+- No application code, cloud resource or application test was created.

@@ -1,0 +1,89 @@
+# Initial Compatibility Checks — Course Baseline
+
+- Status: **IN PROGRESS — no version VERIFIED yet**
+- Work package: COMP-01 / Prompt 02
+- Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+
+## Why this page exists
+
+Architecture approval does not mean every tool version is safe to use. Before REPO-01 can create
+the application repository, the team must check that the selected tools support each other, support
+the learner's operating system, have acceptable licensing, and can actually build and run together.
+This page explains those initial compatibility checks in course language.
+
+## What every technology family must record
+
+For each component or family, record:
+
+1. **Selected version** — an exact version, never `latest`, and why it was selected.
+2. **Supported runtime and OS range** — Java version, macOS/Windows/Linux support and architecture.
+3. **Adjacent compatibility constraints** — for example, Spring Boot ↔ Java ↔ Gradle/Maven, or
+   Docker Desktop ↔ Engine ↔ Compose/Buildx.
+4. **Official source URL and access date** — vendor documentation, not memory or an old workspace pin.
+5. **Licensing and availability** — for example Oracle JDK NFTC/OTN or OpenJDK distribution;
+   Docker Desktop subscription terms.
+6. **Verification command or proof** — the exact command/build/test to show it works locally.
+7. **Status** — `CANDIDATE`, `LOCALLY_VERIFIED`, `CLOUD_VERIFIED` or `BLOCKED`.
+8. **Evidence path** — saved output or test report. No proof means no upgrade from `CANDIDATE`.
+
+## Initial checks completed so far (2026-12-15)
+
+| Family | Candidate checks | Current status | Blockers |
+|---|---|---|---|
+| Java / Spring Boot / Gradle / Maven | Java 25 LTS; Spring Boot 4.2.0; Gradle 9.9.4; Maven 3.10.3; official URLs and OS support recorded | `CANDIDATE` | Gradle 9.9.4 and Maven 3.10.3 not installed; OpenJDK distribution choice pending; no minimal build proof run |
+| Docker Engine / Desktop / Compose / Buildx | Engine 29.10.2; Desktop 4.102.0; Compose v5.8.1; Buildx v0.39.1; OS requirements, licensing and constraints recorded | `CANDIDATE` | Local Docker Desktop 4.45.0 / Engine 28.3.3 / Compose 2.39.2 / Buildx 0.27.0 are older than candidates; Compose v5 compatibility untested; no proof run |
+| Terraform / OpenTofu / cloud providers | Not started | Pending | Next family |
+| AWS CDK v2 / CloudFormation / Maven | Not started | Pending | After Terraform family |
+| AWS SDK / services | Not started | Pending | After CDK |
+| Kafka / Confluent / Flink | Not started | Pending | Later family |
+| PostgreSQL / Flyway / Testcontainers / MinIO / Keycloak | Not started | Pending | Later family |
+| OTel / Prometheus / Grafana / Tempo / ELK | Not started | Pending | Later family |
+| Consul / Vault / Packer / Boundary / Nomad | Not started | Pending | Later family |
+| Azure / Google Cloud comparison | Not started | Pending | Later family |
+| Node / Vite / TypeScript / GitHub Actions | Not started | Pending | Later family |
+
+## Checks required before writing application code (REPO-01 gate)
+
+1. Choose and record the OpenJDK distribution (for example Homebrew OpenJDK 25, Eclipse Temurin 25,
+   or Oracle JDK 25) and its licence.
+2. Install/use Gradle 9.9.4 through a pinned wrapper with SHA-256 checksum, and Maven 3.10.3 if the
+   isolated CDK/Maven track is in scope.
+3. Run a minimal Spring Boot 4.2.0 + Java 25 + Gradle 9.9.4 build and test; save actual output.
+4. Decide whether to pin the Docker candidates or accept the documented older local Docker stack
+   for Phase A; run `docker version`, `docker compose version`, `docker buildx version` and a real
+   Compose up/down smoke test.
+5. Record OS-specific checks for macOS Apple Silicon, Windows and Linux; do not claim Windows/Linux
+   proof from a macOS run.
+6. Record Docker Desktop licensing/commercial-use approval for the course audience.
+7. Keep every row `CANDIDATE` or `BLOCKED` until evidence exists. Promote only after actual evidence.
+
+## What is not checked yet
+
+- Terraform/OpenTofu/provider versions and licensing.
+- CDK v2/CloudFormation/Maven build proof.
+- Kafka/Confluent/Schema Registry/Flink client compatibility.
+- Data-store and test-container versions.
+- Observability stack versions.
+- HashiCorp ecosystem versions.
+- Azure/GCP comparison tools.
+- Node/Vite/TypeScript and CI tool versions.
+- All cloud capability claims remain `VERIFY-IN-COMP-01`; no cloud deployment is approved.
+
+## Course commands to inspect the current baseline
+
+```bash
+cat 03_COMPATIBILITY/README.md
+cat 03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv
+cat tools-versions.yaml
+cat 03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md
+cat 03_COMPATIBILITY/RESEARCH_docker_compose.md
+cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
+```
+
+## Rule for learners
+
+A version is not "approved" because it appears in a spreadsheet. It becomes verified only when the
+actual build or run is executed on the stated OS/runtime and the output is saved as evidence. Until
+then, use the word `CANDIDATE` in the lecture and do not say "this works".

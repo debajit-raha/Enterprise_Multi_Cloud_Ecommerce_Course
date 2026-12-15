@@ -11,7 +11,7 @@
 | L01-07 | Reading Ownership and Checkout Saga Diagrams | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-07 | DRAFT |
 | L01-08 | Reading Events, Observability, AWS and Invoice Diagrams | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-08 | DRAFT |
 | L01-09 | Platform Components: Consul, Flink, Confluent, ELK and Tracing | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-09 | DRAFT |
-| L01-10 | Repository Tour, Naming, ADRs and Evidence | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-10 | DRAFT |
+| L01-10 | Repository Tour, Naming, ADRs and Evidence | `NOT CREATED` | `NOT CREATED` | Reading, compatibility baseline inspection; no cloud | `NOT_RUN` | L01-10; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT |
 | L01-11 | Decision Stories and Trade-offs | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-11 | DRAFT |
 | L01-12 | Real Data, Real Services and Test Evidence | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-12 | DRAFT |
 | L01-13 | Local-First Delivery and the AWS Account Gate | `NOT CREATED` | `NOT CREATED` | Reading and checkpoint; no cloud | `NOT_RUN` | L01-13 | DRAFT |
