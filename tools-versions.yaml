@@ -68,3 +68,43 @@ families:
       status: BLOCKED
       reason: "Local Docker desktop/Engine/Compose/Buildx are older than candidate pins; no upgrade or real proof container/compose run yet; Compose v5 syntax compatibility untested."
       evidence: "03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt"
+  terraform_opentofu_providers:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    terraform:
+      selected: "1.17.3"
+      primary: true
+      rationale: "Current official Terraform install page and releases index on 2026-12-15; primary IaC per ADR-0010."
+      source_url: "https://developer.hashicorp.com/terraform/install"
+      license: "BSL-1.1 (Terraform 1.6.0 or later)"
+      status: CANDIDATE
+    opentofu:
+      selected: "v1.13.11"
+      primary: false
+      rationale: "Current OpenTofu release observed 2026-11-30; comparison-only lab."
+      source_url: "https://opentofu.org/docs/intro/install/"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    aws_provider:
+      selected: "6.75.0"
+      source_url: "https://registry.terraform.io/providers/hashicorp/aws/latest"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    azurerm_provider:
+      selected: "5.16.0"
+      source_url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    google_provider:
+      selected: "8.12.0"
+      source_url: "https://registry.terraform.io/providers/hashicorp/google/latest"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    local_observed:
+      terraform: "1.17.2 darwin_arm64"
+      opentofu: "NOT FOUND"
+      os: "macOS 27.2.1 arm64"
+    proof:
+      status: BLOCKED
+      reason: "Local Terraform 1.17.2 is older than candidate 1.17.3; OpenTofu not installed; no init/validate/plan proof for providers; no cloud account authorized."
+      evidence: "03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt"

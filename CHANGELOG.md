@@ -96,3 +96,12 @@
 - Added `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` with initial checks, candidates, blockers, REPO-01 gate and remaining families.
 - Linked the course compatibility baseline from Part 01 Lecture L01-10 and READMEs.
 - No application code, cloud resource or application test was created.
+
+## COMP-01 Terraform/OpenTofu/providers family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_terraform_providers.md` with official sources accessed 2026-12-15.
+- Added candidates: Terraform 1.17.3, OpenTofu v1.13.11 (comparison-only), AWS provider 6.75.0, AzureRM 5.16.0, Google provider 8.12.0; OS/arch targets, BSL-1.1 vs MPL-2.0 licensing and provider constraints recorded.
+- Added 8 candidate rows to `COMPATIBILITY_MATRIX.csv` (22 data rows total) and family entry to `tools-versions.yaml`.
+- Captured local environment evidence (`E-COMP01-03`): Terraform 1.17.2 darwin_arm64, OpenTofu missing; proof BLOCKED.
+- Updated `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`.
+- No application code, cloud resource, Terraform apply or application test was created.

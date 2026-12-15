@@ -1,0 +1,31 @@
+Terraform/OpenTofu environment capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## OS
+Darwin Debajits-MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:21 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6030 arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+## Terraform
+Terraform v1.17.2
+on darwin_arm64
+
+Your version of Terraform is out of date! The latest version
+is 1.17.3. You can update by downloading from https://developer.hashicorp.com/terraform/install
+
+
+## OpenTofu
+tofu: NOT FOUND
+
+## Installer/package manager
+/opt/homebrew/bin/brew
+terraform 1.17.2
+
+## Official release metadata observed
+Terraform latest from https://developer.hashicorp.com/terraform/install: 1.17.3
+Terraform releases index latest stable: 1.17.3
+OpenTofu latest from GitHub API: v1.13.11 2026-11-30T15:11:05Z
+Provider hashicorp/aws latest from registry API: 6.75.0 2026-12-03T20:04:31Z
+Provider hashicorp/azurerm latest from registry API: 5.16.0 2026-12-03T17:09:57Z
+Provider hashicorp/google latest from registry API: 8.12.0 2026-11-17T19:43:29Z

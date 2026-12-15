@@ -16,6 +16,19 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, COMP-01 Terraform/OpenTofu/providers family)
+
+1. Researched Terraform, OpenTofu and AWS/AzureRM/Google providers from official sources accessed
+   2026-12-15: Terraform 1.17.3, OpenTofu v1.13.11, AWS provider 6.75.0, AzureRM 5.16.0, Google
+   provider 8.12.0; recorded OS/architecture targets, BSL-1.1 vs MPL-2.0 licensing, provider
+   constraints and verification commands in `03_COMPATIBILITY/RESEARCH_terraform_providers.md`.
+2. Added 8 candidate rows to `COMPATIBILITY_MATRIX.csv` (22 data rows total) and appended the
+   `terraform_opentofu_providers` family to `tools-versions.yaml`.
+3. Captured local environment: Terraform 1.17.2 darwin_arm64; OpenTofu not installed; no provider
+   init/validate/plan proof run. Proof remains BLOCKED.
+4. Updated the course-readable `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` with the third family.
+5. No application code, cloud resource, Terraform apply or application test was created.
+
 ## What was completed in this turn (2026-12-15, compatibility checks in course Markdown)
 
 1. Added `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`: what every family must record, the two
@@ -254,10 +267,9 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **Terraform, OpenTofu
-   comparison and AWS/Azure/GCP providers** (then CDK/Maven proof, AWS services, Kafka/Confluent,
-   data/keycloak, observability, HashiCorp, Azure/GCP and frontend families in
-   `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **AWS CDK v2 /
+   CloudFormation and Maven build proof** (then AWS services, Kafka/Confluent, data/keycloak,
+   observability, HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -279,3 +291,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | ARCH-01 approved / COMP-01 start | Human approval recorded; ADRs ACCEPTED; compatibility research started with Java/Spring Boot/Gradle | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `03_COMPATIBILITY/`, `tools-versions.yaml` | `E-COMP01-01` environment capture (not version verification) | Docker/Compose family |
 | 2026-12-15 | COMP-01 Docker/Compose | Official Docker research; 7 candidate rows; local env capture; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-02` environment capture (not version verification) | Compatibility checks in course Markdown |
 | 2026-12-15 | COMP-01 course compatibility page | Added `COMPATIBILITY_CHECKS.md` and linked it from Part 01 L01-10 | `08_COURSE_CONTENT/`, `03_COMPATIBILITY/README.md` | None executable (documentation) | Terraform/providers family |
+| 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | CDK/Maven family |

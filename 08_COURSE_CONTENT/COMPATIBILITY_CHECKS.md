@@ -33,7 +33,7 @@ For each component or family, record:
 |---|---|---|---|
 | Java / Spring Boot / Gradle / Maven | Java 25 LTS; Spring Boot 4.2.0; Gradle 9.9.4; Maven 3.10.3; official URLs and OS support recorded | `CANDIDATE` | Gradle 9.9.4 and Maven 3.10.3 not installed; OpenJDK distribution choice pending; no minimal build proof run |
 | Docker Engine / Desktop / Compose / Buildx | Engine 29.10.2; Desktop 4.102.0; Compose v5.8.1; Buildx v0.39.1; OS requirements, licensing and constraints recorded | `CANDIDATE` | Local Docker Desktop 4.45.0 / Engine 28.3.3 / Compose 2.39.2 / Buildx 0.27.0 are older than candidates; Compose v5 compatibility untested; no proof run |
-| Terraform / OpenTofu / cloud providers | Not started | Pending | Next family |
+| Terraform / OpenTofu / cloud providers | Terraform 1.17.3; OpenTofu v1.13.11; AWS provider 6.75.0; AzureRM 5.16.0; Google provider 8.12.0; licensing and OS targets recorded | `CANDIDATE` | Local Terraform 1.17.2 older than candidate; OpenTofu not installed; no init/validate/plan proof; no cloud account authorized |
 | AWS CDK v2 / CloudFormation / Maven | Not started | Pending | After Terraform family |
 | AWS SDK / services | Not started | Pending | After CDK |
 | Kafka / Confluent / Flink | Not started | Pending | Later family |
@@ -78,8 +78,10 @@ cat 03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv
 cat tools-versions.yaml
 cat 03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md
 cat 03_COMPATIBILITY/RESEARCH_docker_compose.md
+cat 03_COMPATIBILITY/RESEARCH_terraform_providers.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
 ```
 
 ## Rule for learners

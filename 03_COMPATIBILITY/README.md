@@ -5,22 +5,21 @@ No version is pre-approved in this fresh workspace. Research and verify exact ve
 ## Status
 
 - COMP-01 / Prompt 02 is `IN_PROGRESS`.
-- Families researched so far: (1) Java / Spring Boot / Gradle / Maven; (2) Docker Engine, Docker Desktop, Compose and Buildx. See `RESEARCH_java_spring_boot_gradle.md`, `RESEARCH_docker_compose.md` and `COMPATIBILITY_MATRIX.csv`.
+- Families researched so far: (1) Java / Spring Boot / Gradle / Maven; (2) Docker Engine, Docker Desktop, Compose and Buildx; (3) Terraform, OpenTofu and AWS/Azure/GCP providers. See `RESEARCH_java_spring_boot_gradle.md`, `RESEARCH_docker_compose.md`, `RESEARCH_terraform_providers.md` and `COMPATIBILITY_MATRIX.csv`.
 - All versions remain `CANDIDATE`; none is `LOCALLY_VERIFIED` until a real build/test runs and evidence is saved.
-- Local environment evidence: `evidence/env-java-gradle-maven-2026-12-15.txt` and `evidence/env-docker-compose-2026-12-15.txt`.
+- Local environment evidence: `evidence/env-java-gradle-maven-2026-12-15.txt`, `evidence/env-docker-compose-2026-12-15.txt` and `evidence/env-terraform-2026-12-15.txt`.
 - Selected candidates recorded in root `tools-versions.yaml` with access dates and status.
 
 ## Remaining technology families (one per bounded turn)
 
-1. Terraform, OpenTofu comparison and AWS/Azure/GCP providers.
-2. AWS CDK v2 / CloudFormation and Maven build proof.
-3. AWS SDK Java v2, Spring Cloud AWS (if used), and AWS services.
-4. Kafka/Confluent clients, Schema Registry, Flink and connectors.
-5. PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak.
-6. OpenTelemetry, Prometheus, Grafana, Tempo and ELK.
-7. Consul, Vault, Packer, Boundary and Nomad.
-8. Azure and Google Cloud tools/services for comparison labs.
-9. Node/Vite/TypeScript frontend toolchain and GitHub Actions.
+1. AWS CDK v2 / CloudFormation and Maven build proof.
+2. AWS SDK Java v2, Spring Cloud AWS (if used), and AWS services.
+3. Kafka/Confluent clients, Schema Registry, Flink and connectors.
+4. PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak.
+5. OpenTelemetry, Prometheus, Grafana, Tempo and ELK.
+6. Consul, Vault, Packer, Boundary and Nomad.
+7. Azure and Google Cloud tools/services for comparison labs.
+8. Node/Vite/TypeScript frontend toolchain and GitHub Actions.
 
 For each component record: selected version and why; supported Java/runtime/OS range; adjacent
 compatibility constraints; official source URL and access date; proof command/build/test; and
