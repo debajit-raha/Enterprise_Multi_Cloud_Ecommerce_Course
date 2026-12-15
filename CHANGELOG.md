@@ -130,3 +130,12 @@
 - Added Part 02 brief, instructor manual, resource map and lecture index.
 - Fixed the sequential gap caused by authoring Part 03 L03-01 before Part 02; catalogue and traceability now show Part 01 -> Part 02 authored -> Part 03 L03-01 pilot.
 - No application code, cloud resource or application test was created.
+
+## COMP-01 AWS SDK Java v2/services family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_aws_sdk_services.md` with official sources accessed 2026-12-15.
+- Candidates: AWS SDK Java v2 BOM 2.61.0; Java 21 LTS primary (Java 25 upgrade lab); Spring Cloud AWS NOT_SELECTED (stable 4.2.2 targets Boot 4.0.x; 4.3.x for Boot 4.2 is prerelease); DynamoDB/S3/SQS/SNS constraints.
+- Added 6 candidate rows to COMPATIBILITY_MATRIX.csv (33 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-05.
+- Amended Java primary candidate to 21 LTS across tools/matrix/research/COMPATIBILITY_CHECKS and L03-01 (installs Temurin 21).
+- Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index.
+- No application code, cloud call, cloud resource or application test was created.

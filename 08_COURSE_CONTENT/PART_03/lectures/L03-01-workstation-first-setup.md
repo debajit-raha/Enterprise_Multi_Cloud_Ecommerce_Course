@@ -11,7 +11,7 @@
 ## Purpose
 
 By the end of this lecture, a learner can install and verify the first five workstation tools on
-macOS Apple Silicon or Windows 11: Git, Eclipse Temurin JDK 25, IntelliJ IDEA Community, Docker
+macOS Apple Silicon or Windows 11: Git, Eclipse Temurin JDK 21 LTS, IntelliJ IDEA Community, Docker
 Desktop and Docker Compose. The learner can show the exact command output for each tool and can
 explain why the course installs these tools before writing application code.
 
@@ -31,7 +31,7 @@ only when the tool is installed or the instructor approves a pre-installed machi
 ## Story
 
 A chef does not start cooking before the kitchen has clean water, a working stove and a safe knife.
-In this lecture we prepare the kitchen: Git records our work, Java 25 runs our Spring Boot services,
+In this lecture we prepare the kitchen: Git records our work, Java 21 LTS runs our Spring Boot services,
 IntelliJ is our workbench, and Docker gives us a private practice kitchen for databases, Kafka and
 other real local services. We do not cook the first dish yet. We prove that every tool answers when
 we call it.
@@ -42,14 +42,14 @@ A kitchen has physical tools; a developer workstation has programs that depend o
 and licences. Installing IntelliJ does not install Java for you, and installing Docker Desktop does
 not prove that Compose files work. We therefore verify each tool separately with a terminal command
 and record the exact version output. The analogy also does not replace the compatibility matrix:
-Docker Desktop has commercial licence rules, and Java 25 must be a compatible distribution.
+Docker Desktop has commercial licence rules, and Java 21 LTS must be a compatible distribution.
 
 ## Technical mapping
 
 | Story element | Real component | Why it is first |
 |---|---|---|
 | Notebook and version history | Git | Records every change and enables safe experiments |
-| Kitchen power supply | Eclipse Temurin JDK 25 | Compiles and runs Java; Spring Boot 4.2 supports Java 17-27 |
+| Kitchen power supply | Eclipse Temurin JDK 21 LTS | Compiles and runs Java; Spring Boot 4.2 supports Java 17-27 |
 | Workbench and layout | IntelliJ IDEA Community | Edits, runs, debugs and tests the projects |
 | Private practice kitchen | Docker Desktop + Docker Compose | Runs real PostgreSQL, Kafka, Keycloak, MinIO and other local services |
 | Recipe card and measurements | `JAVA_HOME`, `PATH`, version commands | Prevents "it works in my IDE only" problems |
@@ -70,8 +70,8 @@ Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 ## Architecture explanation
 
-The architecture requires Java 25 LTS and Spring Boot 4.2.0 as candidates, with Gradle 9.9.4 as the
-build tool later. In this first lecture we install only the base tools: Git, JDK 25, IntelliJ and
+The architecture requires Java 21 LTS and Spring Boot 4.2.0 as candidates, with Gradle 9.9.4 as the
+build tool later. In this first lecture we install only the base tools: Git, JDK 21 LTS, IntelliJ and
 Docker Desktop with Compose. Gradle and Maven are installed later through a pinned wrapper and
 distribution when the project skeleton exists; never install an unpinned global Gradle in the
 middle of this lesson. Terraform, Node.js, Python, AWS CLI, Confluent CLI, Vault, Packer and Consul
@@ -150,7 +150,7 @@ path if the output is different.
    Expected shape: `git version 2.x.windows.1` (wording of installer pages can vary slightly by
    Git release; choose the equivalent options and record the exact version).
 
-### Step 2 — Install Eclipse Temurin JDK 25
+### Step 2 — Install Eclipse Temurin JDK 21 LTS
 
 **macOS Apple Silicon**
 
@@ -174,10 +174,10 @@ path if the output is different.
    eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
-   Then install the pinned Java 25 cask:
+   Then install the pinned Java 21 cask:
 
    ```bash
-   brew install --cask temurin@25
+   brew install --cask temurin@21
    ```
 
    If the cask asks for your password, enter your Mac login password. The cask installs a `.pkg`
@@ -188,8 +188,7 @@ path if the output is different.
    /usr/libexec/java_home -V
    ```
 
-   Expected: a line containing `temurin-25` (or `Eclipse Temurin 25`). If you see the Oracle or
-   Homebrew 24/21 JDK only, install the Temurin cask again and check the path.
+   Expected: a line containing `temurin-21` (or `Eclipse Temurin 21`). If you see only a different JDK, install the Temurin cask again and check the path.
 3. Set `JAVA_HOME` for zsh. Check whether the line already exists before appending:
 
    ```bash
@@ -199,7 +198,7 @@ path if the output is different.
    If no line exists, insert exactly these two lines:
 
    ```bash
-   echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 25)' >> ~/.zshrc
+   echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 21)' >> ~/.zshrc
    echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> ~/.zshrc
    ```
 
@@ -217,13 +216,13 @@ path if the output is different.
    javac -version
    ```
 
-   Expected: `JAVA_HOME` points to a Temurin 25 folder; `java -version` and `javac -version`
-   report `25.x`. If the shell still uses an older JDK, close the terminal, reopen it and run
+   Expected: `JAVA_HOME` points to a Temurin 21 folder; `java -version` and `javac -version`
+   report `21.x`. If the shell still uses an older JDK, close the terminal, reopen it and run
    `source ~/.zshrc` again.
 
 **Windows 11**
 
-1. Open `https://adoptium.net/temurin/releases/?version=25` in a browser.
+1. Open `https://adoptium.net/temurin/releases/?version=21` in a browser.
 2. Select **Version 25**, **Operating System Windows**, **Architecture x64**, **Package Type MSI**,
    **JDK**, then download the `.msi` file.
 3. Double-click the `.msi`. Click **Next**.
@@ -243,7 +242,7 @@ path if the output is different.
    where.exe java
    ```
 
-   Expected: `java` and `javac` report `25.x`; `JAVA_HOME` points to an Eclipse Adoptium JDK 25
+   Expected: `java` and `javac` report `21.x`; `JAVA_HOME` points to an Eclipse Adoptium JDK 21 LTS
    folder; `where.exe java` shows that same folder first.
 7. If `JAVA_HOME` is empty, open **System Properties → Environment Variables**, add a user variable
    named `JAVA_HOME` pointing to the installed JDK folder (find it with
@@ -261,7 +260,7 @@ path if the output is different.
 5. Open **Finder → Applications**, double-click **IntelliJ IDEA CE**.
 6. If macOS asks “IntelliJ IDEA CE is an app downloaded from the Internet”, click **Open**.
 7. In the first-run dialog choose **Do not import settings**, choose your theme, and click **Continue**. Button wording can vary slightly by IntelliJ version; choose the equivalent option.
-8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 25.
+8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 21.
 
 **Windows**
 
@@ -273,7 +272,7 @@ path if the output is different.
    **Add "bin" folder to the PATH** if available; click **Next**.
 6. Click **Install**, wait, click **Finish** (leave **Run IntelliJ IDEA** ticked if you want).
 7. In the first-run dialog choose **Do not import settings**, choose a theme, click **Continue**. Button wording can vary slightly by IntelliJ version; choose the equivalent option.
-8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 25.
+8. Do not create a project yet. We only verify the IDE opens. When the project is created in a later lecture, choose **File → Project Structure → Project → SDK** and select Temurin 21.
 
 ### Step 4 — Install Docker Desktop and verify Compose
 
@@ -369,8 +368,7 @@ docker --version
 docker compose version
 ```
 
-No application code is created. Stop here. Gradle wrapper, Terraform, Node.js, AWS CLI, Confluent
-CLI, Vault, Packer and Consul CLI are later Part 03 lectures.
+No application code is created. Stop here. Gradle wrapper, Terraform, Node.js, AWS CLI, Confluent CLI, Vault, Packer and Consul CLI are later Part 03 lectures; L03-02 is the AWS SDK Java v2 compatibility check.
 
 ## Full code references
 
@@ -406,10 +404,10 @@ tools-versions.yaml
 ```bash
 # macOS only
 xcode-select --install
-brew install --cask temurin@25
+brew install --cask temurin@21
 /usr/libexec/java_home -V
 grep -n 'JAVA_HOME' ~/.zshrc || true
-echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 25)' >> ~/.zshrc
+echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 21)' >> ~/.zshrc
 echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 mkdir -p "$HOME/ecommerce-course"
@@ -442,8 +440,8 @@ docker run --rm hello-world
 
 Welcome to Part 03, lecture one. In this lesson we prepare the first version of your developer
 workstation on macOS or Windows. We are not writing application code yet; we are installing and
-proving five base tools: Git, Eclipse Temurin JDK 25, IntelliJ IDEA Community, Docker Desktop and
-Docker Compose. We install Java 25 because Spring Boot 4.2 supports Java 17 through 27 and Java 25
+proving five base tools: Git, Eclipse Temurin JDK 21 LTS, IntelliJ IDEA Community, Docker Desktop and
+Docker Compose. We install Java 21 LTS because Spring Boot 4.2 supports Java 17 through 27, Gradle 9.9.4 runs on Java 21, and AWS SDK for Java v2 fully supports Java 21
 is the current LTS candidate. We install Docker because our local stack must run real services such
 as PostgreSQL and Kafka, not fake ones. On macOS use Terminal and on Windows use Windows Terminal
 or PowerShell; follow the track for your operating system and do not mix commands from the other
@@ -463,7 +461,7 @@ versions are candidates until we record real command output on your machine.
 
 - Open Terminal (macOS) or Windows Terminal/PowerShell (Windows).
 - Run `pwd` / `Get-Location` before installation.
-- Install Git, JDK 25, IntelliJ and Docker Desktop using the steps above.
+- Install Git, JDK 21 LTS, IntelliJ and Docker Desktop using the steps above.
 - Run the final verification commands and leave the output visible for the camera.
 - Record the exact output in your course lab notes; do not paste secrets or account IDs.
 
@@ -473,7 +471,7 @@ No application code is created in L03-01. Only two configuration lines may be in
 `~/.zshrc` on macOS:
 
 ```bash
-export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
@@ -486,8 +484,8 @@ No application source file, Java class or Dockerfile is created here.
 ```text
 git version 2.50.x
 
-openjdk version "25.x" ...
-javac 25.x
+openjdk version "21.x" ...
+javac 21.x
 
 Docker version 29.x (or the version you installed)
 Docker Compose version v5.x (or the version bundled with Docker Desktop)
@@ -496,7 +494,7 @@ Hello from Docker!
 This message shows that your installation appears to be working correctly.
 ```
 
-Exact version numbers may differ; what matters is that each command resolves, Java is 25.x, Docker
+Exact version numbers may differ; what matters is that each command resolves, Java is 21.x, Docker
 is running, Compose answers, and `hello-world` runs. Record the actual versions, not the sample
 text above. On macOS, `docker --version` may show the desktop-bundled version; also record
 `defaults read /Applications/Docker.app/Contents/Info.plist CFBundleShortVersionString` for the
@@ -507,7 +505,7 @@ Docker Desktop app version.
 Before continuing, show the class these five answers:
 
 1. Which command proves Git is installed?
-2. Which command proves Java 25 is the active JDK?
+2. Which command proves Java 21 LTS is the active JDK?
 3. Where is `JAVA_HOME` on your OS?
 4. Which command proves Docker Compose is installed?
 5. What message proves Docker can run a real container?
@@ -525,7 +523,7 @@ If any answer is missing, do not start the next lecture.
 | Windows Docker asks for WSL update | Run `wsl --version`; if older than 2.1.5 run `wsl --install` and `wsl --update` as administrator, then restart Windows. |
 | Docker Desktop licence prompt or commercial-use question | Read the subscription terms; education/personal use is free under the official terms, larger enterprises/government need a paid plan. Ask your organisation before recording. |
 | `hello-world` fails to pull | Check internet/proxy/DNS; do not use a fake output. Record the error, fix connectivity, or mark the checkpoint `BLOCKED`. |
-| IntelliJ opens but no JDK appears | Add the JDK in IntelliJ: **File → Project Structure → SDKs → Add SDK → JDK**, select the Temurin 25 path, then choose it for the project. |
+| IntelliJ opens but no JDK appears | Add the JDK in IntelliJ: **File → Project Structure → SDKs → Add SDK → JDK**, select the Temurin 21 path, then choose it for the project. |
 
 ## Security and cost implications
 
@@ -541,19 +539,18 @@ The workspace has **not** run this lesson on a clean macOS or Windows machine. T
 record the actual terminal outputs and save them as evidence before marking the lesson
 `RECORDING_READY` or `LOCALLY_VERIFIED`.
 
-Current local environment known from COMP-01: macOS 27.2.1 arm64, Java 25.0.2 available via
-Homebrew, Docker Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older than candidate pins). The
-lesson installs the candidate Temurin 25 and current Docker Desktop; record the versions actually
+Current local environment known from COMP-01: macOS 27.2.1 arm64, Homebrew OpenJDK 21.0.13.1 available (local machine also has Java 25.0.2, but the course primary is Java 21 LTS), Docker Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older than candidate pins). The
+lesson installs the candidate Temurin 21 and current Docker Desktop; record the versions actually
 installed.
 
 ## Exercise
 
-Explain why this lecture installs Java 25 and Docker, but does not install Gradle or Terraform yet.
+Explain why this lecture installs Java 21 LTS and Docker, but does not install Gradle or Terraform yet.
 Also write the five verification commands you will show at the checkpoint.
 
 ## Answer key
 
-Java 25 is the JDK needed to compile and run the Spring Boot services, and Docker is needed to run
+Java 21 LTS is the JDK needed to compile and run the Spring Boot services and is fully supported by AWS SDK for Java v2, and Docker is needed to run
 real local services. Gradle is installed later through a pinned wrapper when the repository exists,
 and Terraform is installed in a later Part 03/Part 06 lesson; installing global unpinned versions
 now would bypass the compatibility process. Verification commands: `git --version`,
@@ -562,9 +559,7 @@ now would bypass the compatibility process. Verification commands: `git --versio
 
 ## Transition
 
-L03-02 installs the remaining reproducible tooling: Gradle wrapper verification, Terraform pinned
-candidate, Node.js for CDK/frontend tooling, AWS CLI v2, Confluent CLI and the preflight script.
-Do not start L03-02 until the L03-01 checkpoint passes on your OS.
+L03-02 checks AWS SDK for Java v2 and Spring Cloud AWS compatibility. Later Part 03 units install the Gradle wrapper, Terraform, Node.js, AWS CLI v2, Confluent CLI and the preflight script. Do not start L03-02 until the L03-01 checkpoint passes on your OS.
 
 
 ## Pilot review notes (agent, 2026-12-15)

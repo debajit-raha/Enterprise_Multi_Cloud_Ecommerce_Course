@@ -45,7 +45,7 @@ The workspace is the Git repository root. Application code will live in 04_APPLI
 Architecture approval is not version approval. Before application code is created, the compatibility baseline in `03_COMPATIBILITY/` checks selected versions, supported OS/runtime ranges, adjacent compatibility, licensing and real proof commands. The course-readable baseline is `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`.
 
 Two families are researched so far and all versions remain `CANDIDATE`:
-- Java 25 LTS, Spring Boot 4.2.0, Gradle 9.9.4, Maven 3.10.3. Proof is `BLOCKED` because Gradle and Maven candidate versions are not installed and the OpenJDK distribution is not chosen.
+- Java 21 LTS, Spring Boot 4.2.0, Gradle 9.9.4, Maven 3.10.3. Proof is `BLOCKED` because Gradle and Maven candidate versions are not installed and the OpenJDK distribution is not chosen.
 - Docker Engine 29.10.2, Docker Desktop 4.102.0, Compose v5.8.1, Buildx v0.39.1. Proof is `BLOCKED` because the local Docker stack is older (Desktop 4.45.0, Engine 28.3.3, Compose v2.39.2, Buildx v0.27.0) and no live Compose proof has run.
 
 The remaining families (Terraform/OpenTofu/providers, CDK/Maven, AWS SDK/services, Kafka/Confluent/Flink, data/Testcontainers/Keycloak, observability, HashiCorp, Azure/GCP, Node/CI) are pending. A version becomes `LOCALLY_VERIFIED` only after actual build/run output is saved.

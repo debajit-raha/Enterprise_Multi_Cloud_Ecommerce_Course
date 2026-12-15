@@ -1,0 +1,32 @@
+AWS SDK / Spring Cloud AWS environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+v24.7.0
+Apache Maven 3.9.10 (5f519b97e944483d878815739f519b2eade0a91d)
+Maven home: /opt/homebrew/Cellar/maven/3.9.10/libexec
+Java version: 25.0.2, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home
+aws CLI: NOT FOUND
+## SDK GitHub latest
+  "tag_name": "2.61.0",
+  "published_at": "2026-12-14T20:05:31Z",
+## Maven BOM metadata
+    <latest>2.61.0</latest>
+    <release>2.61.0</release>
+    <lastUpdated>20261215011504</lastUpdated>
+## Spring Cloud AWS releases
+    "tag_name": "v4.3.0-M1",
+    "prerelease": true,
+    "published_at": "2026-12-03T17:15:21Z",
+    "tag_name": "v4.2.2",
+    "prerelease": false,
+    "published_at": "2026-11-12T21:17:22Z",
+    "tag_name": "v4.2.1",
+    "prerelease": false,
+    "published_at": "2026-10-26T16:40:00Z",
+    "tag_name": "v4.2.0",
+    "prerelease": false,
+    "published_at": "2026-09-29T19:25:27Z",
+## Licenses
+aws/aws-sdk-java-v2     "spdx_id": "Apache-2.0",
+awspring/spring-cloud-aws     "spdx_id": "Apache-2.0",

@@ -44,7 +44,7 @@ comparison/build path and Java builds. Do not introduce a second Terraform/CDK o
 | AWS CDK CLI 2.1150.0 | Node.js >=22; install per project with `npm install aws-cdk@2.1150.0` (local) and invoke `npx aws-cdk`; global install optional | `cdk` not installed; proof BLOCKED |
 | AWS CDK library 2.279.0 | Node.js >=20; TypeScript app requires `aws-cdk-lib@2.279.0` and `constructs` peer dependency; verify exact via `npm install` | No app/package proof; no synth |
 | TypeScript 7.0.2 | CDK prerequisites TypeScript 3.8+; Node >=16.20; exact compatibility with ts-node/JSII/CDK must be proven | No proof |
-| Maven 3.10.3 / JDK 25 | CDK Java prerequisites JDK 8+ and Maven 3.5+; Java 25 candidate is already a Java-family row | Local Maven 3.9.10; no Maven build proof |
+| Maven 3.10.3 / JDK 21 LTS | CDK Java prerequisites JDK 8+ and Maven 3.5+; Java 25 candidate is already a Java-family row | Local Maven 3.9.10; no Maven build proof |
 
 ## CloudFormation constraints to preserve
 
@@ -84,7 +84,7 @@ comparison/build path and Java builds. Do not introduce a second Terraform/CDK o
 3. Run `npx aws-cdk --version`; create a minimal TypeScript CDK app; run `npx aws-cdk synth` with
    no AWS credentials and no deploy; inspect synthesized CloudFormation template.
 4. Add one unit assertion test (for example a stack name/tag) and save output.
-5. For Maven: install/use Maven 3.10.3 with JDK 25; run a minimal Java CDK/Maven compile/test proof
+5. For Maven: install/use Maven 3.10.3 with JDK 21 LTS; run a minimal Java CDK/Maven compile/test proof
    only when the Java CDK comparison track is approved; save output.
 6. Record any TypeScript 7 / CDK v2 or Node 24 compatibility failures and fall back only with a
    documented decision.

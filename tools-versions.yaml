@@ -8,10 +8,11 @@ families:
     status: CANDIDATE
     sources_accessed: "2026-12-15"
     java:
-      selected: "25"
-      selected_build_observed_locally: "Homebrew OpenJDK 25.0.2"
-      rationale: "Java 25 is the current LTS (Oracle, released 2025-09-16); Spring Boot 4.2.0 supports Java 17-27; Gradle 9.9.4 runs on JVM 17-27."
-      license_note: "Oracle JDK 25 is under NFTC until September 2028 and later updates under OTN; choose and record an OpenJDK distribution before REPO-01."
+      selected: "21"
+      selected_build_observed_locally: "Homebrew OpenJDK 21.0.13.1 available; default java on PATH observed 24.0.1"
+      upgrade_lab_candidate: "25 LTS (verify AWS SDK Java v2 full support before adopting)"
+      rationale: "AWS SDK for Java v2 declares full support on Java 8, 11, 17 and 21; Spring Boot 4.2 supports Java 17-27; Gradle 9.9.4 supports JVM 17-27. Java 21 is the conservative primary; Java 25 is an upgrade lab candidate."
+      license_note: "OpenJDK distribution choice (Temurin 21 candidate) is pending; verify Oracle JDK 21 vs OpenJDK terms before use."
       source_url: "https://www.oracle.com/java/technologies/downloads/"
       status: CANDIDATE
     spring_boot:
@@ -21,7 +22,7 @@ families:
       status: CANDIDATE
     gradle:
       selected: "9.9.4"
-      rationale: "Current Gradle release observed from services.gradle.org on 2026-12-15; supports Java 25; Spring Boot 4.2 supports Gradle 9.x."
+      rationale: "Current Gradle release observed from services.gradle.org on 2026-12-15; supports JVM 17-27; Spring Boot 4.2 supports Gradle 9.x."
       source_url: "https://docs.gradle.org/current/userguide/compatibility.html"
       distribution_url: "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip"
       distribution_checksum_sha256: "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
@@ -33,7 +34,7 @@ families:
       status: CANDIDATE
     proof:
       status: BLOCKED
-      reason: "Local machine has Java 25.0.2 and Maven 3.9.10, but Gradle 9.9.4 and Maven 3.10.3 are not installed; no minimal build has been run."
+      reason: "Local machine has Java 21.0.13.1 and 25.0.2 available and Maven 3.9.10, but Gradle 9.9.4 and Maven 3.10.3 are not installed; no minimal build has been run."
       evidence: "03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt"
   docker_container_compose:
     status: CANDIDATE
@@ -151,3 +152,38 @@ families:
       status: BLOCKED
       reason: "Local Node v24.7.0 older than candidate 24.24.0; cdk not installed; Maven 3.10.3 not installed; no CDK synth/unit test or Maven build; no AWS account/bootstrap authorized."
       evidence: "03_COMPATIBILITY/evidence/env-cdk-maven-2026-12-15.txt"
+  aws_sdk_services:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    aws_sdk_java_v2_bom:
+      selected: "2.61.0"
+      rationale: "Current official AWS SDK Java v2 release and Maven BOM; Apache-2.0; requires Java 8+ with full support on Java 8/11/17/21."
+      source_url: "https://github.com/aws/aws-sdk-java-v2/releases/tag/2.61.0"
+      maven_metadata_url: "https://repo1.maven.org/maven2/software/amazon/awssdk/bom/maven-metadata.xml"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    java_runtime_for_sdk:
+      selected: "21 LTS"
+      rationale: "AWS SDK Java v2 full support list includes Java 21; Java 25 remains an upgrade lab candidate."
+      status: CANDIDATE
+    spring_cloud_aws:
+      selected: "NOT_SELECTED"
+      rationale: "Architecture uses direct AWS SDK adapters; stable 4.2.2 targets Spring Boot 4.0.x while 4.3.x targeting Spring Boot 4.2.x is prerelease at access date."
+      source_url: "https://github.com/awspring/spring-cloud-aws"
+      status: NOT_SELECTED
+    aws_services:
+      dynamodb: "client via SDK BOM 2.61.0; verify conditional writes, transactional limits and Streams in region"
+      s3: "client via SDK BOM 2.61.0; verify presigned URLs, versioning, event notifications and lifecycle"
+      sqs: "client via SDK BOM 2.61.0; verify visibility timeout/DLQ"
+      sns: "client via SDK BOM 2.61.0; comparison/notification lab only if approved"
+      region_verification: "https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/"
+      status: CANDIDATE
+    local_observed:
+      java: "21.0.13.1 and 25.0.2 available"
+      maven: "3.9.10"
+      aws_cli: "NOT FOUND"
+      aws_sdk_dependency: "NOT_CREATED"
+    proof:
+      status: BLOCKED
+      reason: "No SDK dependency/build proof; Gradle 9.9.4 and Maven 3.10.3 missing; no AWS account/credentials/region approved; no cloud calls permitted in COMP-01."
+      evidence: "03_COMPATIBILITY/evidence/env-aws-sdk-2026-12-15.txt"

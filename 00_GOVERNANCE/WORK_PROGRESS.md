@@ -16,6 +16,15 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, AWS SDK Java v2/services family)
+
+1. Researched AWS SDK for Java v2 BOM 2.61.0 and core AWS service constraints from official sources accessed 2026-12-15; recorded Java 21 LTS as primary runtime because AWS SDK full support lists Java 8/11/17/21; Java 25 remains upgrade lab.
+2. Researched Spring Cloud AWS official compatibility table: stable 4.2.2 targets Spring Boot 4.0.x; 4.3.x aligned with Spring Boot 4.2.x is prerelease at access date; decision NOT_SELECTED for v1, direct SDK adapters remain.
+3. Added 6 candidate rows to COMPATIBILITY_MATRIX.csv (33 data rows) and `aws_sdk_services` to tools-versions.yaml; captured local environment evidence E-COMP01-05.
+4. Updated Java primary candidate from 25 to 21 across tools/matrix/research/COMPATIBILITY_CHECKS and L03-01 workstation pilot (installs Temurin 21); Java 25 is upgrade lab only.
+5. Created detailed course lecture `08_COURSE_CONTENT/PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` with full instructor sections and linked it in Part 03 index/resource map/catalogue/traceability/lessons index.
+6. No application code, cloud call, cloud resource or application test was created.
+
 ## What was completed in this turn (2026-12-15, Part 02 lecture gap fixed)
 
 1. Investigated the missing Part 02: Part 03 L03-01 pilot was authored early while Part 02 IDs remained reserved.
@@ -302,9 +311,9 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **AWS SDK Java v2, Spring
-   Cloud AWS (if used), and AWS services** (then Kafka/Confluent, data/keycloak, observability,
-   HashiCorp, Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **Kafka/Confluent clients,
+   Schema Registry, Flink and connectors** (then data/keycloak, observability, HashiCorp,
+   Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -329,4 +338,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | Instructor pilot L03-01 |
 | 2026-12-15 | Instructor pilot L03-01 | Authored first click-by-click Mac/Windows workstation setup lesson and Part 03 scaffold; no code, no cloud | `08_COURSE_CONTENT/PART_03/`, `COURSE_LECTURE_CATALOGUE.csv`, `CONTENT_TRACEABILITY.csv`, `lessons/index.yaml` | None executable (pilot draft) | Pilot review / COMP-01 CDK family |
 | 2026-12-15 | COMP-01 CDK/CloudFormation/Maven | Official CDK/Node/TypeScript/CloudFormation/Maven research; 6 candidate rows; L03-01 pilot clarity fixes; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-04` environment capture (not version verification) | Part 02 lecture gap fix |
-| 2026-12-15 | Part 02 lecture gap fix | Authored L02-01..L02-14 domain-design lectures and Part 02 scaffold; sequential flow now Part 01 -> Part 02 -> Part 03 L03-01; no code/cloud | `08_COURSE_CONTENT/PART_02/`, catalogue, traceability, lessons index, README | None executable (draft scripts) | AWS SDK/services family / instructor review |
+| 2026-12-15 | Part 02 lecture gap fix | Authored L02-01..L02-14 domain-design lectures and Part 02 scaffold; sequential flow now Part 01 -> Part 02 -> Part 03 L03-01; no code/cloud | `08_COURSE_CONTENT/PART_02/`, catalogue, traceability, lessons index, README | None executable (draft scripts) | AWS SDK/services family |
+| 2026-12-15 | COMP-01 AWS SDK/services | Official SDK BOM/Spring Cloud AWS/service research; 6 rows; Java primary amended to 21; L03-02 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-02...`, `L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-05` environment/release capture (not verification) | Kafka/Confluent/Flink family |

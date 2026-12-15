@@ -3,7 +3,7 @@
 - Status: **IN PROGRESS — no version VERIFIED yet**
 - Work package: COMP-01 / Prompt 02
 - Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
-- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md` and `PART_03/lectures/L03-01-workstation-first-setup.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/lectures/L03-01-workstation-first-setup.md` and `PART_03/lectures/L03-02-aws-sdk-java-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
 
 ## Why this page exists
 
@@ -31,11 +31,11 @@ For each component or family, record:
 
 | Family | Candidate checks | Current status | Blockers |
 |---|---|---|---|
-| Java / Spring Boot / Gradle / Maven | Java 25 LTS; Spring Boot 4.2.0; Gradle 9.9.4; Maven 3.10.3; official URLs and OS support recorded | `CANDIDATE` | Gradle 9.9.4 and Maven 3.10.3 not installed; OpenJDK distribution choice pending; no minimal build proof run |
+| Java / Spring Boot / Gradle / Maven | Java 21 LTS; Spring Boot 4.2.0; Gradle 9.9.4; Maven 3.10.3; official URLs and OS support recorded | `CANDIDATE` | Gradle 9.9.4 and Maven 3.10.3 not installed; OpenJDK distribution choice pending; no minimal build proof run |
 | Docker Engine / Desktop / Compose / Buildx | Engine 29.10.2; Desktop 4.102.0; Compose v5.8.1; Buildx v0.39.1; OS requirements, licensing and constraints recorded | `CANDIDATE` | Local Docker Desktop 4.45.0 / Engine 28.3.3 / Compose 2.39.2 / Buildx 0.27.0 are older than candidates; Compose v5 compatibility untested; no proof run |
 | Terraform / OpenTofu / cloud providers | Terraform 1.17.3; OpenTofu v1.13.11; AWS provider 6.75.0; AzureRM 5.16.0; Google provider 8.12.0; licensing and OS targets recorded | `CANDIDATE` | Local Terraform 1.17.2 older than candidate; OpenTofu not installed; no init/validate/plan proof; no cloud account authorized |
 | AWS CDK v2 / CloudFormation / Maven | Node 24.24.0 LTS; TypeScript 7.0.2; aws-cdk 2.1150.0; aws-cdk-lib 2.279.0; Maven 3.10.3; CloudFormation bootstrap/quota constraints | `CANDIDATE` | Local Node v24.7.0 older; cdk not installed; Maven 3.10.3 not installed; no synth/unit-test/Maven proof; no AWS bootstrap/deploy |
-| AWS SDK / services | Not started | Pending | After CDK |
+| AWS SDK Java v2 / Spring Cloud AWS / core AWS services | SDK BOM 2.61.0; Java 21 LTS primary; Spring Cloud AWS not selected; DynamoDB/S3/SQS/SNS constraints recorded | `CANDIDATE` | No SDK dependency/build proof; Gradle 9.9.4/Maven 3.10.3 missing; AWS CLI/account/region not approved; no cloud calls in COMP-01 |
 | Kafka / Confluent / Flink | Not started | Pending | Later family |
 | PostgreSQL / Flyway / Testcontainers / MinIO / Keycloak | Not started | Pending | Later family |
 | OTel / Prometheus / Grafana / Tempo / ELK | Not started | Pending | Later family |
@@ -45,8 +45,8 @@ For each component or family, record:
 
 ## Checks required before writing application code (REPO-01 gate)
 
-1. Choose and record the OpenJDK distribution (for example Homebrew OpenJDK 25, Eclipse Temurin 25,
-   or Oracle JDK 25) and its licence.
+1. Choose and record the OpenJDK distribution (for example Homebrew OpenJDK 21 LTS, Eclipse Temurin 21,
+   or Oracle JDK 21 LTS) and its licence.
 2. Install/use Gradle 9.9.4 through a pinned wrapper with SHA-256 checksum, and Maven 3.10.3 if the
    isolated CDK/Maven track is in scope.
 3. Run a minimal Spring Boot 4.2.0 + Java 25 + Gradle 9.9.4 build and test; save actual output.
@@ -80,10 +80,12 @@ cat 03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md
 cat 03_COMPATIBILITY/RESEARCH_docker_compose.md
 cat 03_COMPATIBILITY/RESEARCH_terraform_providers.md
 cat 03_COMPATIBILITY/RESEARCH_cdk_cloudformation_maven.md
+cat 03_COMPATIBILITY/RESEARCH_aws_sdk_services.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-cdk-maven-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-aws-sdk-2026-12-15.txt
 ```
 
 ## Rule for learners

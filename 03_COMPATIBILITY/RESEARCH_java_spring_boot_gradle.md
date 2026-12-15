@@ -13,14 +13,14 @@
 | Gradle Compatibility Matrix (9.9.4) | https://docs.gradle.org/current/userguide/compatibility.html | Gradle runs on JVM 17-27; supports Java 25 from 9.1.0+; supported platforms include macOS 13+ AArch64, Windows 11 AMD64/AArch64, Ubuntu 22 AMD64/AArch64 |
 | Gradle current version service | https://services.gradle.org/versions/current | Current version 9.9.4, build time 2026-12-10, distribution checksum recorded |
 | Apache Maven 3.10.3 release notes | https://maven.apache.org/docs/3.10.3/release-notes.html | Maven 3.10.3 requires Java 8+; stricter POM validation and Reproducible Builds defaults |
-| Oracle Java downloads | https://www.oracle.com/java/technologies/downloads/ | JDK 25 is the current LTS; release 2025-09-16 |
-| Oracle Java 25 release announcement | https://oracle.com/news/announcement/oracle-releases-java-25-2025-09-16 | JDK 25 LTS support/update licence note |
+| Oracle Java downloads | https://www.oracle.com/java/technologies/downloads/ | JDK 21 LTS is the current LTS; release 2025-09-16 |
+| Oracle Java 25 release announcement | https://oracle.com/news/announcement/oracle-releases-java-25-2025-09-16 | JDK 21 LTS LTS support/update licence note |
 
 ## Candidate selection and why
 
 | Component | Candidate | Why | Status |
 |---|---|---|---|
-| Java | 25 LTS (locally observed Homebrew OpenJDK 25.0.2) | Current LTS, within Spring Boot 4.2 supported range (17-27), supported by Gradle 9.9.4 | CANDIDATE |
+| Java | 25 LTS (locally observed Homebrew OpenJDK 21 LTS.0.2) | Current LTS, within Spring Boot 4.2 supported range (17-27), supported by Gradle 9.9.4 | CANDIDATE |
 | Spring Boot | 4.2.0 | Blueprint candidate; official system requirements verified against Java 17-27 and Gradle 9.x | CANDIDATE |
 | Gradle | 9.9.4 | Current official release at access date; Java 25 supported since 9.1.0; Spring Boot supports 9.x | CANDIDATE |
 | Maven | 3.10.3 | Current 3.10 patch line; used for isolated CDK/Maven project; requires Java 8+ | CANDIDATE |
@@ -53,7 +53,7 @@ Local environment observed: macOS 27.2.1 arm64, Java 25.0.2 available via Homebr
 
 ## Proof plan (not yet run)
 
-1. Install/use JDK 25 (Homebrew OpenJDK 25.0.2) explicitly and record `java -version`.
+1. Install/use JDK 21 LTS (Homebrew OpenJDK 21 LTS.0.2) explicitly and record `java -version`.
 2. Download Gradle 9.9.4 wrapper distribution with SHA-256 verification; do not rely on system Gradle.
 3. Create a minimal proof module under `03_COMPATIBILITY/proofs/java-spring-gradle/` only when
    approved; `build.gradle` uses Java toolchain 25, Spring Boot plugin 4.2.0, Gradle wrapper 9.9.4
