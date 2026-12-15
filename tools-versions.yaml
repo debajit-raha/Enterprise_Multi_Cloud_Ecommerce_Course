@@ -371,3 +371,52 @@ families:
       status: BLOCKED
       reason: "No observability components installed or running; Docker proof blocked; no Java 21/Spring Boot 4.2 agent proof; no trace/metric/log correlation proof; Elastic licensing/memory and Grafana AGPLv3 review pending."
       evidence: "03_COMPATIBILITY/evidence/env-observability-2026-12-15.txt"
+  hashicorp_ecosystem:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    consul:
+      selected: "2.1.1"
+      license: "BSL-1.1 (source-available; verify official terms)"
+      source_url: "https://github.com/hashicorp/consul/releases"
+      image: "hashicorp/consul:2.1.1 (candidate tag)"
+      status: CANDIDATE
+    vault:
+      selected: "2.2.2"
+      license: "BSL-1.1 (source-available; verify official terms)"
+      source_url: "https://github.com/hashicorp/vault/releases"
+      image: "hashicorp/vault:2.2.2 (candidate tag)"
+      status: CANDIDATE
+    packer:
+      selected: "1.16.3"
+      license: "BSL-1.1"
+      source_url: "https://github.com/hashicorp/packer/releases"
+      image: "hashicorp/packer:1.16.3 (candidate tag)"
+      status: CANDIDATE
+    boundary:
+      selected: "0.21.3"
+      license: "BSL-1.1"
+      source_url: "https://github.com/hashicorp/boundary/releases"
+      image: "hashicorp/boundary:0.21.3 (candidate tag)"
+      status: CANDIDATE
+    nomad:
+      selected: "2.1.1"
+      license: "BSL-1.1"
+      role: "comparison-only; ECS Fargate remains primary"
+      source_url: "https://github.com/hashicorp/nomad/releases"
+      image: "hashicorp/nomad:2.1.1 (candidate tag)"
+      status: CANDIDATE
+    terraform_license_context:
+      selected: "1.17.3 (existing row)"
+      license: "BSL-1.1 (Terraform 1.6.0+)"
+      status: CANDIDATE
+    local_observed:
+      consul: "NOT FOUND"
+      vault: "NOT FOUND"
+      packer: "NOT FOUND"
+      boundary: "NOT FOUND"
+      nomad: "NOT FOUND"
+      docker: "Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older, no Compose proof)"
+    proof:
+      status: BLOCKED
+      reason: "No HashiCorp CLIs/images installed; Docker proof blocked; BSL legal review pending; no dev-mode/API/plugin/controller proof; no cloud."
+      evidence: "03_COMPATIBILITY/evidence/env-hashicorp-2026-12-15.txt"

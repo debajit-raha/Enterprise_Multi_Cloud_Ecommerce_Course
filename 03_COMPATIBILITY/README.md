@@ -5,16 +5,15 @@ No version is pre-approved in this fresh workspace. Research and verify exact ve
 ## Status
 
 - COMP-01 / Prompt 02 is `IN_PROGRESS`.
-- Families researched so far: (1) Java / Spring Boot / Gradle / Maven; (2) Docker Engine, Docker Desktop, Compose and Buildx; (3) Terraform, OpenTofu and AWS/Azure/GCP providers; (4) AWS CDK v2, CloudFormation and Maven build proof; (5) AWS SDK Java v2, Spring Cloud AWS (not used) and core AWS services; (6) Kafka/Confluent clients, Schema Registry, Flink and connectors; (7) PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak; (8) OpenTelemetry, Prometheus, Grafana, Tempo and ELK. See the `RESEARCH_*.md` files and `COMPATIBILITY_MATRIX.csv`.
+- Families researched so far: (1) Java / Spring Boot / Gradle / Maven; (2) Docker Engine, Docker Desktop, Compose and Buildx; (3) Terraform, OpenTofu and AWS/Azure/GCP providers; (4) AWS CDK v2, CloudFormation and Maven build proof; (5) AWS SDK Java v2, Spring Cloud AWS (not used) and core AWS services; (6) Kafka/Confluent clients, Schema Registry, Flink and connectors; (7) PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak; (8) OpenTelemetry, Prometheus, Grafana, Tempo and ELK; (9) Consul, Vault, Packer, Boundary and Nomad. See the `RESEARCH_*.md` files and `COMPATIBILITY_MATRIX.csv`.
 - All versions remain `CANDIDATE`; none is `LOCALLY_VERIFIED` until a real build/test runs and evidence is saved.
-- Local environment evidence: `evidence/env-java-gradle-maven-2026-12-15.txt`, `evidence/env-docker-compose-2026-12-15.txt`, `evidence/env-terraform-2026-12-15.txt`, `evidence/env-cdk-maven-2026-12-15.txt`, `evidence/env-aws-sdk-2026-12-15.txt` and `evidence/env-kafka-confluent-flink-2026-12-15.txt` and `evidence/env-data-testcontainers-keycloak-2026-12-15.txt` and `evidence/env-observability-2026-12-15.txt`.
+- Local environment evidence: `evidence/env-java-gradle-maven-2026-12-15.txt`, `evidence/env-docker-compose-2026-12-15.txt`, `evidence/env-terraform-2026-12-15.txt`, `evidence/env-cdk-maven-2026-12-15.txt`, `evidence/env-aws-sdk-2026-12-15.txt` and `evidence/env-kafka-confluent-flink-2026-12-15.txt` and `evidence/env-data-testcontainers-keycloak-2026-12-15.txt` and `evidence/env-observability-2026-12-15.txt` and `evidence/env-hashicorp-2026-12-15.txt`.
 - Selected candidates recorded in root `tools-versions.yaml` with access dates and status.
 
 ## Remaining technology families (one per bounded turn)
 
-1. Consul, Vault, Packer, Boundary and Nomad.
-2. Azure and Google Cloud tools/services for comparison labs.
-3. Node/Vite/TypeScript frontend toolchain and GitHub Actions (Node/TypeScript CDK prerequisites already researched).
+1. Azure and Google Cloud tools/services for comparison labs.
+2. Node/Vite/TypeScript frontend toolchain and GitHub Actions (Node/TypeScript CDK prerequisites already researched).
 
 For each component record: selected version and why; supported Java/runtime/OS range; adjacent
 compatibility constraints; official source URL and access date; proof command/build/test; and

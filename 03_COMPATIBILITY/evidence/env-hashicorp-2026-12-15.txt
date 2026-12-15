@@ -1,0 +1,29 @@
+HashiCorp ecosystem environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+consul: NOT FOUND
+vault: NOT FOUND
+packer: NOT FOUND
+boundary: NOT FOUND
+nomad: NOT FOUND
+Docker version 28.3.3, build 980b856
+java version "24.0.1" 2025-04-15
+Java(TM) SE Runtime Environment (build 24.0.1+9-30)
+
+## Release metadata
+consul: "tag_name": "v2.1.1
+vault: "tag_name": "v2.2.2
+packer: 
+boundary: 
+nomad: 
+
+## License pages
+HashiCorp BSL page: https://www.hashicorp.com/en/bsl
+HashiCorp License FAQ: https://www.hashicorp.com/en/license-faq
+terraform license API: 
+consul license API: 
+vault license API: 
+packer license API: 
+boundary license API: 
+nomad license API: 

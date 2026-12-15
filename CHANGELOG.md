@@ -180,3 +180,12 @@
 - Added `08_COURSE_CONTENT/PART_02/DELIVERABLE_CHECKLIST.md` mapping every required Part 02 deliverable to exact architecture files/commands and exit-test evidence.
 - Updated L02-14, PART_BRIEF, RESOURCE_MAP, LECTURE_INDEX, COURSE_LECTURE_CATALOGUE and lessons/index.yaml.
 - No application code, runtime test or cloud resource was created.
+
+## COMP-01 HashiCorp ecosystem family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_hashicorp_ecosystem.md` with official sources accessed 2026-12-15.
+- Candidates: Consul 2.1.1, Vault 2.2.2, Packer 1.16.3, Boundary 0.21.3, Nomad 2.1.1 (comparison-only); BSL-1.1 licensing context, OS/architecture, Docker tags and dev-mode constraints recorded.
+- Added 10 candidate rows to COMPATIBILITY_MATRIX.csv (71 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-09.
+- Updated blueprint Part 03 L03-09 with HashiCorp CLI installation/verification and added compatibility appendix L03-06-hashicorp-ecosystem-compatibility.md; L03-06 remains the Node.js installation lecture.
+- Updated COMPATIBILITY_CHECKS.md.
+- No HashiCorp service start, image pull, dev root token, cloud resource, application code or application test was created.

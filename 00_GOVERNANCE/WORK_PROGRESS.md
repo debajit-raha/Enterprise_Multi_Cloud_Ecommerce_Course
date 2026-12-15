@@ -16,6 +16,13 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, HashiCorp ecosystem family)
+
+1. Researched Consul 2.1.1, Vault 2.2.2, Packer 1.16.3, Boundary 0.21.3 and Nomad 2.1.1 from official release/install/Docker/license sources accessed 2026-12-15; recorded BSL-1.1 source-available licensing context (not open source), OS/architecture/Docker tag candidates, deployment/dev-mode constraints and verification commands.
+2. Added 10 candidate rows to COMPATIBILITY_MATRIX.csv (71 data rows) and `hashicorp_ecosystem` family to tools-versions.yaml; captured environment/release metadata E-COMP01-09.
+3. Updated blueprint Part 03 L03-09 with exact HashiCorp CLI install commands/versions and created a detailed compatibility appendix `PART_03/compatibility-appendix/L03-06-hashicorp-ecosystem-compatibility.md`; L03-06 remains the blueprint Node.js installation lecture.
+4. Updated COMPATIBILITY_CHECKS.md; no local HashiCorp service, dev root token, image pull, cloud login/resource, application code or application test was created.
+
 ## What was completed in this turn (2026-12-15, Part 02 blueprint coverage fix)
 
 1. Re-verified Part 02 against the DOCX blueprint and Addendum v1.1. Found gaps: threat model/PII classification/retention/auditability/tenant boundaries were not covered in sufficient detail, and required practical deliverable artifacts were not mapped to exact files/commands.
@@ -350,8 +357,8 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **Consul, Vault, Packer,
-   Boundary and Nomad** (then Azure/GCP and frontend families in `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **Azure and Google Cloud
+   tools/services for comparison labs** (then frontend/CI family in `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -381,3 +388,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 Kafka/Confluent/Flink | Official Kafka/Spring Kafka/Confluent/Flink/Debezium research; 9 rows; L03-03 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-03...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-06` environment/release capture (not verification) | Data/Testcontainers/Keycloak family |
 | 2026-12-15 | COMP-01 data/Testcontainers/Keycloak | Official PostgreSQL/JDBC/Flyway/Testcontainers/MinIO/Keycloak research; 9 rows; L03-04 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-04...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-07` environment/release capture (not verification) | Observability family |
 | 2026-12-15 | COMP-01 observability stack | Official OTel/Prometheus/Grafana/Tempo/ELK research; 10 rows; L03-05 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-05...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-08` environment/release capture (not verification) | HashiCorp family |
+| 2026-12-15 | COMP-01 HashiCorp ecosystem | Official Consul/Vault/Packer/Boundary/Nomad research; 10 rows; L03-09 + appendix authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-09` environment/release capture (not verification) | Azure/GCP family |

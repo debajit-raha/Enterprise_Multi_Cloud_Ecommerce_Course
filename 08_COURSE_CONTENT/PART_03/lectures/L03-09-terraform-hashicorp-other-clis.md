@@ -42,7 +42,7 @@ Definitions of every term and acronym are in `../GLOSSARY.md`.
 
 ## Architecture explanation
 
-Terraform is primary IaC; the other tools support later labs. Candidate versions are Terraform 1.17.3, Confluent CLI (verify official current), Azure CLI (verify current), gcloud CLI (verify current), Vault/Packer/Consul (verify official current). None is verified in this lecture; installation commands are recorded and must be run on the learner workstation with output saved.
+Terraform is primary IaC; the other tools support later labs. Candidate versions are Terraform 1.17.3, Consul 2.1.1, Vault 2.2.2, Packer 1.16.3, Boundary 0.21.3 and Nomad 2.1.1 (comparison-only); Confluent CLI, Azure CLI and gcloud CLI versions must be verified from their official current release pages in a later proof. HashiCorp tools use Business Source License 1.1 (source-available, not open source); verify exact terms before distribution. None is verified in this lecture; installation commands must be run on the learner workstation with output saved.
 
 ## Exact implementation steps
 
@@ -60,8 +60,14 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
 3. Install Confluent CLI from official docs `https://docs.confluent.io/confluent-cli/current/install.html` (use the documented package manager/binary for your OS), verify `confluent version`.
 4. Install Azure CLI from `https://learn.microsoft.com/cli/azure/install-azure-cli` (macOS brew, Windows MSI, Linux script/package per official page), verify `az version`.
 5. Install Google Cloud CLI from `https://cloud.google.com/sdk/docs/install` for your OS, verify `gcloud version`.
-6. Install HashiCorp Vault, Packer and Consul CLI from official install pages (`https://developer.hashicorp.com/vault/install`, `/packer/install`, `/consul/install`) using Homebrew tap on macOS or official binary packages; verify `vault version`, `packer version`, `consul version`.
-7. Record all exact versions and note that none is cloud-verified; do not run cloud logins or create resources in COMP-01.
+6. Install HashiCorp CLIs from official install pages:
+   - macOS (Homebrew tap): `brew tap hashicorp/tap` then `brew install hashicorp/tap/vault hashicorp/tap/packer hashicorp/tap/consul hashicorp/tap/boundary hashicorp/tap/nomad`.
+   - Windows: download the Windows AMD64 zip for each product from its official install page, extract to a tools folder, add to PATH, reopen PowerShell.
+   - Linux: follow the official apt/yum repository commands or use standalone zip per install page.
+   Verify `vault version`, `packer version`, `consul version`, `boundary version`, `nomad version`. Expected candidates: Vault 2.2.2, Packer 1.16.3, Consul 2.1.1, Boundary 0.21.3, Nomad 2.1.1.
+   - Note: Nomad is comparison-only; ECS Fargate remains primary. Boundary is advanced lab only. Vault dev mode is in-memory and prints a root token that must never be recorded. Consul KV is non-secret config only.
+7. Docker image tags are candidates only (verify exact tag/digest later after Docker proof): `hashicorp/consul:2.1.1`, `hashicorp/vault:2.2.2`, `hashicorp/packer:1.16.3`, `hashicorp/boundary:0.21.3`, `hashicorp/nomad:2.1.1`. Do not pull/run in this lecture.
+8. Record all exact versions and note that none is cloud-verified; do not run cloud logins, Vault dev server, Consul agent, Packer build, Boundary controller or Nomad agent in COMP-01.
 
 ## Full code references
 
@@ -69,6 +75,7 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
 - 03_COMPATIBILITY/README.md
 - tools-versions.yaml
 - 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
+- 08_COURSE_CONTENT/PART_03/compatibility-appendix/L03-06-hashicorp-ecosystem-compatibility.md
 
 No application source code is created in this lecture unless the lecture explicitly provides a complete lab script (preflight scripts are lab scripts, not application code).
 
@@ -90,11 +97,13 @@ gcloud version
 vault version
 packer version
 consul version
+boundary version
+nomad version
 ```
 
 ## Spoken narration
 
-This lecture installs the remaining CLI tools from official sources: Terraform, Confluent CLI, Azure CLI, gcloud CLI, Vault, Packer and Consul CLI. We configure a Terraform provider plugin cache and verify each version command. We do not log in to cloud providers or create resources. Some versions remain candidates from COMP-01; record what you actually install and do not claim cloud verification.
+This lecture installs the remaining CLI tools from official sources: Terraform, Confluent CLI, Azure CLI, gcloud CLI, and the HashiCorp tools Vault, Packer, Consul, Boundary and Nomad. We configure a Terraform provider plugin cache and verify each version command. HashiCorp products use Business Source License 1.1, so we do not call them open source. We do not start dev servers, pull images, log in to cloud providers or create resources. Some versions remain candidates from COMP-01; record what you actually install and do not claim verification.
 
 ## On-screen action
 
