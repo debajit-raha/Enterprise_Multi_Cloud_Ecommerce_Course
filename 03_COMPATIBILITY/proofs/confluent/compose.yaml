@@ -1,0 +1,13 @@
+services:
+  schema-registry:
+    image: confluentinc/cp-schema-registry:8.4.1
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: ecom-kafka-proof-kafka-1:9092
+    ports:
+      - "127.0.0.1:18085:8081"
+networks:
+  default:
+    name: ecom-kafka-proof_default
+    external: true

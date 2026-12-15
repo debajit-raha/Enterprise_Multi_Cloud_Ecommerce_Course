@@ -19,13 +19,22 @@ repositories {
 dependencies {
     implementation platform('org.springframework.boot:spring-boot-dependencies:4.2.0')
     implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation platform('software.amazon.awssdk:bom:2.61.0')
     implementation 'software.amazon.awssdk:dynamodb'
     implementation 'software.amazon.awssdk:s3'
     implementation 'software.amazon.awssdk:sqs'
     implementation 'software.amazon.awssdk:sns'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.testcontainers:testcontainers:2.0.5'
+    testImplementation 'org.springframework.kafka:spring-kafka:4.2.0'
+    testImplementation platform('io.opentelemetry:opentelemetry-bom:1.69.0')
+    testImplementation 'io.opentelemetry:opentelemetry-api'
+    testImplementation platform('org.testcontainers:testcontainers-bom:2.0.5')
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.postgresql:postgresql:42.7.15'
+    testImplementation 'org.flywaydb:flyway-core:13.14.0'
+    testImplementation 'org.flywaydb:flyway-database-postgresql:13.14.0'
 }
 
 tasks.named('test') {

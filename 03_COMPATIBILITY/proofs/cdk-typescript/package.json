@@ -1,0 +1,16 @@
+{
+  "name": "proof-cdk-typescript",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build": "tsc",
+    "synth": "npx aws-cdk synth --no-notices"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.279.0"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.1150.0",
+    "typescript": "7.0.2"
+  }
+}
