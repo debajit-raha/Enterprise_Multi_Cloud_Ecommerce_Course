@@ -50,6 +50,9 @@ info:
     version: 0.1.0-SNAPSHOT
 
 ecommerce:
+  security:
+    issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/invoices-proof}
+    audience: ${OAUTH_AUDIENCE:invoice-service}
   invoices:
     storage:
       endpoint: ${INVOICE_STORAGE_ENDPOINT:http://127.0.0.1:19000}

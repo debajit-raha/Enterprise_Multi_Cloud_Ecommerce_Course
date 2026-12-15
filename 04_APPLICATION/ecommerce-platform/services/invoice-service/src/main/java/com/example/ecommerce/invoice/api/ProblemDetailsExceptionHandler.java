@@ -1,6 +1,7 @@
 package com.example.ecommerce.invoice.api;
 
 import com.example.ecommerce.invoice.domain.IdempotencyConflictException;
+import com.example.ecommerce.invoice.domain.InvoiceAccessDeniedException;
 import com.example.ecommerce.invoice.domain.InvoiceNotFoundException;
 import com.example.ecommerce.invoice.domain.InvoiceNotReadyException;
 import com.example.ecommerce.invoice.domain.InvoiceUploadNotReadyException;
@@ -24,6 +25,11 @@ public class ProblemDetailsExceptionHandler {
     ProblemDetail handleNotFound(InvoiceNotFoundException ex, HttpServletRequest request) {
         return problem(HttpStatus.NOT_FOUND, "Invoice not found", "INVOICE_NOT_FOUND",
                 ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvoiceAccessDeniedException.class)
+    ProblemDetail handleAccessDenied(InvoiceAccessDeniedException ex, HttpServletRequest request) {
+        return problem(HttpStatus.FORBIDDEN, "Forbidden", "FORBIDDEN", ex.getMessage(), request);
     }
 
     @ExceptionHandler(InvoiceUploadNotReadyException.class)

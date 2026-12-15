@@ -2547,7 +2547,7 @@ docker rm -f ecom-catalog-dynamodb
 
 For real deployment, the deployment report must be generated only from executed checks and must
 record PASS/FAIL for every required category: unit, integration, contract, smoke, complete HTTP
-flow, edge case, chaos/failure injection and black-box tests. Any failure or skipped mandatory check
+flow, edge case, chaos/failure injection , regression, white box, ad-hoc and black-box tests. Any failure or skipped mandatory check
 must mark the deployment report FAILED and block deployment. Local DynamoDB Local validation is a
 pre-deployment prerequisite, not a cloud deployment result.
 

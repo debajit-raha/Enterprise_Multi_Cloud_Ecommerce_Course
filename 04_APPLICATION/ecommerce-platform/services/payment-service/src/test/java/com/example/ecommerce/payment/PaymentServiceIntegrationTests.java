@@ -1,7 +1,11 @@
 package com.example.ecommerce.payment;
 
+import com.github.dockerjava.api.model.ExposedPort;
+import com.github.dockerjava.api.model.PortBinding;
+import com.github.dockerjava.api.model.Ports;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,42 +14,95 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = "ecommerce.payments.webhook-secret=test-webhook-secret")
 class PaymentServiceIntegrationTests {
     private static final String WEBHOOK_SECRET = "test-webhook-secret";
+    private static final String KEYCLOAK_IMAGE =
+            "quay.io/keycloak/keycloak@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406";
+    private static final String REALM = "payments-proof";
+    private static final String AUDIENCE = "payment-service";
 
     static final PostgreSQLContainer POSTGRES =
             new PostgreSQLContainer(DockerImageName.parse("postgres:18.7"));
 
+    private static final class KeycloakContainer extends GenericContainer<KeycloakContainer> {
+        KeycloakContainer() {
+            super(DockerImageName.parse(KEYCLOAK_IMAGE));
+            addEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin");
+            addEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin");
+            setCommand("start-dev");
+            addExposedPort(8080);
+            setWaitStrategy(Wait.forLogMessage(".*Listening on: http://0.0.0.0:8080.*", 1)
+                    .withStartupTimeout(Duration.ofSeconds(120)));
+        }
+    }
+
+    static KeycloakContainer KEYCLOAK = new KeycloakContainer();
+    static String adminToken;
+    static String readerToken;
+    static String writerToken;
+    static String wrongAudienceToken;
+
     static {
+        KEYCLOAK = KEYCLOAK.withCreateContainerCmdModifier(command -> {
+            command.getHostConfig().withPortBindings(
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), ExposedPort.tcp(8080)));
+        });
         POSTGRES.start();
+        KEYCLOAK.start();
+    }
+
+    @BeforeAll
+    static void configureKeycloak() throws Exception {
+        String adminAccessToken = masterAdminToken();
+        createRealm(adminAccessToken);
+        createClientScope(adminAccessToken, "payments.read");
+        createClientScope(adminAccessToken, "payments.write");
+        createClient(adminAccessToken, AUDIENCE, true, List.of("payments.read", "payments.write"));
+        createClient(adminAccessToken, "other-client", false, List.of());
+        createUser(adminAccessToken, "payment_admin", "admin-pass");
+        createUser(adminAccessToken, "payment_reader", "reader-pass");
+        createUser(adminAccessToken, "payment_writer", "writer-pass");
+        adminToken = passwordToken(AUDIENCE, "payment_admin", "admin-pass",
+                "openid payments.read payments.write");
+        readerToken = passwordToken(AUDIENCE, "payment_reader", "reader-pass", "openid payments.read");
+        writerToken = passwordToken(AUDIENCE, "payment_writer", "writer-pass", "openid payments.write");
+        wrongAudienceToken = passwordToken("other-client", "payment_admin", "admin-pass", "openid");
     }
 
     @DynamicPropertySource
-    static void datasourceProperties(DynamicPropertyRegistry registry) {
+    static void datasourceAndSecurityProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("ecommerce.security.issuer-uri", () -> keycloakBase() + "/realms/" + REALM);
+        registry.add("ecommerce.security.audience", () -> AUDIENCE);
     }
 
     @AfterAll
-    static void stopPostgres() {
+    static void stopContainers() {
+        KEYCLOAK.close();
         POSTGRES.close();
     }
 
@@ -235,6 +292,7 @@ class PaymentServiceIntegrationTests {
         HttpResponse<String> missingHeader = send(HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/v1/payments/authorize"))
                 .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + adminToken)
                 .timeout(Duration.ofSeconds(5))
                 .POST(HttpRequest.BodyPublishers.ofString("""
                         {"orderId":"ord_x","amountMinor":100,"currency":"USD",
@@ -273,39 +331,149 @@ class PaymentServiceIntegrationTests {
         assertTrue(info.body().contains("payment-service"));
     }
 
+    @Test
+    void securityEnforcesJwtAudienceScopesAndKeepsWebhookSignatureBoundary() throws Exception {
+        HttpResponse<String> noToken = send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/v1/payments/pay_missing"))
+                .timeout(Duration.ofSeconds(5))
+                .GET()
+                .build());
+        assertEquals(401, noToken.statusCode(), noToken.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(noToken.body(), "$.code"));
+        assertNotNull(noToken.headers().firstValue("X-Correlation-Id").orElse(null));
+
+        HttpResponse<String> invalidToken = getWithToken("/v1/payments/pay_missing", "not-a-jwt");
+        assertEquals(401, invalidToken.statusCode(), invalidToken.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(invalidToken.body(), "$.code"));
+
+        HttpResponse<String> wrongAudience = getWithToken("/v1/payments/pay_missing", wrongAudienceToken);
+        assertEquals(401, wrongAudience.statusCode(), wrongAudience.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(wrongAudience.body(), "$.code"));
+
+        HttpResponse<String> writerAuthorized = authorizeWithToken("pay-sec-w-1", "corr-sec-w-1",
+                writerToken, """
+                        {"orderId":"ord_sec_pay_1","amountMinor":1200,"currency":"USD",
+                         "provider":"synthetic","paymentMethodToken":"tok_synthetic_ok","capture":false}
+                        """);
+        assertEquals(201, writerAuthorized.statusCode(), writerAuthorized.body());
+        String paymentId = JsonPath.read(writerAuthorized.body(), "$.paymentId");
+        assertEquals("AUTHORIZED", JsonPath.read(writerAuthorized.body(), "$.status"));
+
+        HttpResponse<String> writerCapture = postNoBodyWithToken(
+                "/v1/payments/" + paymentId + "/capture", "cap-sec-w-1", writerToken, "corr-sec-cap-1");
+        assertEquals(200, writerCapture.statusCode(), writerCapture.body());
+        assertEquals("CAPTURED", JsonPath.read(writerCapture.body(), "$.status"));
+
+        HttpResponse<String> writerRefund = refundWithToken(paymentId, "ref-sec-w-1", writerToken,
+                "corr-sec-ref-1", "{\"amountMinor\":200,\"reason\":\"SECURITY_TEST\"}");
+        assertEquals(200, writerRefund.statusCode(), writerRefund.body());
+        assertEquals("PARTIALLY_REFUNDED", JsonPath.read(writerRefund.body(), "$.status"));
+
+        HttpResponse<String> writerGet = getWithToken("/v1/payments/" + paymentId, writerToken);
+        assertEquals(403, writerGet.statusCode(), writerGet.body());
+        assertEquals("FORBIDDEN", JsonPath.read(writerGet.body(), "$.code"));
+
+        HttpResponse<String> readerGet = getWithToken("/v1/payments/" + paymentId, readerToken);
+        assertEquals(200, readerGet.statusCode(), readerGet.body());
+        assertEquals("PARTIALLY_REFUNDED", JsonPath.read(readerGet.body(), "$.status"));
+
+        HttpResponse<String> readerAuthorize = authorizeWithToken("pay-sec-r-1", "corr-sec-r-1",
+                readerToken, """
+                        {"orderId":"ord_sec_pay_2","amountMinor":100,"currency":"USD",
+                         "provider":"synthetic","paymentMethodToken":"tok_synthetic_ok"}
+                        """);
+        assertEquals(403, readerAuthorize.statusCode(), readerAuthorize.body());
+        assertEquals("FORBIDDEN", JsonPath.read(readerAuthorize.body(), "$.code"));
+
+        HttpResponse<String> readerCapture = postNoBodyWithToken(
+                "/v1/payments/" + paymentId + "/capture", "cap-sec-r-1", readerToken, "corr-sec-cap-r");
+        assertEquals(403, readerCapture.statusCode(), readerCapture.body());
+        assertEquals("FORBIDDEN", JsonPath.read(readerCapture.body(), "$.code"));
+
+        HttpResponse<String> readerRefund = refundWithToken(paymentId, "ref-sec-r-1", readerToken,
+                "corr-sec-ref-r", "{\"amountMinor\":100,\"reason\":\"SECURITY_TEST\"}");
+        assertEquals(403, readerRefund.statusCode(), readerRefund.body());
+        assertEquals("FORBIDDEN", JsonPath.read(readerRefund.body(), "$.code"));
+
+        String webhookPayload = "{\"eventId\":\"evt_sec_wh_1\",\"type\":\"payment.synthetic\"}";
+        String webhookSignature = hmacSha256Hex(WEBHOOK_SECRET, webhookPayload);
+        HttpResponse<String> webhookOk = webhook(
+                "synthetic", "evt_sec_wh_1", webhookSignature, webhookPayload);
+        assertEquals(200, webhookOk.statusCode(), webhookOk.body());
+        assertEquals("ACCEPTED", JsonPath.read(webhookOk.body(), "$.status"));
+        HttpResponse<String> webhookBadSignature = webhook(
+                "synthetic", "evt_sec_wh_2", "deadbeef", webhookPayload);
+        assertEquals(401, webhookBadSignature.statusCode(), webhookBadSignature.body());
+        assertEquals("INVALID_WEBHOOK_SIGNATURE", JsonPath.read(webhookBadSignature.body(), "$.code"));
+
+        HttpResponse<String> healthNoToken = send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/health/live"))
+                .timeout(Duration.ofSeconds(5))
+                .GET()
+                .build());
+        assertEquals(200, healthNoToken.statusCode(), healthNoToken.body());
+    }
+
     private HttpResponse<String> authorize(String idempotencyKey, String correlationId, String body)
             throws Exception {
-        return send(HttpRequest.newBuilder()
+        return authorizeWithToken(idempotencyKey, correlationId, adminToken, body);
+    }
+
+    private HttpResponse<String> authorizeWithToken(
+            String idempotencyKey, String correlationId, String token, String body)
+            throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/v1/payments/authorize"))
                 .header("Content-Type", "application/json")
                 .header("Idempotency-Key", idempotencyKey)
                 .header("X-Correlation-Id", correlationId)
                 .timeout(Duration.ofSeconds(10))
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build());
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> refund(String paymentId, String idempotencyKey, String correlationId, String body)
             throws Exception {
-        return send(HttpRequest.newBuilder()
+        return refundWithToken(paymentId, idempotencyKey, adminToken, correlationId, body);
+    }
+
+    private HttpResponse<String> refundWithToken(
+            String paymentId, String idempotencyKey, String token, String correlationId, String body)
+            throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/v1/payments/" + paymentId + "/refund"))
                 .header("Content-Type", "application/json")
                 .header("Idempotency-Key", idempotencyKey)
                 .header("X-Correlation-Id", correlationId)
                 .timeout(Duration.ofSeconds(10))
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build());
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> postNoBody(String path, String idempotencyKey, String correlationId)
             throws Exception {
-        return send(HttpRequest.newBuilder()
+        return postNoBodyWithToken(path, idempotencyKey, adminToken, correlationId);
+    }
+
+    private HttpResponse<String> postNoBodyWithToken(
+            String path, String idempotencyKey, String token, String correlationId)
+            throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
                 .header("Idempotency-Key", idempotencyKey)
                 .header("X-Correlation-Id", correlationId)
                 .timeout(Duration.ofSeconds(10))
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build());
+                .POST(HttpRequest.BodyPublishers.noBody());
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> webhook(String provider, String eventId, String signature, String payload)
@@ -321,11 +489,18 @@ class PaymentServiceIntegrationTests {
     }
 
     private HttpResponse<String> get(String path) throws Exception {
-        return send(HttpRequest.newBuilder()
+        return getWithToken(path, adminToken);
+    }
+
+    private HttpResponse<String> getWithToken(String path, String token) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
-                .timeout(Duration.ofSeconds(5))
-                .GET()
-                .build());
+                .timeout(Duration.ofSeconds(10))
+                .GET();
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> send(HttpRequest request) throws Exception {
@@ -348,4 +523,133 @@ class PaymentServiceIntegrationTests {
         }
         return hex.toString();
     }
+    private static String keycloakBase() {
+        return "http://127.0.0.1:" + KEYCLOAK.getMappedPort(8080);
+    }
+
+    private static HttpResponse<String> sendStatic(HttpRequest request) throws Exception {
+        try (HttpClient staticClient = HttpClient.newHttpClient()) {
+            return staticClient.send(request, HttpResponse.BodyHandlers.ofString());
+        }
+    }
+
+    private static String masterAdminToken() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/realms/master/protocol/openid-connect/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "grant_type=password&client_id=admin-cli&username=admin&password=admin"))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertEquals(200, response.statusCode(), response.body());
+        return JsonPath.read(response.body(), "$.access_token");
+    }
+
+    private static void createRealm(String token) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"realm\":\"" + REALM + "\",\"enabled\":true}"))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createClientScope(String token, String scopeName) throws Exception {
+        String body = """
+                {"name":"%s","description":"Payment API scope %s","protocol":"openid-connect",
+                 "attributes":{"include.in.token.scope":"true","display.on.consent.screen":"false"}}
+                """.formatted(scopeName, scopeName);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/client-scopes"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createClient(
+            String token, String clientId, boolean withAudience, List<String> optionalScopes)
+            throws Exception {
+        String scopesJson = optionalScopes.stream()
+                .map(scope -> "\"" + scope + "\"")
+                .collect(java.util.stream.Collectors.joining(","));
+        String mappers = withAudience
+                ? """
+                  "protocolMappers":[
+                   {"name":"payment-audience","protocol":"openid-connect",
+                    "protocolMapper":"oidc-audience-mapper",
+                    "config":{"included.client.audience":"%s","access.token.claim":"true",
+                    "id.token.claim":"false"}}
+                  ],
+                  """.formatted(AUDIENCE)
+                : "";
+        String body = """
+                {"clientId":"%s","enabled":true,"publicClient":true,
+                 "directAccessGrantsEnabled":true,"standardFlowEnabled":false,
+                 "protocol":"openid-connect",
+                 "optionalClientScopes":[%s],
+                 %s
+                 "fullScopeAllowed":true}
+                """.formatted(clientId, scopesJson, mappers);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/clients"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createUser(String token, String username, String password) throws Exception {
+        String body = """
+                {"username":"%s","enabled":true,"email":"%s@example.invalid",
+                 "firstName":"Synthetic","lastName":"User","emailVerified":true,
+                 "credentials":[{"type":"password","value":"%s","temporary":false}]}
+                """.formatted(username, username, password);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/users"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static String passwordToken(
+            String clientId, String username, String password, String scope) throws Exception {
+        String form = "grant_type=password&client_id=" + encode(clientId)
+                + "&username=" + encode(username)
+                + "&password=" + encode(password)
+                + "&scope=" + encode(scope);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/realms/" + REALM + "/protocol/openid-connect/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertEquals(200, response.statusCode(), response.body());
+        return JsonPath.read(response.body(), "$.access_token");
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
 }

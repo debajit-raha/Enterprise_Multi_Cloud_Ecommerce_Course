@@ -2,9 +2,11 @@ package com.example.ecommerce.inventory.api;
 
 import com.example.ecommerce.inventory.domain.Reservation;
 import com.example.ecommerce.inventory.domain.StockItem;
+import com.example.ecommerce.inventory.security.InventoryActor;
 import com.example.ecommerce.inventory.service.InventoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,8 +59,9 @@ public class InventoryController {
     @PostMapping("/adjustments")
     public StockLevelResponse adjust(
             @RequestHeader("Idempotency-Key") String idempotencyKey,
-            @Valid @RequestBody AdjustStockRequest request) {
-        StockItem item = inventoryService.adjust(idempotencyKey, request);
+            @Valid @RequestBody AdjustStockRequest request,
+            JwtAuthenticationToken authentication) {
+        StockItem item = inventoryService.adjust(idempotencyKey, request, InventoryActor.from(authentication));
         return StockLevelResponse.from(item);
     }
 }

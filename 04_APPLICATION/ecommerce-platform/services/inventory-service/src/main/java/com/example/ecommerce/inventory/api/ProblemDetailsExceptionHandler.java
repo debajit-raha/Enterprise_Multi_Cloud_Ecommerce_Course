@@ -1,6 +1,7 @@
 package com.example.ecommerce.inventory.api;
 
 import com.example.ecommerce.inventory.domain.IdempotencyConflictException;
+import com.example.ecommerce.inventory.domain.InventoryAccessDeniedException;
 import com.example.ecommerce.inventory.domain.InsufficientStockException;
 import com.example.ecommerce.inventory.domain.ReservationNotFoundException;
 import com.example.ecommerce.inventory.domain.ReservationStateConflictException;
@@ -37,6 +38,11 @@ public class ProblemDetailsExceptionHandler {
     ProblemDetail handleInsufficientStock(InsufficientStockException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Insufficient stock", "INSUFFICIENT_STOCK",
                 ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InventoryAccessDeniedException.class)
+    ProblemDetail handleAccessDenied(InventoryAccessDeniedException ex, HttpServletRequest request) {
+        return problem(HttpStatus.FORBIDDEN, "Forbidden", "FORBIDDEN", ex.getMessage(), request);
     }
 
     @ExceptionHandler(IdempotencyConflictException.class)

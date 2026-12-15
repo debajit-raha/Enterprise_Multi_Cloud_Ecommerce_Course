@@ -13,6 +13,7 @@ import com.example.ecommerce.invoice.domain.InvoiceUploadNotReadyException;
 import com.example.ecommerce.invoice.outbox.InvoiceEventFactory;
 import com.example.ecommerce.invoice.outbox.OutboxEvent;
 import com.example.ecommerce.invoice.repository.InvoiceRepository;
+import com.example.ecommerce.invoice.security.InvoiceActor;
 import com.example.ecommerce.invoice.storage.InvoiceStorage;
 import com.example.ecommerce.invoice.storage.StoredObject;
 import com.example.ecommerce.invoice.web.CorrelationIdFilter;
@@ -50,8 +51,10 @@ public class InvoiceService {
     }
 
     @Transactional
-    public UploadRequestResult createUploadRequest(String idempotencyKey, UploadRequest request) {
+    public UploadRequestResult createUploadRequest(
+            String idempotencyKey, UploadRequest request, InvoiceActor actor) {
         String key = requireNonBlank(idempotencyKey, "Idempotency-Key");
+        String ownerRef = actor.requireOwnerRef();
         String orderId = requireNonBlank(request.orderId(), "orderId");
         String fileName = request.fileName().trim();
         String contentType = request.contentType().trim().toLowerCase();
@@ -73,6 +76,7 @@ public class InvoiceService {
                         "Idempotency-Key was already used with a different upload request");
             }
             Invoice invoice = existing.get();
+            actor.requireWriteAccess(invoice.ownerRef());
             String uploadUrl = storage.createUploadUrl(
                     invoice.objectKey(), invoice.contentType(), properties.getPresignTtl());
             return new UploadRequestResult(invoice, uploadUrl);
@@ -84,6 +88,7 @@ public class InvoiceService {
         Invoice invoice = new Invoice(
                 invoiceId,
                 orderId,
+                ownerRef,
                 InvoiceStatus.UPLOAD_REQUESTED,
                 key,
                 requestHash,
@@ -107,10 +112,11 @@ public class InvoiceService {
     }
 
     @Transactional
-    public Invoice complete(String invoiceId, String idempotencyKey) {
+    public Invoice complete(String invoiceId, String idempotencyKey, InvoiceActor actor) {
         requireNonBlank(idempotencyKey, "Idempotency-Key");
         Invoice current = repository.findByIdForUpdate(invoiceId)
                 .orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
+        actor.requireWriteAccess(current.ownerRef());
         if (current.status().isTerminal()) {
             return current;
         }
@@ -124,7 +130,7 @@ public class InvoiceService {
             String quarantineKey = "quarantine/" + current.objectKey();
             String quarantinedKey = storage.quarantine(current.objectKey(), quarantineKey);
             Invoice quarantined = new Invoice(
-                    current.id(), current.orderId(), InvoiceStatus.QUARANTINED,
+                    current.id(), current.orderId(), current.ownerRef(), InvoiceStatus.QUARANTINED,
                     current.idempotencyKey(), current.requestHash(), current.correlationId(),
                     current.fileName(), current.contentType(), current.expectedSizeBytes(),
                     current.expectedSha256(), quarantinedKey, current.uploadExpiresAt(),
@@ -144,7 +150,7 @@ public class InvoiceService {
                 actualSha256,
                 now);
         Invoice processed = new Invoice(
-                current.id(), current.orderId(), InvoiceStatus.PROCESSED,
+                current.id(), current.orderId(), current.ownerRef(), InvoiceStatus.PROCESSED,
                 current.idempotencyKey(), current.requestHash(), current.correlationId(),
                 current.fileName(), current.contentType(), current.expectedSizeBytes(),
                 current.expectedSha256(), current.objectKey(), current.uploadExpiresAt(),
@@ -154,15 +160,18 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
-    public Invoice getInvoice(String invoiceId) {
-        return repository.findById(invoiceId)
+    public Invoice getInvoice(String invoiceId, InvoiceActor actor) {
+        Invoice invoice = repository.findById(invoiceId)
                 .orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
+        actor.requireReadAccess(invoice.ownerRef());
+        return invoice;
     }
 
     @Transactional(readOnly = true)
-    public DownloadUrlResponse createDownloadUrl(String invoiceId) {
+    public DownloadUrlResponse createDownloadUrl(String invoiceId, InvoiceActor actor) {
         Invoice invoice = repository.findById(invoiceId)
                 .orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
+        actor.requireReadAccess(invoice.ownerRef());
         if (invoice.status() != InvoiceStatus.PROCESSED) {
             throw new InvoiceNotReadyException(invoiceId, invoice.status().name());
         }

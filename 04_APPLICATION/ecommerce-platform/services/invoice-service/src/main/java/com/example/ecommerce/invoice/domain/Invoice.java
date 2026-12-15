@@ -5,6 +5,7 @@ import java.time.Instant;
 public record Invoice(
         String id,
         String orderId,
+        String ownerRef,
         InvoiceStatus status,
         String idempotencyKey,
         String requestHash,

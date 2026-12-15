@@ -1,8 +1,12 @@
 package com.example.ecommerce.invoice;
 
 import com.example.ecommerce.invoice.service.FileValidation;
+import com.github.dockerjava.api.model.ExposedPort;
+import com.github.dockerjava.api.model.PortBinding;
+import com.github.dockerjava.api.model.Ports;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,11 +20,13 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -44,13 +50,72 @@ class InvoiceServiceIntegrationTests {
         }
     }
 
+    private static final String KEYCLOAK_IMAGE =
+            "quay.io/keycloak/keycloak@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406";
+    private static final String REALM = "invoices-proof";
+    private static final String AUDIENCE = "invoice-service";
+    private static final String ADMIN_CUSTOMER_REF = "cust_invoice_admin";
+
     static final PostgreSQLContainer POSTGRES =
             new PostgreSQLContainer(DockerImageName.parse("postgres:18.7"));
     static final MinioContainer MINIO = new MinioContainer(DockerImageName.parse(MINIO_IMAGE));
 
+    private static final class KeycloakContainer extends GenericContainer<KeycloakContainer> {
+        KeycloakContainer() {
+            super(DockerImageName.parse(KEYCLOAK_IMAGE));
+            addEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin");
+            addEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin");
+            setCommand("start-dev");
+            addExposedPort(8080);
+            setWaitStrategy(Wait.forLogMessage(".*Listening on: http://0.0.0.0:8080.*", 1)
+                    .withStartupTimeout(Duration.ofSeconds(120)));
+        }
+    }
+
+    static KeycloakContainer KEYCLOAK = new KeycloakContainer();
+    static String adminToken;
+    static String customerAToken;
+    static String customerBToken;
+    static String auditorToken;
+    static String writerOnlyToken;
+    static String wrongAudienceToken;
+
     static {
+        KEYCLOAK = KEYCLOAK.withCreateContainerCmdModifier(command -> {
+            command.getHostConfig().withPortBindings(
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), ExposedPort.tcp(8080)));
+        });
         POSTGRES.start();
         MINIO.start();
+        KEYCLOAK.start();
+    }
+
+    @BeforeAll
+    static void configureKeycloak() throws Exception {
+        String adminAccessToken = masterAdminToken();
+        createRealm(adminAccessToken);
+        createClientScope(adminAccessToken, "invoices.write");
+        createClientScope(adminAccessToken, "invoices.read.own");
+        createClientScope(adminAccessToken, "invoices.read.all");
+        createClient(adminAccessToken, AUDIENCE, true,
+                List.of("invoices.write", "invoices.read.own", "invoices.read.all"));
+        createClient(adminAccessToken, "other-client", false, List.of());
+        createUser(adminAccessToken, ADMIN_CUSTOMER_REF, "admin-pass");
+        createUser(adminAccessToken, "cust_invoice_a", "customer-a-pass");
+        createUser(adminAccessToken, "cust_invoice_b", "customer-b-pass");
+        createUser(adminAccessToken, "cust_invoice_auditor", "auditor-pass");
+        createUser(adminAccessToken, "cust_invoice_writer", "writer-pass");
+        adminToken = passwordToken(AUDIENCE, ADMIN_CUSTOMER_REF, "admin-pass",
+                "openid invoices.write invoices.read.own invoices.read.all");
+        customerAToken = passwordToken(AUDIENCE, "cust_invoice_a", "customer-a-pass",
+                "openid invoices.write invoices.read.own");
+        customerBToken = passwordToken(AUDIENCE, "cust_invoice_b", "customer-b-pass",
+                "openid invoices.write invoices.read.own");
+        auditorToken = passwordToken(AUDIENCE, "cust_invoice_auditor", "auditor-pass",
+                "openid invoices.read.all");
+        writerOnlyToken = passwordToken(AUDIENCE, "cust_invoice_writer", "writer-pass",
+                "openid invoices.write");
+        wrongAudienceToken = passwordToken("other-client", ADMIN_CUSTOMER_REF, "admin-pass", "openid");
     }
 
     @DynamicPropertySource
@@ -58,6 +123,8 @@ class InvoiceServiceIntegrationTests {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("ecommerce.security.issuer-uri", () -> keycloakBase() + "/realms/" + REALM);
+        registry.add("ecommerce.security.audience", () -> AUDIENCE);
         registry.add("ecommerce.invoices.storage.endpoint",
                 () -> "http://127.0.0.1:" + MINIO.getMappedPort(9000));
         registry.add("ecommerce.invoices.storage.region", () -> "us-east-1");
@@ -70,6 +137,7 @@ class InvoiceServiceIntegrationTests {
 
     @AfterAll
     static void stopContainers() {
+        KEYCLOAK.close();
         MINIO.close();
         POSTGRES.close();
     }
@@ -217,6 +285,7 @@ class InvoiceServiceIntegrationTests {
         HttpResponse<String> missingHeader = send(HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/v1/invoices/upload-requests"))
                 .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + adminToken)
                 .timeout(Duration.ofSeconds(5))
                 .POST(HttpRequest.BodyPublishers.ofString(uploadBody(
                         "ord_x", "x.pdf", "application/pdf", bytes.length, sha256)))
@@ -250,6 +319,107 @@ class InvoiceServiceIntegrationTests {
         assertTrue(info.body().contains("invoice-service"));
     }
 
+
+    @Test
+    void securityEnforcesJwtAudienceScopesAndInvoiceOwnership() throws Exception {
+        HttpResponse<String> noToken = send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/v1/invoices/inv_missing"))
+                .timeout(Duration.ofSeconds(5))
+                .GET()
+                .build());
+        assertEquals(401, noToken.statusCode(), noToken.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(noToken.body(), "$.code"));
+        assertNotNull(noToken.headers().firstValue("X-Correlation-Id").orElse(null));
+
+        HttpResponse<String> invalidToken = getWithToken("/v1/invoices/inv_missing", "not-a-jwt");
+        assertEquals(401, invalidToken.statusCode(), invalidToken.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(invalidToken.body(), "$.code"));
+
+        HttpResponse<String> wrongAudience = getWithToken("/v1/invoices/inv_missing", wrongAudienceToken);
+        assertEquals(401, wrongAudience.statusCode(), wrongAudience.body());
+        assertEquals("UNAUTHENTICATED", JsonPath.read(wrongAudience.body(), "$.code"));
+
+        byte[] bytes = "%PDF-1.4 customer a invoice".getBytes(StandardCharsets.US_ASCII);
+        String sha256 = FileValidation.sha256Hex(bytes);
+        String uploadBody = uploadBody("ord_inv_sec_1", "sec.pdf", "application/pdf", bytes.length, sha256);
+        HttpResponse<String> created = postWithToken("/v1/invoices/upload-requests", "up-sec-a-1",
+                customerAToken, "corr-sec-a-1", uploadBody);
+        assertEquals(201, created.statusCode(), created.body());
+        String invoiceId = JsonPath.read(created.body(), "$.invoiceId");
+        String uploadUrl = JsonPath.read(created.body(), "$.uploadUrl");
+        assertEquals("cust_invoice_a", jdbcTemplate.queryForObject(
+                "SELECT owner_ref FROM invoices WHERE id = ?", String.class, invoiceId));
+
+        HttpResponse<String> replayByA = postWithToken("/v1/invoices/upload-requests", "up-sec-a-1",
+                customerAToken, "corr-sec-a-2", uploadBody);
+        assertEquals(201, replayByA.statusCode(), replayByA.body());
+        assertEquals(invoiceId, JsonPath.read(replayByA.body(), "$.invoiceId"));
+
+        HttpResponse<String> replayByB = postWithToken("/v1/invoices/upload-requests", "up-sec-a-1",
+                customerBToken, "corr-sec-b-replay", uploadBody);
+        assertEquals(403, replayByB.statusCode(), replayByB.body());
+        assertEquals("FORBIDDEN", JsonPath.read(replayByB.body(), "$.code"));
+
+        HttpResponse<String> customerAGet = getWithToken("/v1/invoices/" + invoiceId, customerAToken);
+        assertEquals(200, customerAGet.statusCode(), customerAGet.body());
+        assertEquals("UPLOAD_REQUESTED", JsonPath.read(customerAGet.body(), "$.status"));
+
+        HttpResponse<String> customerBGet = getWithToken("/v1/invoices/" + invoiceId, customerBToken);
+        assertEquals(403, customerBGet.statusCode(), customerBGet.body());
+        assertEquals("FORBIDDEN", JsonPath.read(customerBGet.body(), "$.code"));
+
+        assertEquals(200, putPresigned(uploadUrl, bytes, "application/pdf").statusCode());
+
+        HttpResponse<String> customerBComplete = postNoBodyWithToken(
+                "/v1/invoices/" + invoiceId + "/complete", "complete-sec-b", customerBToken, "corr-sec-b-comp");
+        assertEquals(403, customerBComplete.statusCode(), customerBComplete.body());
+        assertEquals("FORBIDDEN", JsonPath.read(customerBComplete.body(), "$.code"));
+        assertEquals("UPLOAD_REQUESTED", JsonPath.read(
+                getWithToken("/v1/invoices/" + invoiceId, customerAToken).body(), "$.status"));
+
+        HttpResponse<String> customerAComplete = postNoBodyWithToken(
+                "/v1/invoices/" + invoiceId + "/complete", "complete-sec-a", customerAToken, "corr-sec-a-comp");
+        assertEquals(200, customerAComplete.statusCode(), customerAComplete.body());
+        assertEquals("PROCESSED", JsonPath.read(customerAComplete.body(), "$.status"));
+
+        HttpResponse<String> customerADownload = getWithToken(
+                "/v1/invoices/" + invoiceId + "/download-url", customerAToken);
+        assertEquals(200, customerADownload.statusCode(), customerADownload.body());
+        assertNotNull(JsonPath.read(customerADownload.body(), "$.downloadUrl"));
+
+        HttpResponse<String> customerBDownload = getWithToken(
+                "/v1/invoices/" + invoiceId + "/download-url", customerBToken);
+        assertEquals(403, customerBDownload.statusCode(), customerBDownload.body());
+        assertEquals("FORBIDDEN", JsonPath.read(customerBDownload.body(), "$.code"));
+
+        HttpResponse<String> auditorGet = getWithToken("/v1/invoices/" + invoiceId, auditorToken);
+        assertEquals(200, auditorGet.statusCode(), auditorGet.body());
+        HttpResponse<String> auditorDownload = getWithToken(
+                "/v1/invoices/" + invoiceId + "/download-url", auditorToken);
+        assertEquals(200, auditorDownload.statusCode(), auditorDownload.body());
+        HttpResponse<String> auditorCreate = postWithToken("/v1/invoices/upload-requests", "up-sec-aud",
+                auditorToken, "corr-sec-aud", uploadBody(
+                        "ord_inv_sec_aud", "aud.pdf", "application/pdf", bytes.length, sha256));
+        assertEquals(403, auditorCreate.statusCode(), auditorCreate.body());
+        assertEquals("FORBIDDEN", JsonPath.read(auditorCreate.body(), "$.code"));
+
+        HttpResponse<String> writerCreate = postWithToken("/v1/invoices/upload-requests", "up-sec-writer",
+                writerOnlyToken, "corr-sec-writer", uploadBody(
+                        "ord_inv_sec_writer", "writer.pdf", "application/pdf", bytes.length, sha256));
+        assertEquals(201, writerCreate.statusCode(), writerCreate.body());
+        String writerInvoiceId = JsonPath.read(writerCreate.body(), "$.invoiceId");
+        HttpResponse<String> writerGet = getWithToken("/v1/invoices/" + writerInvoiceId, writerOnlyToken);
+        assertEquals(403, writerGet.statusCode(), writerGet.body());
+        assertEquals("FORBIDDEN", JsonPath.read(writerGet.body(), "$.code"));
+
+        HttpResponse<String> healthNoToken = send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/health/live"))
+                .timeout(Duration.ofSeconds(5))
+                .GET()
+                .build());
+        assertEquals(200, healthNoToken.statusCode(), healthNoToken.body());
+    }
+
     private static String uploadBody(String orderId, String fileName, String contentType, long size, String sha256) {
         return """
                 {"orderId":"%s","fileName":"%s","contentType":"%s","sizeBytes":%d,"sha256":"%s"}
@@ -267,36 +437,193 @@ class InvoiceServiceIntegrationTests {
 
     private HttpResponse<String> post(String path, String idempotencyKey, String correlationId, String body)
             throws Exception {
-        return send(HttpRequest.newBuilder()
+        return postWithToken(path, idempotencyKey, adminToken, correlationId, body);
+    }
+
+    private HttpResponse<String> postWithToken(
+            String path, String idempotencyKey, String token, String correlationId, String body)
+            throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json")
                 .header("Idempotency-Key", idempotencyKey)
                 .header("X-Correlation-Id", correlationId)
                 .timeout(Duration.ofSeconds(10))
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build());
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> postNoBody(String path, String idempotencyKey, String correlationId)
             throws Exception {
-        return send(HttpRequest.newBuilder()
+        return postNoBodyWithToken(path, idempotencyKey, adminToken, correlationId);
+    }
+
+    private HttpResponse<String> postNoBodyWithToken(
+            String path, String idempotencyKey, String token, String correlationId) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
                 .header("Idempotency-Key", idempotencyKey)
                 .header("X-Correlation-Id", correlationId)
                 .timeout(Duration.ofSeconds(10))
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build());
+                .POST(HttpRequest.BodyPublishers.noBody());
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> get(String path) throws Exception {
-        return send(HttpRequest.newBuilder()
+        return getWithToken(path, adminToken);
+    }
+
+    private HttpResponse<String> getWithToken(String path, String token) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
-                .timeout(Duration.ofSeconds(5))
-                .GET()
-                .build());
+                .timeout(Duration.ofSeconds(10))
+                .GET();
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
     }
 
     private HttpResponse<String> send(HttpRequest request) throws Exception {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
+    private static String keycloakBase() {
+        return "http://127.0.0.1:" + KEYCLOAK.getMappedPort(8080);
+    }
+
+    private static HttpResponse<String> sendStatic(HttpRequest request) throws Exception {
+        try (HttpClient staticClient = HttpClient.newHttpClient()) {
+            return staticClient.send(request, HttpResponse.BodyHandlers.ofString());
+        }
+    }
+
+    private static String masterAdminToken() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/realms/master/protocol/openid-connect/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "grant_type=password&client_id=admin-cli&username=admin&password=admin"))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertEquals(200, response.statusCode(), response.body());
+        return JsonPath.read(response.body(), "$.access_token");
+    }
+
+    private static void createRealm(String token) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"realm\":\"" + REALM + "\",\"enabled\":true}"))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createClientScope(String token, String scopeName) throws Exception {
+        String body = """
+                {"name":"%s","description":"Invoice API scope %s","protocol":"openid-connect",
+                 "attributes":{"include.in.token.scope":"true","display.on.consent.screen":"false"}}
+                """.formatted(scopeName, scopeName);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/client-scopes"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createClient(
+            String token, String clientId, boolean withAudience, List<String> optionalScopes)
+            throws Exception {
+        String scopesJson = optionalScopes.stream()
+                .map(scope -> "\"" + scope + "\"")
+                .collect(java.util.stream.Collectors.joining(","));
+        String mappers = withAudience
+                ? """
+                  "protocolMappers":[
+                   {"name":"invoice-audience","protocol":"openid-connect",
+                    "protocolMapper":"oidc-audience-mapper",
+                    "config":{"included.client.audience":"%s","access.token.claim":"true",
+                    "id.token.claim":"false"}},
+                   {"name":"customer-id","protocol":"openid-connect",
+                    "protocolMapper":"oidc-usermodel-property-mapper",
+                    "config":{"user.attribute":"username","claim.name":"customer_id",
+                    "jsonType.label":"String","access.token.claim":"true","id.token.claim":"false"}}
+                  ],
+                  """.formatted(AUDIENCE)
+                : "";
+        String body = """
+                {"clientId":"%s","enabled":true,"publicClient":true,
+                 "directAccessGrantsEnabled":true,"standardFlowEnabled":false,
+                 "protocol":"openid-connect",
+                 "optionalClientScopes":[%s],
+                 %s
+                 "fullScopeAllowed":true}
+                """.formatted(clientId, scopesJson, mappers);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/clients"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static void createUser(String token, String username, String password) throws Exception {
+        String body = """
+                {"username":"%s","enabled":true,"email":"%s@example.invalid",
+                 "firstName":"Synthetic","lastName":"User","emailVerified":true,
+                 "credentials":[{"type":"password","value":"%s","temporary":false}]}
+                """.formatted(username, username, password);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/users"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static String passwordToken(
+            String clientId, String username, String password, String scope) throws Exception {
+        String form = "grant_type=password&client_id=" + encode(clientId)
+                + "&username=" + encode(username)
+                + "&password=" + encode(password)
+                + "&scope=" + encode(scope);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/realms/" + REALM + "/protocol/openid-connect/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertEquals(200, response.statusCode(), response.body());
+        return JsonPath.read(response.body(), "$.access_token");
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
 }

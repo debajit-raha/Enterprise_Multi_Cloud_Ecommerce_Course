@@ -48,3 +48,8 @@ info:
     name: notification-service
     description: Notification bounded context service
     version: 0.1.0-SNAPSHOT
+
+ecommerce:
+  security:
+    issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/notifications-proof}
+    audience: ${OAUTH_AUDIENCE:notification-service}

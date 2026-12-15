@@ -5,7 +5,7 @@
 > **Service:** `order-service`
 > **Slice:** FOLLOW-UP UPDATE slice — OAuth2 resource-server security, JWT issuer/audience validation, `orders.write` / `orders.read.own` / `orders.read.all` scopes, deny-by-default, object-level order ownership enforcement and RFC 9457 401/403 responses
 > **Document status:** REFERENCE CREATED — validated in temporary copy
-> **Applied in actual repository:** NO — reference `.md` only; actual repository has first slice `02` and catalog security slice `10` applied
+> **Applied in actual repository:** YES — applied and validated in actual repository on 2026-12-15 (`./gradlew --write-locks clean build` passed; order + security/ownership tests all passed)
 > **Predecessor references:** `02-ORDER-SERVICE_FIRST_SLICE_FULL_REFERENCE.md` (order first slice, immutable) and `10-CATALOG-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md` (latest applied security reference introducing the shared OAuth2 resource-server dependency alias)
 > **Successor in follow-up queue:** `12-INVENTORY-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`
 > **Purpose of this document:** provide the complete self-contained implementation and validation reference for the `order-service` security slice. It secures the order API with Spring Security OAuth2 resource-server JWT validation against a real local Keycloak 26.8.2 container, enforces `orders.write` / `orders.read.own` / `orders.read.all` scopes with deny-by-default, enforces customer ownership on create/get/cancel to block IDOR, and returns RFC 9457 Problem Details for 401/403 with correlation IDs. This is a new numbered reference; reference `02` remains immutable.
@@ -1677,7 +1677,7 @@ docker rm -f ecom-orders-postgres ecom-orders-keycloak
 
 For real deployment, the deployment report must be generated only from executed checks and must
 record PASS/FAIL for every required category: unit, integration, contract, smoke, complete HTTP
-flow, edge case, chaos/failure injection and black-box tests. Any failure or skipped mandatory check
+flow, edge case, chaos/failure injection , regression, white box, ad-hoc and black-box tests. Any failure or skipped mandatory check
 must mark the deployment report FAILED and block deployment. Local PostgreSQL/Keycloak validation is
 a pre-deployment prerequisite, not a cloud deployment result.
 

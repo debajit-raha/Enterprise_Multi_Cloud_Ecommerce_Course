@@ -10,6 +10,7 @@ description = 'Invoicing bounded context service'
 
 dependencies {
     implementation libs.spring.boot.starter.validation
+    implementation libs.spring.security.oauth2.resource.server
     implementation libs.spring.boot.starter.flyway
     implementation libs.postgresql.jdbc
     implementation libs.flyway.core

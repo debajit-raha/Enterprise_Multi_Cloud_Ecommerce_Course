@@ -18,7 +18,7 @@ import java.util.Optional;
 @Repository
 public class JdbcInvoiceRepository implements InvoiceRepository {
     private static final String INVOICE_COLUMNS = """
-            id, order_id, status, idempotency_key, request_hash, correlation_id, file_name,
+            id, order_id, owner_ref, status, idempotency_key, request_hash, correlation_id, file_name,
             content_type, expected_size_bytes, expected_sha256, object_key, upload_expires_at,
             uploaded_at, processed_at, failure_reason, created_at, updated_at, version
             """;
@@ -50,13 +50,13 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
     public void insert(Invoice invoice, OutboxEvent event) {
         jdbcTemplate.update("""
                         INSERT INTO invoices (
-                            id, order_id, status, idempotency_key, request_hash, correlation_id,
+                            id, order_id, owner_ref, status, idempotency_key, request_hash, correlation_id,
                             file_name, content_type, expected_size_bytes, expected_sha256,
                             object_key, upload_expires_at, uploaded_at, processed_at,
                             failure_reason, created_at, updated_at, version
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                invoice.id(), invoice.orderId(), invoice.status().name(), invoice.idempotencyKey(),
+                invoice.id(), invoice.orderId(), invoice.ownerRef(), invoice.status().name(), invoice.idempotencyKey(),
                 invoice.requestHash(), invoice.correlationId(), invoice.fileName(), invoice.contentType(),
                 invoice.expectedSizeBytes(), invoice.expectedSha256(), invoice.objectKey(),
                 toOffsetDateTime(invoice.uploadExpiresAt()), toOffsetDateTime(invoice.uploadedAt()),
@@ -120,6 +120,7 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
         return new Invoice(
                 rs.getString("id"),
                 rs.getString("order_id"),
+                rs.getString("owner_ref"),
                 InvoiceStatus.valueOf(rs.getString("status")),
                 rs.getString("idempotency_key"),
                 rs.getString("request_hash"),

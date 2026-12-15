@@ -15,6 +15,7 @@ import com.example.ecommerce.inventory.domain.StockItemNotFoundException;
 import com.example.ecommerce.inventory.outbox.InventoryEventFactory;
 import com.example.ecommerce.inventory.outbox.OutboxEvent;
 import com.example.ecommerce.inventory.repository.InventoryRepository;
+import com.example.ecommerce.inventory.security.InventoryActor;
 import com.example.ecommerce.inventory.web.CorrelationIdFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -186,7 +187,7 @@ public class InventoryService {
     }
 
     @Transactional
-    public StockItem adjust(String idempotencyKey, AdjustStockRequest request) {
+    public StockItem adjust(String idempotencyKey, AdjustStockRequest request, InventoryActor actor) {
         String key = requireNonBlank(idempotencyKey, "Idempotency-Key");
         String sku = requireNonBlank(request.sku(), "sku");
         int delta = request.delta();
@@ -195,6 +196,7 @@ public class InventoryService {
         }
         String reason = normalizeReason(request.reason());
         String actorRef = requireNonBlank(request.actorRef(), "actorRef");
+        actor.requireActorRef(actorRef);
         String requestHash = adjustmentHash(sku, delta, reason, actorRef);
 
         Optional<StockAdjustment> existing = repository.findAdjustmentByIdempotencyKey(key);
