@@ -13,20 +13,20 @@ L01-11,01,"Course charter, project orientation and architecture baseline",11,Dec
 L01-12,01,"Course charter, project orientation and architecture baseline",12,"Real Data, Real Services and Test Evidence",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_01/lectures/L01-12-real-data-testing.md
 L01-13,01,"Course charter, project orientation and architecture baseline",13,Local-First Delivery and the AWS Account Gate,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_01/lectures/L01-13-local-first-aws-gate.md
 L01-14,01,"Course charter, project orientation and architecture baseline",14,"Definition of Done, Exercises and Part 02 Transition",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_01/lectures/L01-14-definition-of-done.md
-L02-01,02,E-commerce domain design and microservices decomposition,1,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-02,02,E-commerce domain design and microservices decomposition,2,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-03,02,E-commerce domain design and microservices decomposition,3,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-04,02,E-commerce domain design and microservices decomposition,4,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-05,02,E-commerce domain design and microservices decomposition,5,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-06,02,E-commerce domain design and microservices decomposition,6,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-07,02,E-commerce domain design and microservices decomposition,7,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-08,02,E-commerce domain design and microservices decomposition,8,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-09,02,E-commerce domain design and microservices decomposition,9,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-10,02,E-commerce domain design and microservices decomposition,10,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-11,02,E-commerce domain design and microservices decomposition,11,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-12,02,E-commerce domain design and microservices decomposition,12,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-13,02,E-commerce domain design and microservices decomposition,13,RESERVED — title to be defined in this Part work package,PLANNED,
-L02-14,02,E-commerce domain design and microservices decomposition,14,RESERVED — title to be defined in this Part work package,PLANNED,
+L02-01,02,E-commerce domain design and microservices decomposition,1,Domain-Driven Design Vocabulary and E-commerce Domain Model,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-01-ddd-domain-model.md
+L02-02,02,E-commerce domain design and microservices decomposition,2,Catalogue and Pricing Boundary Decision,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-02-catalogue-pricing.md
+L02-03,02,E-commerce domain design and microservices decomposition,3,Inventory and Reservation Model,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-03-inventory-reservation.md
+L02-04,02,E-commerce domain design and microservices decomposition,4,Order Aggregate and Checkout Lifecycle,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-04-order-checkout.md
+L02-05,02,E-commerce domain design and microservices decomposition,5,Payment Boundary and Anti-Corruption Layer,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-05-payment-acl.md
+L02-06,02,E-commerce domain design and microservices decomposition,6,Invoice and Document Boundary,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-06-invoice-document.md
+L02-07,02,E-commerce domain design and microservices decomposition,7,Audit and Notification Boundaries,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-07-audit-notification.md
+L02-08,02,E-commerce domain design and microservices decomposition,8,Analytics and Flink Read-Model Boundary,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-08-analytics-flink.md
+L02-09,02,E-commerce domain design and microservices decomposition,9,Context Map and Upstream/Downstream Relationships,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-09-context-map.md
+L02-10,02,E-commerce domain design and microservices decomposition,10,Service Sizing and Decomposition Trade-offs,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-10-service-sizing.md
+L02-11,02,E-commerce domain design and microservices decomposition,11,Synchronous vs Asynchronous Integration and Saga Choice,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-11-sync-async-saga.md
+L02-12,02,E-commerce domain design and microservices decomposition,12,"Failure Domains, Idempotency, Timeouts and Backpressure",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-12-failure-idempotency.md
+L02-13,02,E-commerce domain design and microservices decomposition,13,"Domain Events, Contracts and Event Catalogue",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-13-events-contracts.md
+L02-14,02,E-commerce domain design and microservices decomposition,14,"Context Map Deliverable, Exit Tests and Part 03 Transition",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_02/lectures/L02-14-part02-exit.md
 L03-01,03,"Developer workstation, installation and reproducible tooling",1,First Workstation Setup on macOS and Windows,AUTHORED_PILOT_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-01-workstation-first-setup.md
 L03-02,03,"Developer workstation, installation and reproducible tooling",2,RESERVED — title to be defined in this Part work package,PLANNED,
 L03-03,03,"Developer workstation, installation and reproducible tooling",3,RESERVED — title to be defined in this Part work package,PLANNED,

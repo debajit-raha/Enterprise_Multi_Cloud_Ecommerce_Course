@@ -33,3 +33,7 @@ Initial compatibility checks and blockers are explained in `COMPATIBILITY_CHECKS
 ## Part 03 pilot
 
 - `PART_03/` contains the pilot instructor lesson `L03-01 — First Workstation Setup on macOS and Windows` with exact click paths, commands, expected outputs and checkpoints for both OS tracks. L03-02 to L03-18 are reserved.
+
+## Part 02 lecture set
+
+- `PART_02/` contains 14 authored domain-design lecture scripts (L02-01 to L02-14), brief, instructor manual, resource map and lecture index. Part 02 now sits inside the sequential flow before Part 03.

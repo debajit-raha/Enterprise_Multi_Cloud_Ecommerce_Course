@@ -2,7 +2,7 @@
 
 | Lecture ID | Story / problem | Exact application files | Exact infrastructure files | Lab | Tests / evidence | ADR / research | Status |
 |---|---|---|---|---|---|---|---|
-| L03-01 | First Workstation Setup on macOS and Windows | `NOT CREATED` | `NOT CREATED` | L03-01 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md`; `03_COMPATIBILITY/RESEARCH_docker_compose.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | PILOT — RECORDING DRAFT |
+| L03-01 | First Workstation Setup on macOS and Windows | `NOT CREATED` | `NOT CREATED` | L03-01 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_java_spring_boot_gradle.md`; `03_COMPATIBILITY/RESEARCH_docker_compose.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | PILOT — AGENT REVIEWED; RECORDING DRAFT |
 | L03-02 | Install Gradle wrapper and verify Java toolchain | `NOT CREATED` | `NOT CREATED` | L03-02 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
 | L03-03 | Install Terraform pinned candidate and verify CLI | `NOT CREATED` | `NOT CREATED` | L03-03 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
 | L03-04 | Install Node.js with version manager for CDK/frontend | `NOT CREATED` | `NOT CREATED` | L03-04 | `NOT_RUN` | Pending Part 03 work package | PLANNED |

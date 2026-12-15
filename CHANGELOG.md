@@ -123,3 +123,10 @@
 - Local evidence E-COMP01-04: Node v24.7.0, npm 11.5.1, Maven 3.9.10, Java 25.0.2, cdk missing; proof BLOCKED.
 - Updated course COMPATIBILITY_CHECKS.md.
 - No application code, cloud resource, CDK bootstrap/deploy or application test was created.
+
+## Part 02 lecture series authored — 2026-12-15
+
+- Authored 14 Part 02 domain-design lectures (L02-01..L02-14) with full instructor sections and narration/action separation.
+- Added Part 02 brief, instructor manual, resource map and lecture index.
+- Fixed the sequential gap caused by authoring Part 03 L03-01 before Part 02; catalogue and traceability now show Part 01 -> Part 02 authored -> Part 03 L03-01 pilot.
+- No application code, cloud resource or application test was created.

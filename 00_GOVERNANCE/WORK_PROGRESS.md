@@ -16,6 +16,13 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, Part 02 lecture gap fixed)
+
+1. Investigated the missing Part 02: Part 03 L03-01 pilot was authored early while Part 02 IDs remained reserved.
+2. Authored 14 Part 02 lecture Markdown files (L02-01 to L02-14) with the same full instructor section standard, spoken narration, on-screen/terminal/code actions, expected outputs, checkpoints, troubleshooting, security/cost, test evidence, exercise, answer key and transition.
+3. Added Part 02 brief, instructor manual, resource map and index; updated catalogue, traceability, lessons index and course README.
+4. Part 02 status is DRAFT — NOT RECORDING-READY; no application code, cloud resource or application test was created.
+
 ## What was completed in this turn (2026-12-15, COMP-01 CDK/CloudFormation/Maven + L03-01 review)
 
 1. Reviewed L03-01 instructor pilot for macOS Apple Silicon and Windows 11; added exact Homebrew
@@ -321,4 +328,5 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 course compatibility page | Added `COMPATIBILITY_CHECKS.md` and linked it from Part 01 L01-10 | `08_COURSE_CONTENT/`, `03_COMPATIBILITY/README.md` | None executable (documentation) | Terraform/providers family |
 | 2026-12-15 | COMP-01 Terraform/providers | Official Terraform/OpenTofu/provider research; 8 candidate rows; local Terraform 1.17.2, tofu missing; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-03` environment capture (not version verification) | Instructor pilot L03-01 |
 | 2026-12-15 | Instructor pilot L03-01 | Authored first click-by-click Mac/Windows workstation setup lesson and Part 03 scaffold; no code, no cloud | `08_COURSE_CONTENT/PART_03/`, `COURSE_LECTURE_CATALOGUE.csv`, `CONTENT_TRACEABILITY.csv`, `lessons/index.yaml` | None executable (pilot draft) | Pilot review / COMP-01 CDK family |
-| 2026-12-15 | COMP-01 CDK/CloudFormation/Maven | Official CDK/Node/TypeScript/CloudFormation/Maven research; 6 candidate rows; L03-01 pilot clarity fixes; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-04` environment capture (not version verification) | Part 02 lecture gap fix / AWS SDK family |
+| 2026-12-15 | COMP-01 CDK/CloudFormation/Maven | Official CDK/Node/TypeScript/CloudFormation/Maven research; 6 candidate rows; L03-01 pilot clarity fixes; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-04` environment capture (not version verification) | Part 02 lecture gap fix |
+| 2026-12-15 | Part 02 lecture gap fix | Authored L02-01..L02-14 domain-design lectures and Part 02 scaffold; sequential flow now Part 01 -> Part 02 -> Part 03 L03-01; no code/cloud | `08_COURSE_CONTENT/PART_02/`, catalogue, traceability, lessons index, README | None executable (draft scripts) | AWS SDK/services family / instructor review |
