@@ -31,7 +31,7 @@ L03-01,03,"Developer workstation, installation and reproducible tooling",1,First
 L03-02,03,"Developer workstation, installation and reproducible tooling",2,AWS SDK for Java v2 and Spring Cloud AWS Compatibility Check,AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-02-aws-sdk-java-compatibility.md
 L03-03,03,"Developer workstation, installation and reproducible tooling",3,"Kafka, Confluent, Schema Registry, Flink and Connector Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md
 L03-04,03,"Developer workstation, installation and reproducible tooling",4,"PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md
-L03-05,03,"Developer workstation, installation and reproducible tooling",5,RESERVED — title to be defined in this Part work package,PLANNED,
+L03-05,03,"Developer workstation, installation and reproducible tooling",5,"OpenTelemetry, Prometheus, Grafana, Tempo and ELK Compatibility Check",AUTHORED_DRAFT,08_COURSE_CONTENT/PART_03/lectures/L03-05-observability-stack-compatibility.md
 L03-06,03,"Developer workstation, installation and reproducible tooling",6,RESERVED — title to be defined in this Part work package,PLANNED,
 L03-07,03,"Developer workstation, installation and reproducible tooling",7,RESERVED — title to be defined in this Part work package,PLANNED,
 L03-08,03,"Developer workstation, installation and reproducible tooling",8,RESERVED — title to be defined in this Part work package,PLANNED,

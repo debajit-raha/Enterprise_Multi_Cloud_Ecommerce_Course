@@ -300,3 +300,74 @@ families:
       status: BLOCKED
       reason: "No Flyway/MinIO/Keycloak installed; local psql 17.10 older than 18.7; Docker proof blocked; no Gradle/build proof; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk."
       evidence: "03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt"
+  observability_stack:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    otel_java_agent:
+      selected: "2.34.0"
+      rationale: "Current OTel Java instrumentation release; attaches to Java 8+; verify Java 21/Spring Boot 4.2.0."
+      source_url: "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    otel_java_bom:
+      selected: "1.69.0"
+      source_url: "https://repo1.maven.org/maven2/io/opentelemetry/opentelemetry-bom/maven-metadata.xml"
+      status: CANDIDATE
+    otel_spring_boot_starter:
+      selected: "2.34.0"
+      rationale: "Alternative to Java agent; do not duplicate spans; verify Boot 4.2 compatibility."
+      source_url: "https://repo1.maven.org/maven2/io/opentelemetry/instrumentation/opentelemetry-spring-boot-starter/maven-metadata.xml"
+      status: CANDIDATE
+    otel_collector_contrib:
+      selected: "0.167.0"
+      image: "otel/opentelemetry-collector-contrib:0.167.0 (candidate tag)"
+      source_url: "https://github.com/open-telemetry/opentelemetry-collector-releases/releases"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    prometheus:
+      selected: "3.17.0"
+      image: "prom/prometheus:v3.17.0 (candidate tag)"
+      source_url: "https://github.com/prometheus/prometheus/releases"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    grafana:
+      selected: "13.4.0"
+      image: "grafana/grafana:13.4.0 (candidate tag)"
+      source_url: "https://github.com/grafana/grafana/releases"
+      license: "AGPL-3.0 (OSS; enterprise separate)"
+      status: CANDIDATE
+    grafana_tempo:
+      selected: "3.1.2"
+      image: "grafana/tempo:3.1.2 (candidate tag)"
+      source_url: "https://github.com/grafana/tempo/releases"
+      license: "AGPL-3.0"
+      status: CANDIDATE
+    elasticsearch:
+      selected: "9.6.0"
+      image: "docker.elastic.co/elasticsearch/elasticsearch:9.6.0 (candidate tag)"
+      source_url: "https://github.com/elastic/elasticsearch/releases"
+      license: "Component/version-specific Elastic licence; verify AGPLv3/SSPL/ELv2 options"
+      status: CANDIDATE
+    kibana:
+      selected: "9.6.0"
+      image: "docker.elastic.co/kibana/kibana:9.6.0 (candidate tag)"
+      source_url: "https://github.com/elastic/kibana/releases"
+      status: CANDIDATE
+    logstash:
+      selected: "9.6.0"
+      image: "docker.elastic.co/logstash/logstash:9.6.0 (candidate tag)"
+      source_url: "https://github.com/elastic/logstash/releases"
+      status: CANDIDATE
+    local_observed:
+      otelcol: "NOT FOUND"
+      prometheus: "NOT FOUND"
+      grafana: "NOT FOUND"
+      tempo: "NOT FOUND"
+      elasticsearch: "NOT FOUND"
+      kibana: "NOT FOUND"
+      logstash: "NOT FOUND"
+      docker: "Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older, no Compose proof)"
+    proof:
+      status: BLOCKED
+      reason: "No observability components installed or running; Docker proof blocked; no Java 21/Spring Boot 4.2 agent proof; no trace/metric/log correlation proof; Elastic licensing/memory and Grafana AGPLv3 review pending."
+      evidence: "03_COMPATIBILITY/evidence/env-observability-2026-12-15.txt"

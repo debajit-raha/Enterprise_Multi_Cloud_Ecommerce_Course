@@ -175,4 +175,4 @@ PostgreSQL 18.7 is selected because Flyway's official verified version list incl
 
 ## Transition
 
-Later Part 03 units install and verify the Gradle wrapper, Terraform, Node.js, AWS CLI, Confluent CLI and the preflight script. Do not start PostgreSQL, MinIO or Keycloak containers until the Docker Compose proof and this family proof are approved.
+L03-05 checks OpenTelemetry, Prometheus, Grafana, Tempo and ELK compatibility. Later Part 03 units install and verify the Gradle wrapper, Terraform, Node.js, AWS CLI, Confluent CLI and the preflight script. Do not start PostgreSQL, MinIO or Keycloak containers until the Docker Compose proof and this family proof are approved.

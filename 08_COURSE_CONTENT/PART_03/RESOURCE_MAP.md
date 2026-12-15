@@ -6,7 +6,7 @@
 | L03-02 | AWS SDK for Java v2 and Spring Cloud AWS Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-02 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_aws_sdk_services.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
 | L03-03 | Kafka, Confluent, Schema Registry, Flink and Connector Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-03 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
 | L03-04 | PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-04 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
-| L03-05 | Install IntelliJ/VSCode plugins and formatter | `NOT CREATED` | `NOT CREATED` | L03-05 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
+| L03-05 | OpenTelemetry, Prometheus, Grafana, Tempo and ELK Compatibility Check | `NOT CREATED` | `NOT CREATED` | L03-05 | `NOT_RUN` | `03_COMPATIBILITY/RESEARCH_observability_stack.md`; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` | DRAFT — NOT RECORDING-READY |
 | L03-06 | Git configuration, SSH signing, branches and conflict recovery | `NOT CREATED` | `NOT CREATED` | L03-06 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
 | L03-07 | Install AWS CLI v2 and configure SSO profiles | `NOT CREATED` | `NOT CREATED` | L03-07 | `NOT_RUN` | Pending Part 03 work package | PLANNED |
 | L03-08 | Install Confluent CLI, Azure CLI and gcloud CLI | `NOT CREATED` | `NOT CREATED` | L03-08 | `NOT_RUN` | Pending Part 03 work package | PLANNED |

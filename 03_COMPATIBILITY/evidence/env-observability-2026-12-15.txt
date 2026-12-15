@@ -1,0 +1,37 @@
+Observability stack environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+otelcol: NOT FOUND
+otelcol-contrib: NOT FOUND
+prometheus: NOT FOUND
+grafana: NOT FOUND
+tempo: NOT FOUND
+elasticsearch: NOT FOUND
+kibana: NOT FOUND
+logstash: NOT FOUND
+Docker version 28.3.3, build 980b856
+java version "24.0.1" 2025-04-15
+Java(TM) SE Runtime Environment (build 24.0.1+9-30)
+
+## Release metadata
+OTel Java agent: "tag_name": "v2.34.0
+OTel Java BOM: <release>1.69.0
+OTel Spring Boot starter: <release>2.34.0
+OTel Collector contrib: "tag_name": "v0.167.0
+Prometheus: "tag_name": "v3.17.0
+Grafana: "tag_name": "v13.4.0
+Tempo: "tag_name": "v3.1.2
+Elasticsearch: "tag_name": "v9.6.0
+Kibana: "tag_name": "v9.6.0
+Logstash: "tag_name": "v9.6.0
+
+## Licenses
+open-telemetry/opentelemetry-java-instrumentation "name":"LICENSE",
+open-telemetry/opentelemetry-collector-releases "name":"LICENSE",
+prometheus/prometheus "name":"LICENSE",
+grafana/grafana "name":"LICENSE",
+grafana/tempo "name":"LICENSE",
+elastic/elasticsearch "name":"LICENSE.txt",
+elastic/kibana "name":"LICENSE.txt",
+elastic/logstash "name":"LICENSE.txt",

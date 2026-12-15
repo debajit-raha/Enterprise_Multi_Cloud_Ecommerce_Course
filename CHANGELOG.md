@@ -156,3 +156,11 @@
 - Added 9 candidate rows to COMPATIBILITY_MATRIX.csv (51 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-07.
 - Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
 - No local service run, cloud resource, application code or application test was created.
+
+## COMP-01 observability stack family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_observability_stack.md` with official sources accessed 2026-12-15.
+- Candidates: OTel Java agent 2.34.0, OTel BOM 1.69.0, Spring Boot starter 2.34.0, Collector contrib 0.167.0, Prometheus 3.17.0, Grafana 13.4.0, Tempo 3.1.2, Elasticsearch/Kibana/Logstash 9.6.0; Java 21/Boot 4.2 instrumentation rule, OTLP signal map, Docker tags and licensing recorded.
+- Added 10 candidate rows to COMPATIBILITY_MATRIX.csv (61 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-08.
+- Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-05-observability-stack-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
+- No observability service, cloud resource, application code or application test was created.

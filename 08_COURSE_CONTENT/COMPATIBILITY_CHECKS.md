@@ -3,7 +3,7 @@
 - Status: **IN PROGRESS — no version VERIFIED yet**
 - Work package: COMP-01 / Prompt 02
 - Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
-- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/lectures/L03-01-workstation-first-setup.md` and `PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` and `PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md` and `PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/lectures/L03-01-workstation-first-setup.md` and `PART_03/lectures/L03-02-aws-sdk-java-compatibility.md` and `PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md` and `PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md` and `PART_03/lectures/L03-05-observability-stack-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
 
 ## Why this page exists
 
@@ -38,7 +38,7 @@ For each component or family, record:
 | AWS SDK Java v2 / Spring Cloud AWS / core AWS services | SDK BOM 2.61.0; Java 21 LTS primary; Spring Cloud AWS not selected; DynamoDB/S3/SQS/SNS constraints recorded | `CANDIDATE` | No SDK dependency/build proof; Gradle 9.9.4/Maven 3.10.3 missing; AWS CLI/account/region not approved; no cloud calls in COMP-01 |
 | Kafka / Confluent / Schema Registry / Flink / connectors | Kafka 4.4.0, kafka-clients 4.4.0, Spring Kafka 4.2.0, Confluent Platform 8.4.1, Flink 2.3.1 (Java 17), flink-connector-kafka 5.1.0-2.3, Debezium 3.7.1.Final | `CANDIDATE` | No local Kafka/Schema Registry/Flink; Docker proof blocked; no Gradle/SDK build proof; Debezium Kafka Connect 4.3.1 vs Kafka 4.4.0 risk; no Confluent account |
 | PostgreSQL / Flyway / Testcontainers / MinIO / Keycloak | PostgreSQL 18.7, JDBC 42.7.15, Flyway 13.14.0, Testcontainers 2.0.5, MinIO legacy/source, Keycloak 26.8.2 | `CANDIDATE` | Local psql 17.10 older; Flyway/MinIO/Keycloak absent; Docker proof blocked; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk; no image/OIDC proof |
-| OTel / Prometheus / Grafana / Tempo / ELK | Not started | Pending | Later family |
+| OTel / Prometheus / Grafana / Tempo / ELK | OTel agent 2.34.0, BOM 1.69.0, Collector 0.167.0, Prometheus 3.17.0, Grafana 13.4.0, Tempo 3.1.2, Elastic Stack 9.6.0 | `CANDIDATE` | No observability components installed; Docker proof blocked; no agent/Spring Boot proof; no trace/metric/log correlation proof; Elastic licence/memory and Grafana/Tempo AGPLv3 review pending |
 | Consul / Vault / Packer / Boundary / Nomad | Not started | Pending | Later family |
 | Azure / Google Cloud comparison | Not started | Pending | Later family |
 | Node / Vite / TypeScript / GitHub Actions | Not started | Pending | Later family |
@@ -83,6 +83,7 @@ cat 03_COMPATIBILITY/RESEARCH_cdk_cloudformation_maven.md
 cat 03_COMPATIBILITY/RESEARCH_aws_sdk_services.md
 cat 03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md
 cat 03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md
+cat 03_COMPATIBILITY/RESEARCH_observability_stack.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
@@ -90,6 +91,7 @@ cat 03_COMPATIBILITY/evidence/env-cdk-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-aws-sdk-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-observability-2026-12-15.txt
 ```
 
 ## Rule for learners
