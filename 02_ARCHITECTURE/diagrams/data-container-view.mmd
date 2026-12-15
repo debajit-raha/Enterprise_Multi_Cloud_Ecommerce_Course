@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Services["Application services"]
+        C["catalog-service"]
+        O["order-service"]
+        I["inventory-service"]
+        P["payment-service"]
+        V["invoice-service"]
+        A["audit-service"]
+        N["notification-service"]
+        S["analytics-service"]
+    end
+
+    subgraph Stores["Owned data stores"]
+        CDB[("Catalogue store - DynamoDB")]
+        ODB[("Orders DB - PostgreSQL")]
+        IDB[("Inventory DB - PostgreSQL")]
+        PDB[("Payments DB - PostgreSQL")]
+        VDB[("Invoices DB - PostgreSQL")]
+        ADB[("Audit DB - PostgreSQL partitioned")]
+        NDB[("Notifications DB - PostgreSQL")]
+        SDB[("Analytics read models - PostgreSQL")]
+        S3[("Document store - S3-compatible")]
+    end
+
+    C --> CDB
+    O --> ODB
+    I --> IDB
+    P --> PDB
+    V --> VDB
+    V --> S3
+    A --> ADB
+    N --> NDB
+    S --> SDB
+
+    O -.->|"sync reserve/release"| I
+    O -.->|"sync authorize/refund"| P
+    V -.->|"sync order reference"| O

@@ -1,0 +1,78 @@
+flowchart TB
+    Dev["Developer workstation"]
+    Ops["Operator / CI"]
+
+    subgraph Local["Local environment - no cloud account required"]
+        LProxy["Reverse proxy"]
+        LKeycloak["Keycloak"]
+        LServices["8 Spring Boot services"]
+        LPG["PostgreSQL"]
+        LKafka["Kafka KRaft + Schema Registry"]
+        LObj["S3-compatible object storage"]
+        LOtel["OTel Collector"]
+        LGrafana["Prometheus + Grafana + Tempo/Jaeger + Loki"]
+        LProxy --> LServices
+        LServices --> LPG
+        LServices --> LKafka
+        LServices --> LObj
+        LServices --> LKeycloak
+        LServices --> LOtel
+        LOtel --> LGrafana
+    end
+
+    subgraph AWS["AWS disposable demo - aws-dev"]
+        Route53["Route 53"]
+        CF["CloudFront + WAF (full profile)"]
+        APIGW["API Gateway HTTP API"]
+        ALB["Internal ALB"]
+        ECS["ECS Fargate services"]
+        DDB["DynamoDB catalogue"]
+        RDS["RDS/Aurora PostgreSQL"]
+        S3["S3 invoice objects"]
+        SM["Secrets Manager / SSM"]
+        CW["CloudWatch + X-Ray via OTel"]
+        ECR["ECR"]
+        Route53 --> CF
+        CF --> APIGW
+        APIGW --> ALB
+        ALB --> ECS
+        ECS --> DDB
+        ECS --> RDS
+        ECS --> S3
+        ECS --> SM
+        ECS --> CW
+        ECR --> ECS
+    end
+
+    subgraph CDK["AWS CDK isolated lab - aws-cdk-lab"]
+        CDKVPC["CDK VPC"]
+        CDKECR["CDK ECR"]
+        CDKECS["CDK ECS catalogue service"]
+        CDKALB["CDK ALB"]
+        CDKDDB["CDK DynamoDB"]
+        CDKVPC --> CDKECS
+        CDKALB --> CDKECS
+        CDKECS --> CDKDDB
+        CDKECR --> CDKECS
+    end
+
+    subgraph Shared["Shared external services"]
+        Confluent["Confluent Cloud - time-boxed managed labs"]
+        IdP["Managed OIDC IdP"]
+        Pay["Payment provider sandbox"]
+        Mail["Email / SMS provider"]
+    end
+
+    Dev --> Local
+    Ops --> AWS
+    Ops --> CDK
+    ECS --> Confluent
+    ECS --> IdP
+    ECS --> Pay
+    ECS --> Mail
+    LServices --> Confluent
+    LServices --> Pay
+    LServices --> Mail
+
+    TF["Terraform - primary IaC"] -.-> AWS
+    CDKTool["AWS CDK v2 - isolated lab"] -.-> CDK

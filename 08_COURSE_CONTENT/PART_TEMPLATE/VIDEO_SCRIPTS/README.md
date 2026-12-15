@@ -1,0 +1,1 @@
+Create one Markdown file per lecture ID. Separate spoken narration, on-screen action, terminal action, code action, expected output, pause/checkpoint, troubleshooting and transition. Include complete spoken sentences, not outline-only notes.

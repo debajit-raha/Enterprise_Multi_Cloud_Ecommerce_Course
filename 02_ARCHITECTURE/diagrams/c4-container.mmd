@@ -1,0 +1,46 @@
+C4Container
+    title Container Diagram - Application Services (PROPOSED)
+
+    Person(shopper, "Shopper", "Browses and orders")
+    Person(staff, "Staff", "Catalogue, finance, audit and operations")
+
+    System_Boundary(edge, "Edge") {
+        Container(cdn, "CDN + WAF", "Managed edge", "TLS, caching, filtering, rate limiting")
+        Container(api, "API Gateway", "Managed HTTP API", "Routing, JWT validation, throttling")
+        Container(alb, "Internal ALB", "Managed load balancer", "Private routing to services")
+    }
+
+    System_Boundary(app, "Application Services") {
+        Container(catalog, "catalog-service", "Java / Spring Boot", "Product aggregate and SKU ownership")
+        Container(order, "order-service", "Java / Spring Boot", "Order aggregate and checkout saga")
+        Container(inventory, "inventory-service", "Java / Spring Boot", "Stock and reservation ownership")
+        Container(payment, "payment-service", "Java / Spring Boot", "Payment state and provider adapter")
+        Container(invoice, "invoice-service", "Java / Spring Boot", "Invoice metadata and document workflow")
+        Container(audit, "audit-service", "Java / Spring Boot", "Append-only audit records and query API")
+        Container(notification, "notification-service", "Java / Spring Boot", "Delivery attempts and retries")
+        Container(analytics, "analytics-service", "Java / Spring Boot", "Sales and order projections")
+    }
+
+    System_Ext(idp, "OIDC Identity Provider", "Tokens and user identity")
+    System_Ext(paymentProvider, "Payment Provider Sandbox", "Authorization, capture, refund")
+
+    Rel(shopper, cdn, "Uses", "HTTPS")
+    Rel(staff, cdn, "Uses", "HTTPS")
+    Rel(cdn, api, "Forwards", "HTTPS")
+    Rel(api, idp, "", "JWKS")
+    Rel(api, alb, "Private integration", "VPC Link")
+    Rel(alb, catalog, "", "HTTP")
+    Rel(alb, order, "", "HTTP")
+    Rel(alb, inventory, "", "HTTP")
+    Rel(alb, payment, "", "HTTP")
+    Rel(alb, invoice, "", "HTTP")
+    Rel(alb, audit, "", "HTTP")
+    Rel(alb, notification, "", "HTTP")
+    Rel(alb, analytics, "", "HTTP")
+
+    Rel(order, inventory, "reserve/release", "REST")
+    Rel(order, payment, "authorize/refund", "REST")
+    Rel(invoice, order, "order ref", "REST")
+    Rel(payment, paymentProvider, "", "HTTPS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="2")

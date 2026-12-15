@@ -1,0 +1,26 @@
+C4Context
+    title System Context - Enterprise E-commerce Platform (PROPOSED)
+
+    Person(shopper, "Shopper", "Browses the catalogue, places orders, downloads own invoices")
+    Person(staff, "Staff", "Catalogue administrators, finance clerks and auditors")
+    Person(ops, "Operations / SRE", "Deploys, observes, diagnoses and tears down environments")
+
+    System(ecommerce, "E-commerce Platform", "Catalogue, ordering, inventory, payments, invoices, audit, notifications and analytics")
+
+    System_Ext(idp, "OIDC Identity Provider", "Authenticates users and issues scoped JWT access tokens")
+    System_Ext(paymentProvider, "Payment Provider Sandbox", "Authorizes, captures and refunds payments; hosts card entry")
+    System_Ext(messaging, "Email / SMS Provider", "Delivers notifications to synthetic contacts")
+    System_Ext(kafka, "Kafka / Confluent", "Durable event log for domain events")
+    System_Ext(cloud, "Cloud Provider Services", "Compute, storage, database, network and telemetry")
+
+    Rel(shopper, ecommerce, "Browses and orders", "HTTPS")
+    Rel(staff, ecommerce, "", "HTTPS")
+    Rel(ops, ecommerce, "Operates", "HTTPS / CLI")
+
+    Rel(ecommerce, idp, "Validates", "OIDC / JWT")
+    Rel(ecommerce, paymentProvider, "", "HTTPS API")
+    Rel(ecommerce, messaging, "Notifies", "HTTPS API")
+    Rel(ecommerce, kafka, "Publishes", "Kafka protocol")
+    Rel(ecommerce, cloud, "Runs on", "Cloud APIs")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

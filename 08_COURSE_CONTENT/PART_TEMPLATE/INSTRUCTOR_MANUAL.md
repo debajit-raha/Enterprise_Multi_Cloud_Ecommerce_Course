@@ -1,0 +1,3 @@
+# Instructor Manual — Part XX
+
+For each lecture, include: purpose, prerequisite check, story, technical mapping, terminology, architecture explanation, exact implementation steps, full code references, updated new file trees and file strutures, code must have full file path,complete commands, expected outputs, troubleshooting, security/cost implications, test evidence, exercise, answer key and transition. rememeber one source of truth with previous and next part in proper flow any code correction or chnages should also rectify here and exact what lines to be inserted in existing file but new changes, what lines to be replaced.

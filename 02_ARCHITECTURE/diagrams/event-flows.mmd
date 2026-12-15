@@ -1,0 +1,58 @@
+flowchart LR
+    subgraph Producers["Producers"]
+        C["catalog-service"]
+        O["order-service"]
+        I["inventory-service"]
+        P["payment-service"]
+        V["invoice-service"]
+        N["notification-service"]
+    end
+
+    subgraph Topics["Kafka Topics"]
+        TC[("ecom.catalog.v1")]
+        TO[("ecom.orders.v1")]
+        TI[("ecom.inventory.v1")]
+        TP[("ecom.payments.v1")]
+        TV[("ecom.invoices.v1")]
+        TN[("ecom.notifications.v1")]
+        TA[("ecom.analytics.v1")]
+    end
+
+    subgraph Consumers["Consumers"]
+        A["audit-service"]
+        NT["notification-service"]
+        S["analytics-service"]
+    end
+
+    C -->|"product.created / updated / archived"| TC
+    O -->|"order.placed / confirmed / cancelled / failed"| TO
+    I -->|"stock.reserved / released / adjusted"| TI
+    P -->|"payment.authorized / captured / failed / refunded"| TP
+    V -->|"invoice.upload_requested / processed / failed"| TV
+    N -->|"notification.sent / failed"| TN
+    S -->|"sales.aggregated"| TA
+
+    TC --> A
+    TO --> A
+    TI --> A
+    TP --> A
+    TV --> A
+    TN --> A
+    TA --> A
+
+    TO --> NT
+    TP --> NT
+    TV --> NT
+
+    TC --> S
+    TO --> S
+    TI --> S
+    TP --> S
+    TV --> S
+
+    O -.->|"sync: reserve / release"| I
+    O -.->|"sync: authorize / capture / refund"| P
+    V -.->|"sync: order reference"| O
+
+    classDef sync stroke-dasharray: 5 5
+    linkStyle 0,1,2,3,4,5,6 stroke-width:2px

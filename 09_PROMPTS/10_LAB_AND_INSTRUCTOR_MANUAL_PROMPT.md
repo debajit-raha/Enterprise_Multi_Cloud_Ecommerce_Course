@@ -1,0 +1,3 @@
+# Prompt 10 — Practical Lab and Instructor Manual
+
+Generate materials for one approved lecture ID only, from implemented code and verified evidence. Use easy spoken English, an everyday story, explicit technical mapping and analogy limits, glossary, exact installation/navigation/click paths, working directory, full commands and flags, complete code, file diffs, expected outputs, troubleshooting, security/cost/cleanup, exercise, answer key and transition. Separate narration from screen/terminal actions. Link exact source files, ADRs, compatibility records, labs and evidence. Mark missing items honestly; do not fabricate.
