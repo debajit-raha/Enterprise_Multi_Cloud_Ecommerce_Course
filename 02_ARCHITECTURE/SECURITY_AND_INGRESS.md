@@ -60,7 +60,7 @@ fidelity must be stated in the lab, not hidden.
 
 ```text
 Client
-  → Local reverse proxy (candidate: Traefik; final choice in COMP-01)
+  → Local reverse proxy (Traefik; version verified in COMP-01)
   → Service containers
 ```
 
@@ -84,7 +84,7 @@ enough that path and header behaviour is testable.
 - The platform does **not** implement its own identity provider.
 - Every service is an OAuth2 resource server that validates JWT access tokens.
 - Local development uses Keycloak with a committed realm export containing synthetic users only.
-- AWS cloud demo uses a managed OIDC-compatible IdP. Amazon Cognito is the leading candidate;
+- AWS cloud demo uses Amazon Cognito (selected OIDC provider, verified in COMP-01);
   the exact product and configuration must be verified in COMP-01.
 - Azure and GCP tracks use their native identity services where they map cleanly, but the
   application contract remains OIDC/JWT.
@@ -135,6 +135,10 @@ enough that path and header behaviour is testable.
 4. Internal endpoints require a service identity and are not reachable from the public edge.
 5. Deny by default. A missing scope is a `403`, not a silent allow.
 6. Administrative actions record the actor reference in the audit trail.
+7. East-west calls resolve healthy instances through Consul DNS. Consul intentions restrict which
+   service may call which; the mesh profile adds mTLS. See `PLATFORM_COMPONENTS.md` §3.
+8. Service identities are separate from user tokens. A service must not forward a user token to
+   another service as its own workload identity.
 
 ## 5. Payment and PCI boundary
 
@@ -225,12 +229,20 @@ work package with abuse cases, data-flow diagrams and a risk register.
 - Audit records retain actor references and reason codes, not document content.
 - Data retention is defined in `DATA_OWNERSHIP.md` and enforced by lifecycle jobs.
 
-## 11. Open decisions
+## 11. Open decisions — resolved proposals
 
-1. Cloud IdP product for AWS (Cognito candidate), Azure and GCP.
-2. Whether service-to-service mTLS is required in v1 or deferred to the zero-trust lab.
-3. Whether WAF is included in the first cloud demo or only in the full profile.
-4. Whether a malware scanner is implemented in v1 or documented as an extension point.
-5. Exact token lifetimes, clock skew and key rotation periods.
-6. Whether `/internal/**` uses a separate port/listener in addition to path restrictions.
-7. Whether the local reverse proxy is Traefik, nginx or another pinned product.
+1. AWS IdP: Amazon Cognito (verify scopes/client credentials in COMP-01); Keycloak local;
+   Azure/GCP identity comparison-only in this run.
+2. Service-to-service mTLS is deferred to the Consul mesh advanced lab; Consul intentions apply in
+   the core lab.
+3. WAF is included in the full ingress profile, which is the target for the first approved AWS
+   demo; minimal ALB-only is a cost fallback with stated fidelity loss.
+4. Malware scanner is a documented extension point in v1; size, magic-byte, checksum and quarantine
+   validation are enforced.
+5. Token lifetimes: access token 15 minutes, refresh token 8 hours, clock skew 2 minutes (proposal;
+   verify IdP support); key rotation documented in COMP-01.
+6. `/internal/**` is never routed at the public edge; path restriction is mandatory and a separate
+   listener is preferred where supported.
+7. Local reverse proxy is Traefik.
+
+These remain PROPOSED until human approval. See `OPEN_DECISIONS_RESOLUTION.md`.

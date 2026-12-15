@@ -2,7 +2,7 @@
 
 - Workspace: 2.0.0-draft
 - Application implementation: NOT_STARTED
-- Architecture: PROPOSED / NOT_APPROVED (ARCH-01 proposal package complete; human ratification pending)
+- Architecture: PROPOSED / NOT_APPROVED (ARCH-01 revision 3 complete; human ratification pending)
 - Compatibility: NOT_RESEARCHED_FOR_THIS_FRESH_BUILD
 - Local build: NOT_RUN
 - Automated tests: NOT_RUN
@@ -13,11 +13,68 @@
 
 `ARCH-01` — Fresh project architecture and scope.
 
-Status: `IN_PROGRESS`. The proposal deliverables are written. The package cannot be marked
+Status: `IN_PROGRESS`. The proposal package and revisions 2-3 are written. The package cannot be marked
 `IMPLEMENTED`, `REVIEWED` or `APPROVED` until a human records verdicts in
 `02_ARCHITECTURE/DECISION_LOG.md` and accepts/amends the ADRs.
 
-## What was completed in this turn
+## What was completed in revision 3 (2026-12-15)
+
+1. Reviewed all nine diagrams for clipping, overlap, contrast and numbered-flow accuracy; fixed
+   the shared-platform row label in diagram 03 and two guide numbering mismatches (AWS steps 5-11,
+   invoice steps 1-15). See `02_ARCHITECTURE/DIAGRAM_REVIEW.md`.
+2. Reviewed all 75 decisions and added a review recommendation and reason to each row of
+   `DECISION_LOG.md`: 51 ACCEPT, 22 AMEND, 2 DEFER, 0 REJECT. All remain PROPOSED; human verdicts
+   and approval record are blank.
+3. Resolved the 19 OPEN items into PROPOSED recommendations in `OPEN_DECISIONS_RESOLUTION.md` and
+   updated the decision register to 73 PROPOSED, 0 OPEN, 2 DEFERRED, 0 ACCEPTED.
+4. Applied the main amendments:
+   - local complete demo first; AWS account setup requested only after the local exit gate;
+   - Open Food Facts selected (ODbL database; images CC BY-SA with attribution/share-alike);
+   - Consul/Flink/Confluent/ELK staged in separate time-boxed labs;
+   - ELK local containers + Elastic Cloud in AWS; OpenSearch only if labelled as not ELK;
+   - Consul mesh is an advanced lab;
+   - Confluent Basic first managed lab, Standard later, Cluster Linking later;
+   - Stripe test-mode sandbox, no custom domain initially, GitHub Actions CI, SLOs and retention
+     approved as initial proposals;
+   - CDK lab dropped from this course run; Terraform-only.
+5. Updated ADR-0006, ADR-0007, ADR-0010, ADR-0018, ADR-0019, PLATFORM_COMPONENTS,
+   INFRASTRUCTURE_AND_CLOUD_MAPPING, LOCAL_FIRST_AND_CLOUD_DEMO, OBSERVABILITY_AND_RESILIENCE,
+   SECURITY_AND_INGRESS, REAL_DATA_AND_TEST_STRATEGY and DECISION_LOG to match the amendments.
+6. Created `08_COURSE_CONTENT/PART_01/` with 14 lecture Markdown files, PART_BRIEF, INSTRUCTOR_MANUAL,
+   RESOURCE_MAP, LECTURE_INDEX.csv and 14 rows in CONTENT_TRACEABILITY.csv. Every lecture separates
+   spoken narration, on-screen action, terminal action, code action, expected output,
+   pause/checkpoint, troubleshooting and transition. All are DRAFT — NOT RECORDING-READY.
+7. Official sources checked 2026-12-15 for the dataset licence and Confluent Basic tier; cloud
+   capabilities remain unverified.
+
+## What was completed in this revision (2026-12-15, revision 2)
+
+The user review rejected the first diagram set (clipped text, overlapping arrows, poor contrast,
+no numbered flow, no reading guide), noted missing platform components and asked for plain-English
+decision stories, real-data testing, AWS Terraform deployment design and a course lesson template.
+
+1. Added `PLATFORM_COMPONENTS.md` covering HashiCorp Consul, Apache Flink, Confluent Cloud data
+   streaming, ELK, OpenTelemetry tracing/spans and the Terraform ownership map.
+2. Added ADR-0015 (Consul), ADR-0016 (Flink), ADR-0017 (Confluent), ADR-0018 (ELK + tracing),
+   ADR-0019 (real data/evidence) and ADR-0020 (diagram/decision-story standard).
+3. Added `DECISION_STORIES.md` with 15 plain-English analogies, the decision, trade-offs and a
+   class question per story.
+4. Rebuilt the diagram set as nine focused, numbered, high-contrast diagrams with frontmatter
+   titles and accessibility descriptions. Archived the five v1 diagrams under
+   `diagrams/archive-v1/`.
+5. Added `DIAGRAM_GUIDE.md` explaining every diagram step by step, including what each diagram
+   omits and the decision it supports.
+6. Added `REAL_DATA_AND_TEST_STRATEGY.md`: real services, licensed real-world dataset, synthetic
+   identities and provider sandbox payments as labelled safety exceptions, and staged AWS labs.
+7. Added `08_COURSE_CONTENT/PART_TEMPLATE/DESIGN_DECISION_LESSON_TEMPLATE.md` and a worked
+   checkout example for Instructables-style course content.
+8. Updated `SERVICE_BOUNDARIES.md`, `DATA_OWNERSHIP.md`, `API_AND_EVENT_INVENTORY.md`,
+   `LOCAL_FIRST_AND_CLOUD_DEMO.md`, `OBSERVABILITY_AND_RESILIENCE.md` and
+   `INFRASTRUCTURE_AND_CLOUD_MAPPING.md` so Flink, Consul, ELK and Terraform ownership are
+   consistent across documents.
+9. Updated `DECISION_LOG.md` to 75 decisions (54 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED).
+
+## Original ARCH-01 package (revision 1)
 
 1. Business capabilities, actors and journeys J1-J10 — `SYSTEM_CONTEXT_AND_JOURNEYS.md`.
 2. Bounded contexts and eight justified service boundaries, plus explicit non-services —
@@ -38,52 +95,66 @@ Status: `IN_PROGRESS`. The proposal deliverables are written. The package cannot
     `PQC_AND_CRYPTO_AGILITY.md`, ADR-0012.
 12. Local-first and disposable cloud demo — `LOCAL_FIRST_AND_CLOUD_DEMO.md`, ADR-0013.
 13. Build/repository topology — ADR-0014.
-14. Decision register — `DECISION_LOG.md` (66 decisions: 45 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED).
-15. Five Mermaid diagrams rendered to SVG/PNG — `diagrams/` (render check passed; auto-layout is dense).
+14. Decision register — `DECISION_LOG.md`.
+15. Five v1 Mermaid diagrams — archived after review rejection.
 
 ## Decisions completed (proposed, not approved)
 
 The full recommendation set is in `02_ARCHITECTURE/DECISION_LOG.md`. The major ones:
 
 - Eight services with one writer per aggregate; no cart/pricing/search/shipping/identity service.
-- DynamoDB for catalogue; PostgreSQL for transactional services, audit, notification and analytics.
+- DynamoDB for catalogue; PostgreSQL for transactional services, audit, notification and
+  analytics read models.
 - Synchronous calls only for checkout steps and invoice order-reference validation; events for all
   side effects.
 - Orchestrated checkout saga with compensation.
 - Transactional outbox, at-least-once delivery, idempotent consumers, DLQ and replay.
 - OIDC identity, scoped JWT authorization, no card data and no PCI claim.
 - Full and minimal ingress profiles; minimal is allowed only for a cost-constrained demo.
-- Local Kafka for development; Confluent Cloud only for time-boxed managed labs.
+- Local Kafka for development; Confluent Cloud for time-boxed managed labs.
+- Consul for discovery, health, non-secret config and intentions; ALB remains north-south.
+- Flink writes analytics read models; `analytics-service` is read-only.
+- ELK for logs; OTel traces to Tempo/Jaeger or X-Ray; metrics to Prometheus/CloudWatch.
 - Presigned invoice upload with quarantine and validation.
 - OpenTelemetry telemetry, explicit resilience patterns and SLO targets (targets not measured).
-- Terraform owns shared environments; CDK owns one isolated lab stack.
+- Terraform owns every platform cloud resource; CDK lab is dropped from this course run.
 - Portable contracts, provider-native infrastructure, independent state per cloud.
 - PQC scope with per-leg evidence labels and capability verification gates.
 - Local-first development with a disposable, budgeted cloud demo.
+- Real services and a licensed real-world dataset for integration/E2E/cloud evidence.
+- Numbered, high-contrast diagrams with a companion reading guide and decision stories.
 
-## Decisions that remain open
+## Decisions resolved as proposals (awaiting human approval)
 
-These cannot be closed by the agent alone. See `DECISION_LOG.md` section 4 and 5.
+All 19 previously OPEN items now have proposed resolutions in
+`02_ARCHITECTURE/OPEN_DECISIONS_RESOLUTION.md`; 73 decisions are PROPOSED and 2 remain DEFERRED.
 
-1. AWS account(s), region(s) and budget ceiling.
-2. Payment provider sandbox selection.
-3. Whether Azure and GCP are implemented in this run or comparison-only.
-4. Domain name, DNS ownership and certificate approach.
-5. CI platform and repository hosting (GitHub Actions assumed).
-6. Full vs minimal ingress profile for the first cloud demo.
-7. SLO target approval.
-8. Data retention approval.
-9. Single synthetic tenant vs tenant isolation.
-10. Web SPA vs API-only first client.
-11. Confluent Cloud tier/cluster type and whether it is used in the first cloud demo.
-12. AWS managed OIDC provider choice (Cognito candidate).
-13. Local observability stack and local object-storage product.
-14. Local PostgreSQL topology (one instance with separate databases vs one per service).
-15. Malware scanner in v1 vs documented extension point.
-16. Catalogue outbox publication via DynamoDB Streams vs poller.
-17. JSON Schema tooling and Schema Registry compatibility support.
-18. Build-topology proof (included build/convention plugins).
-19. PQC cloud capability verification (all PQC-C1..C12 are NOT_VERIFIED).
+1. Delivery: complete local demo first; AWS account setup requested only after local exit gate.
+2. AWS when reached: dedicated training account, proposed `us-east-1`, USD 150/month cap with
+   50/80/100% alerts and expiry tags.
+3. Dataset: Open Food Facts (ODbL database; images CC BY-SA with attribution and share-alike).
+4. Labs: Consul, Flink, Confluent and ELK run in separate time-boxed labs; local full profile
+   includes them.
+5. ELK: local containers and Elastic Cloud in AWS; OpenSearch only if labelled as not ELK.
+6. Consul mesh: advanced lab; discovery, KV and intentions are core.
+7. Confluent: Basic cluster for first managed lab; Standard later; Cluster Linking later; not in
+   first minimal demo.
+8. Payment: Stripe test-mode sandbox with hosted card entry.
+9. Domain: no custom domain initially; generated AWS DNS; Route 53/ACM later.
+10. CI: GitHub Actions with manual environment approval.
+11. SLOs and retention: approved as initial proposals; measure before claiming achieved.
+12. Client: minimal React + Vite + TypeScript SPA as static client.
+13. Identity: Cognito for AWS; Keycloak local.
+14. Azure/GCP: comparison-only in this run.
+15. Local stack: Traefik, MinIO, one PostgreSQL container with eight databases/roles, ELK opt-in.
+16. Malware scanner: extension point only in v1.
+17. Catalogue outbox: DynamoDB Streams with idempotent consumer.
+18. CDK lab: dropped from this run; Terraform-only.
+19. PQC cloud capabilities remain NOT_VERIFIED until COMP-01 evidence.
+20. Dataset licence, image attribution and Manifest are recorded in the resolution document and
+    must be verified with a checksum in COMP-01.
+
+These remain PROPOSED until the human verdict and approval record are filled.
 
 ## Verification status
 
@@ -93,13 +164,30 @@ These cannot be closed by the agent alone. See `DECISION_LOG.md` section 4 and 5
 | Blueprint read | Extracted from DOCX; 1,500 lines read |
 | Version snapshot verified | NO — all versions are blueprint claims |
 | Cloud capabilities verified | NO — all cloud capability claims are unverified |
-| Mermaid diagrams rendered | YES — five diagrams rendered to SVG/PNG on 2026-12-15 |
+| Mermaid diagrams rendered | YES — nine diagrams rendered to SVG/PNG on 2026-12-15 |
+| Diagram agent readability review | YES — `DIAGRAM_REVIEW.md`; human approval still pending |
+| Part 01 lecture Markdown files | YES — 14 files, DRAFT — NOT RECORDING-READY |
+| Diagram/template human approval | NO |
 | Build executed | NO |
 | Tests executed | NO |
+| Real dataset selected | PROPOSED — Open Food Facts; licence sources checked 2026-12-15; manifest pending COMP-01 |
 | Cloud deployed | NO |
 | Cloud destroyed | NO |
 
-## Commands actually executed this turn
+## Commands actually executed
+
+Revision 2:
+
+```text
+mmdc -i 02_ARCHITECTURE/diagrams/<diagram>.mmd -o 02_ARCHITECTURE/diagrams/<diagram>.png -w 2200 -b '#FFFFFF' -s 2
+mmdc -i 02_ARCHITECTURE/diagrams/<diagram>.mmd -o 02_ARCHITECTURE/diagrams/<diagram>.svg -b '#FFFFFF'
+python3 <inline script>  # inspect/edit Mermaid source for layout corrections
+git status --short
+git log --oneline -3
+find 02_ARCHITECTURE -maxdepth 2 -type f | sort
+```
+
+Revision 1:
 
 ```text
 textutil -convert txt -stdout 01_COURSE_BLUEPRINT/Enterprise_Multi_Cloud_Ecommerce_Course_Master_Blueprint.docx > /tmp/blueprint.txt
@@ -109,32 +197,26 @@ git status --short
 git log --oneline -5
 cat <workspace scaffold files>
 grep -c '^| D-' 02_ARCHITECTURE/DECISION_LOG.md
-grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| PROPOSED |'
-grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| OPEN |'
-grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| DEFERRED |'
-mmdc -i 02_ARCHITECTURE/diagrams/c4-context.mmd -o 02_ARCHITECTURE/diagrams/c4-context.svg
-mmdc -i 02_ARCHITECTURE/diagrams/c4-container.mmd -o 02_ARCHITECTURE/diagrams/c4-container.svg
-mmdc -i 02_ARCHITECTURE/diagrams/data-container-view.mmd -o 02_ARCHITECTURE/diagrams/data-container-view.svg
-mmdc -i 02_ARCHITECTURE/diagrams/event-flows.mmd -o 02_ARCHITECTURE/diagrams/event-flows.svg
-mmdc -i 02_ARCHITECTURE/diagrams/deployment-local-aws.mmd -o 02_ARCHITECTURE/diagrams/deployment-local-aws.svg
-mmdc -i 02_ARCHITECTURE/diagrams/<name>.mmd -o 02_ARCHITECTURE/diagrams/<name>.png -w <width>
 ```
 
-Exit codes: all succeeded. The Mermaid CLI render check passed for five diagrams. No build, test,
-scan, deploy or teardown command was run. No cloud credential was used. No old application source
-was opened.
+No build, test, scan, deploy or teardown command was run. No cloud credential was used. No old
+application source was opened. No application code was written.
 
 ## Next action
 
-1. Human review of `02_ARCHITECTURE/ARTIFACT_INDEX.md`, `DECISION_LOG.md` and the ADRs.
-2. Record `ACCEPT` / `AMEND` / `REJECT` / `DEFER` verdicts.
-3. If accepted, change ADR statuses to `ACCEPTED` and mark `ARCH-01` `IMPLEMENTED` (then `REVIEWED`
-   only after an independent review).
-4. Only then start `COMP-01` via `09_PROMPTS/02_COMPATIBILITY_RESEARCH_PROMPT.md`.
+1. Human review of `ARTIFACT_INDEX.md`, `DECISION_LOG.md`, `OPEN_DECISIONS_RESOLUTION.md`,
+   `DIAGRAM_REVIEW.md`, the nine diagrams, ADR-0001 … ADR-0020 and `08_COURSE_CONTENT/PART_01/`.
+2. Record `ACCEPT` / `AMEND` / `REJECT` / `DEFER` verdicts for all 75 decisions.
+3. Supply the missing budget, account, region, dataset licence and component-staging choices.
+4. If accepted, change ADR statuses to `ACCEPTED` and mark `ARCH-01` `IMPLEMENTED` (then `REVIEWED`
+   only after independent review).
+5. Only then start `COMP-01` via `09_PROMPTS/02_COMPATIBILITY_RESEARCH_PROMPT.md`.
 
 ## Turn log
 
 | Date | Work package | Result | Files changed | Evidence | Next package |
 |---|---|---|---|---|---|
 | 2026-12-15 | Workspace reset | Fresh workspace created; no app code generated | Workspace v2.0 | ZIP manifest | WP-00 |
-| 2026-12-15 | ARCH-01 | Proposal package written; five diagrams rendered; no code, no deploy, no app tests | `02_ARCHITECTURE/` (see `ARTIFACT_INDEX.md`); governance updates | `E-ARCH01-01` diagram render | ARCH-01 human ratification |
+| 2026-12-15 | ARCH-01 rev 1 | Proposal package written; no code, no deploy, no app tests | `02_ARCHITECTURE/` | `E-ARCH01-01` diagram render | User review |
+| 2026-12-15 | ARCH-01 rev 2 | Platform components, stories, guide, real-data policy, lesson template, nine rebuilt diagrams; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `08_COURSE_CONTENT/PART_TEMPLATE/`, governance | `E-ARCH01-02` diagram render | User review |
+| 2026-12-15 | ARCH-01 rev 3 | Decision review, open resolutions, diagram review, Part 01 14 lecture scripts; no code, no deploy, no app tests | `02_ARCHITECTURE/`, `00_GOVERNANCE/`, `08_COURSE_CONTENT/PART_01/`, `07_TEST_EVIDENCE/` | `E-ARCH01-03` diagram review | ARCH-01 human ratification |

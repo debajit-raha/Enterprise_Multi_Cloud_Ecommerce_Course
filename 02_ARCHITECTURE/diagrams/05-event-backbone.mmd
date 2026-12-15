@@ -42,12 +42,12 @@ flowchart LR
     NOTIF["<b>notification-service</b><br/>send order, payment,<br/>invoice messages"]
     QUERY["<b>analytics-service</b><br/>read-only query API"]
 
-    CAT -->|"1"| BUS
-    ORD -->|"1"| BUS
-    INV -->|"1"| BUS
-    PAY -->|"1"| BUS
-    BILL -->|"1"| BUS
-    NOTE -->|"1"| BUS
+    CAT -->|"1. publish"| BUS
+    ORD --> BUS
+    INV --> BUS
+    PAY --> BUS
+    BILL --> BUS
+    NOTE --> BUS
     BUS -->|"2"| AUD
     BUS -->|"3"| FLINK
     BUS -->|"4"| NOTIF

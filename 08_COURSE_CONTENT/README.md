@@ -12,3 +12,16 @@ This is the instructor's home. Each Part has:
 - `REVIEW_AND_RELEASE.md`
 
 The Part documents link to the actual application, infrastructure and evidence. The spoken script must still include every action needed to teach. Do not mark a script recording-ready when prerequisites or evidence are missing.
+
+## Design-decision lesson template
+
+Use `PART_TEMPLATE/DESIGN_DECISION_LESSON_TEMPLATE.md` for any lecture that teaches an architecture
+decision. See `PART_TEMPLATE/EXAMPLE_CHECKOUT_DECISION_LESSON.md` for a worked example. It maps
+each lesson to a decision ID, ADR, numbered diagram, real-data demonstration and evidence ID.
+
+
+## Completed lecture set
+
+- `PART_01/` contains the 14 authored lecture Markdown scripts for Part 01, with `PART_BRIEF.md`, `INSTRUCTOR_MANUAL.md`, `RESOURCE_MAP.md`, `LECTURE_INDEX.csv` and one file per lecture ID under `PART_01/lectures/`.
+- Every script separates spoken narration, on-screen action, terminal action, code action, expected output, pause/checkpoint, troubleshooting and transition.
+- All Part 01 lectures are `DRAFT — NOT RECORDING-READY` until a human reviews the files and the architecture baseline is approved.

@@ -48,12 +48,17 @@ cannot prove a cloud integration with a stub and call the stub real.
    services selected for the lab.
 2. Business data comes from a real-world, licensed dataset with a recorded source URL, license,
    retrieval date, version and checksum.
-3. Candidate datasets must be reviewed in COMP-01 before use. Examples to evaluate include
-   public product catalogues and real retail transaction datasets; no candidate is approved until
-   its license and PII content are verified.
+3. **Selected dataset: Open Food Facts product snapshot.** The database is under the Open Database
+   License (ODbL); images are under Creative Commons Attribution-ShareAlike (CC BY-SA). Source
+   pages checked 2026-12-15: `https://world.openfoodfacts.org/terms-of-use` and
+   `https://world.openfoodfacts.org/data`. The course must show attribution and licence notice,
+   and adapted images must follow share-alike. A dated snapshot, source URL, licence, image
+   notices and SHA-256 checksum are recorded in COMP-01 before use; any PII found is minimised or
+   the dataset is rejected.
 4. Customer identities, email addresses and phone numbers are synthetic. This is a safety
    exception, not conceptual business data.
-5. Payments use the provider's sandbox and provider-issued test cards only. No real card data.
+5. Payments use the Stripe test-mode sandbox and provider-issued test cards only. No real card
+   data. The adapter boundary allows another provider later.
 6. Unit tests may use in-memory test doubles for pure logic, but those tests are labelled `UNIT`
    and can never be cited as integration, deployment or performance evidence.
 7. Database rows inserted directly for test setup are allowed only when the test is explicitly a
@@ -145,5 +150,6 @@ Mitigations:
 
 - Workspace: `REAL_DATA_AND_TEST_STRATEGY.md`, `DELIVERY_AND_EVIDENCE_STANDARD.md`.
 - Blueprint Part 26 (testing), Part 27 (performance/chaos), Part 32 (FinOps).
-- Dataset licenses and PII status are **not verified here**. Each candidate must be recorded with
-  an official source and access date in COMP-01 before use.
+- Open Food Facts terms and data pages were checked on 2026-12-15 (ODbL database; images CC BY-SA).
+  The dated snapshot manifest, checksum, PII scan and attribution notice are still required in
+  COMP-01 before use.

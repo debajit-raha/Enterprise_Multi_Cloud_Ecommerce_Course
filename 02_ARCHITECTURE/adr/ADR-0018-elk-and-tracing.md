@@ -46,16 +46,18 @@ logs into an audit trail, leaking PII, or claiming that one dashboard proves cor
 
 1. Applications emit structured JSON logs to stdout and OpenTelemetry traces/metrics via OTLP.
 2. Logs are shipped by Fluent Bit or Logstash to Elasticsearch and viewed in Kibana.
-3. Traces go to Tempo or Jaeger locally; X-Ray or Tempo in AWS. Elastic APM is a documented
+3. Traces go to Tempo locally; CloudWatch/X-Ray in the first AWS lab. Elastic APM is a documented
    alternative.
 4. Metrics go to Prometheus locally; CloudWatch or managed Prometheus in AWS.
-5. W3C `traceparent` is propagated over HTTP and Kafka headers.
-6. Span names are low-cardinality; no PII, tokens, card data or presigned URLs in attributes.
-7. Kibana index patterns include `traceId`, `spanId`, `correlationId`, `service`, `env` and
+5. The AWS ELK lab uses **Elastic Cloud (managed)**; ECK on EKS is a deferred alternative. Amazon
+   OpenSearch is not ELK and may be used only as a clearly labelled cost alternative.
+6. W3C `traceparent` is propagated over HTTP and Kafka headers.
+7. Span names are low-cardinality; no PII, tokens, card data or presigned URLs in attributes.
+8. Kibana index patterns include `traceId`, `spanId`, `correlationId`, `service`, `env` and
    `version`.
-8. Retention is explicit per signal; logs and traces are not kept forever.
-9. ELK is an opt-in observability profile because of its memory cost.
-10. Audit records remain in `audit-service`; ELK is not the audit trail.
+9. Retention is explicit per signal; logs and traces are not kept forever.
+10. ELK is an opt-in observability profile because of its memory cost.
+11. Audit records remain in `audit-service`; ELK is not the audit trail.
 
 ## Why this decision
 

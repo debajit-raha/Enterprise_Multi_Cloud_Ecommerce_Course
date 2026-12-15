@@ -105,7 +105,7 @@ Mitigations:
 
 - Each service gets its own ECS service, task role, log group and target group.
 - Data stores are created per service; teardown must remove all of them and verify residuals.
-- The CDK lab deploys only the catalogue service to keep the isolation boundary simple.
+- The optional CDK appendix (excluded from this run) would deploy only the catalogue service; no CDK work package exists in this course run.
 
 ## Testing and evidence required
 

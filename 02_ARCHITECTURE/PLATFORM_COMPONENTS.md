@@ -217,13 +217,13 @@ file. State contains resource identifiers and must be encrypted and access-contr
 
 ### Local and AWS shape
 
-| Concern | Local | AWS proposal |
+| Concern | Local | AWS selected proposal |
 |---|---|---|
-| Elasticsearch | Single-node container, disposable | Elastic Cloud (managed) or ECK on EKS |
+| Elasticsearch | Single-node container, disposable | Elastic Cloud (managed); ECK on EKS deferred |
 | Logstash/Fluent Bit | Container sidecar or compose service | Fluent Bit daemon/task or Logstash |
-| Kibana | Container | Kibana in Elastic Cloud or ECK |
+| Kibana | Container | Kibana in Elastic Cloud |
 | Storage | Local volume, capped | Index lifecycle policy and tiered storage |
-| Terraform | Compose for local | Elastic Cloud provider or ECK Helm release via Terraform |
+| Terraform | Compose for local | Elastic Cloud provider where supported |
 
 **Important distinction:** Amazon OpenSearch Service is **not** ELK. It is a fork with different
 licensing, APIs and features. If the course uses OpenSearch to save cost, the lesson must say so
@@ -300,8 +300,8 @@ can change without rewriting business code. The exact AWS path is verified in CO
 
 ## 8. Terraform ownership map
 
-All platform cloud resources are Terraform-owned. The isolated CDK lab is the only exception, and
-it owns no platform resource used by the main environment.
+All platform cloud resources are Terraform-owned. The CDK lab is excluded from this course run;
+if reinstated later it must be a separate, fully isolated appendix with its own ADR.
 
 ```text
 terraform/
@@ -319,7 +319,6 @@ terraform/
 ├── envs/
 │   ├── aws-dev/               # full or minimal profile
 │   ├── aws-streaming-lab/     # Confluent + Flink + ELK, time-boxed
-│   └── aws-cdk-lab/           # deliberately empty; CDK owns this stack
 └── policies/                  # plan checks, tags, forbidden resources
 ```
 
@@ -331,6 +330,24 @@ Rules:
 4. Every resource carries `env`, `owner`, `purpose`, `expiry`, `iac-owner` and `data-class`.
 5. Destroy is environment-scoped and followed by a residual check.
 6. Confluent and Elastic Cloud credentials are injected at runtime; no secrets in state or Git.
+
+Local `docker compose` is developer tooling, not a cloud IaC claim. Every AWS/Azure/GCP platform
+resource is Terraform-owned; no console-created platform resource is allowed.
+
+### Deployment order (proposal, not executed)
+
+1. Bootstrap remote state, lock, KMS and CI role.
+2. Apply network and security groups.
+3. Apply data stores, backup policies and object storage.
+4. Apply Confluent environment, cluster, topics, ACLs and schemas.
+5. Apply Consul servers, storage, DNS forwarding and intentions.
+6. Apply ECR, ECS services, ALB, edge routing and IAM.
+7. Apply Flink application, checkpoints and sink permissions.
+8. Apply OTel Collector, Prometheus/Grafana, Tempo and ELK.
+9. Load the pinned real dataset and run smoke tests.
+10. Capture evidence, then destroy in reverse order and run the residual check.
+
+No step in this sequence has been executed. It is the acceptance plan for later work packages.
 
 ## 9. Cost and operational reality
 
@@ -379,19 +396,16 @@ No item is `VERIFIED` without a URL, access date and reproduction step in `10_RE
 Proposed:
 
 - Consul is the discovery/config/intentions layer; ALB remains north-south ingress.
+- Consul mesh is an advanced lab, not a first-slice dependency.
 - Flink owns analytics projections; `analytics-service` reads them.
-- Confluent Cloud is the managed streaming track; local Kafka remains the default.
-- ELK is the log/search stack; traces use OTel + Tempo/Jaeger/X-Ray; metrics use Prometheus or
-  CloudWatch.
-- All platform cloud resources are Terraform-owned; the CDK lab is isolated and optional.
+- Confluent Cloud is the managed streaming track; local Kafka remains the default. First managed
+  lab uses a Basic cluster; Standard later; Cluster Linking later.
+- ELK is the log/search stack: local containers and Elastic Cloud in AWS.
+- Traces: Tempo locally, CloudWatch/X-Ray in the first AWS lab.
+- All platform cloud resources are Terraform-owned; CDK lab is dropped from this run.
+- First demo is local complete; AWS account setup is requested only after the local exit gate.
 
-Open:
-
-- Exact AWS region and budget ceiling.
-- Whether the first AWS demo includes Consul, Flink, Confluent and ELK together, or stages them
-  across separate time-boxed labs.
-- Whether ELK is Elastic Cloud, ECK on EKS, or an OpenSearch alternative clearly labelled as not
-  ELK.
-- Whether Consul mesh is in the core lab or an advanced lab.
-- Whether Flink is self-managed or managed, and which connector versions are supported.
-- Whether the course uses Confluent Cloud Flink or a separate Flink runtime.
+Resolved proposals are recorded in `OPEN_DECISIONS_RESOLUTION.md`. The remaining items still
+require COMP-01 verification: exact Terraform provider resources, managed Flink service name,
+Consul-on-ECS integration, Elastic Cloud provider support and current prices. None of these is
+verified yet.

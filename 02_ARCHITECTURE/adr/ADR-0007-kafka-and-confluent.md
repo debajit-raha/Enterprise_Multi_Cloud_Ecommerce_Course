@@ -39,12 +39,19 @@ platform needs a clear rule for when each is used, without pretending they are i
 2. **Integration tests:** real local Kafka via Testcontainers or the compose stack; no mock-only
    Kafka tests for integration claims.
 3. **Managed labs:** Confluent Cloud, time-boxed, with explicit approval of organization,
-   environment, cluster type, region, budget and teardown date.
-4. **Comparison lab:** Confluent Platform self-managed, later, if the budget and time allow.
-5. **Not the default:** AWS MSK, Kinesis, SQS/SNS/EventBridge for the domain event backbone. Those
+   environment, cluster type, region, budget and teardown date. The **first managed lab uses a
+   Basic cluster** (development/testing) with ACLs, connectors, Stream Governance, Stream Catalog
+   and Stream Lineage; it does not provide RBAC resource roles. **Standard** is used for a later
+   production-like lab. **Enterprise/Dedicated** are deferred to a Cluster Linking or private
+   networking lab. Official reference checked 2026-12-15:
+   `https://docs.confluent.io/cloud/current/clusters/cluster-types.html`.
+4. **First minimal local/AWS demo:** no Confluent Cloud bill; local Kafka is used. Confluent Cloud
+   is a separate streaming lab after the local core passes.
+5. **Comparison lab:** Confluent Platform self-managed, later, if the budget and time allow.
+6. **Not the default:** AWS MSK, Kinesis, SQS/SNS/EventBridge for the domain event backbone. Those
    are taught as alternatives and used only where a lesson explicitly requires them.
-6. Topics and schemas are as code. Topic naming and partitions follow `API_AND_EVENT_INVENTORY.md`.
-7. Client identities are per service with least-privilege ACLs/RBAC.
+7. Topics and schemas are as code. Topic naming and partitions follow `API_AND_EVENT_INVENTORY.md`.
+8. Client identities are per service with least-privilege ACLs/RBAC.
 
 ## Consequences and trade-offs
 

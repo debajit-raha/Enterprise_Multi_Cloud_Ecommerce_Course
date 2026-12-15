@@ -54,13 +54,22 @@ prove that checkout works. The evidence index must say so.
 - At least one image per product for the catalogue and invoice labs, with licence metadata.
 - A small deterministic subset for CI and a larger snapshot for performance.
 
-### 3.2 Candidate datasets to verify in COMP-01
+### 3.2 Selected dataset and alternatives considered
 
-No candidate is approved yet. Licences and PII content must be checked against the official source.
+**Selected: Open Food Facts.** Official terms checked 2026-12-15:
+`https://world.openfoodfacts.org/terms-of-use` and `https://world.openfoodfacts.org/data`.
+The database is under the Open Database License (ODbL); individual contents are under the Database
+Contents License; images are under Creative Commons Attribution-ShareAlike (CC BY-SA). Attribution
+to Open Food Facts and the image licence must be displayed, and adapted images must follow
+share-alike. This is grocery product data, not fashion/electronics; the course must state that.
+
+**Why selected:** real products, barcodes, categories, ingredients and images under an open
+licence; large enough to expose messy data; reproducible dated snapshot.
+
+**Other candidates not selected for the first run (kept for comparison):**
 
 | Candidate | Useful for | Main risk to verify |
 |---|---|---|
-| Open Food Facts | Real grocery products, barcodes, images, categories | Licence and attribution; image rights; data quality |
 | Amazon Berkeley Objects (ABO) | Real product metadata and images | Research licence terms; image usage; size |
 | UCI Online Retail II | Real transactions, returns, quantities, countries | Customer identifiers and dates; licence; age of data |
 | Instacart Market Basket dataset | Real grocery baskets and reorder behaviour | Licence; user pseudonymity; no product images |
@@ -242,13 +251,17 @@ and dataset manifests. Redact account IDs, ARNs, tokens and personal data.
 - "Zero cost after destroy" without a residual check.
 - "Secure" because a scanner returned no findings.
 
-## 9. Open decisions
+## 9. Open decisions — resolved proposals
 
-1. Which dataset is approved, and under which licence.
-2. Whether the product images can be redistributed in course downloads.
-3. Whether real transaction data is needed, or a real product catalogue plus generated orders is
-   enough.
-4. Which AWS region and budget support labs L1-L6.
-5. Whether Confluent, Flink and ELK run in one lab or three staged labs.
-6. Who owns the dataset review and the PII scan.
-7. Retention for evidence artefacts and screenshots.
+1. Dataset is Open Food Facts (ODbL database; images CC BY-SA with attribution and share-alike).
+2. Images may be redistributed with the required attribution and share-alike notice.
+3. Real product data plus real orders created through the API is sufficient; no real customer
+   transactions are needed.
+4. AWS account setup is deferred until local exit; proposed region `us-east-1` and USD 150/month
+   budget cap with alerts.
+5. Confluent, Flink and ELK run in separate time-boxed labs; local full profile includes them.
+6. Dataset review and PII scan are owned by the test/data owner; the human approves the manifest.
+7. Evidence/screenshot retention follows the course privacy review; keep evidence until release
+   sign-off, redact account IDs, ARNs and personal data.
+
+These remain PROPOSED until human approval.

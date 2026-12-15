@@ -106,7 +106,7 @@ Mitigations:
 
 ## Cloud deployment and teardown impact
 
-- Ingress resources are Terraform-owned; the CDK lab has its own ALB and no shared ingress.
+- Ingress resources are Terraform-owned; the optional CDK appendix (excluded from this run) would have its own ALB and no shared ingress.
 - Destroy order matters: remove DNS/edge first, then services, then network.
 - Residual check includes WAF, API Gateway, VPC Link, ALB, target groups and certificates.
 

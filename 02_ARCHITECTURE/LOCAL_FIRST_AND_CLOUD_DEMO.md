@@ -19,19 +19,26 @@ Cloud is an opt-in deployment of the same artefacts, not the only way to run the
 claims to demonstrate a real database, broker or file workflow must run that real component
 locally, not a fake.
 
+**Delivery sequence:** Phase A is a complete local application stack with detailed testing and
+evidence. The AWS account, region and budget are requested from the human only after the local
+exit gate passes. Phase C runs separate time-boxed AWS labs (edge/catalogue, checkout, streaming,
+observability, Consul, full). No AWS account is needed for Phase A.
+
 ## 2. Local topology (proposal)
 
 ```text
 Host
-├── reverse proxy (candidate: Traefik)
+├── reverse proxy (Traefik)
 ├── Keycloak (OIDC IdP, synthetic realm)
 ├── PostgreSQL instances (one per service, or one instance with separate databases)
 ├── Kafka (KRaft mode, single broker) + Schema Registry
+├── HashiCorp Consul (discovery, health, KV, intentions)
 ├── object storage (S3-compatible local service)
+├── Flink (JobManager + TaskManager)
 ├── OTel Collector
 ├── Prometheus + Grafana
 ├── Tempo or Jaeger (traces)
-├── Loki (logs)
+├── ELK: Elasticsearch + Logstash/Fluent Bit + Kibana (logs)
 ├── MailHog or equivalent (email capture, synthetic)
 └── eight Spring Boot service containers
 ```
@@ -200,12 +207,19 @@ cost.
 protected state backend. If the state backend is missing in a new account, bootstrap it separately
 and document its small ongoing cost and recovery procedure.
 
-## 11. Open decisions
+## 11. Open decisions — resolved proposals
 
-1. Local reverse proxy product.
-2. Local object-storage product and whether it supports presigned URLs plus event notifications.
-3. One PostgreSQL instance with separate databases vs one instance per service.
-4. Whether local TLS is enabled by default.
-5. Whether `confluent-cloud` is part of the first course run.
-6. Exact budget ceiling, region and account. **User must supply.**
-7. Whether the first cloud demo uses the full or minimal ingress profile.
+All items have proposed answers in `OPEN_DECISIONS_RESOLUTION.md`; they remain PROPOSED until
+approval.
+
+1. Local reverse proxy: Traefik (pinned image; verify versions in COMP-01).
+2. Local object storage: MinIO with presigned URLs and bucket notifications; verify notification
+   target support in COMP-01.
+3. PostgreSQL: one container with eight databases and eight roles; no cross-database grants.
+4. Local TLS: enabled where tools support it; otherwise documented limitation.
+5. Confluent Cloud: not in the first local/minimal demo; separate Basic-cluster lab later.
+6. AWS account/region/budget: deferred until local exit; proposed dedicated account, `us-east-1`,
+   USD 150/month cap with alerts.
+7. First AWS demo: full ingress profile when approved; minimal ALB-only as cost fallback.
+8. Local full profile includes ELK and Flink behind opt-in profiles; `observability-lite` omits
+   ELK for low-memory machines.

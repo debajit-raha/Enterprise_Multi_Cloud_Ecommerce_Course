@@ -194,7 +194,8 @@ idempotent by object key and invoice ID; scan failure → quarantine, never `acc
 
 ## 5. Context diagram
 
-See `diagrams/c4-context.mmd`. The diagram is a proposal and has not been rendered.
+See `diagrams/01-system-context.mmd` (rendered SVG/PNG; reading guide in `DIAGRAM_GUIDE.md` §1).
+The diagram and every decision it shows remain proposals until human approval.
 
 ## 6. Assumptions and constraints
 

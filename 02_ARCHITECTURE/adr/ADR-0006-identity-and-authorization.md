@@ -35,7 +35,8 @@ and violate the course safety rules.
 
 - Delegate authentication to an OIDC provider.
 - Local: Keycloak with a committed synthetic realm.
-- AWS cloud: a managed OIDC-compatible provider; Amazon Cognito is the leading candidate, to be
+- AWS cloud: Amazon Cognito is the selected OIDC provider for AWS (user pool, scopes, client
+  credentials), to be verified in COMP-01. Keycloak remains the local provider.
   verified in COMP-01.
 - Azure/GCP: native identity services where they map cleanly; the application contract stays
   OIDC/JWT.

@@ -170,7 +170,6 @@ Every alert must have:
 
 - `local`: developer machine, disposable.
 - `aws-dev`: disposable AWS demo, synthetic data.
-- `aws-cdk-lab`: isolated CDK teaching stack, disposable.
 - `azure-dev`, `gcp-dev`: later, disposable.
 - No production environment is created by this course.
 
@@ -229,12 +228,16 @@ Every alert must have:
 | Restore proof with integrity check | After data lab |
 | Incident timeline and recovery time | After game day |
 
-## 11. Open decisions
+## 11. Open decisions — resolved proposals
 
-1. Exact local observability stack and versions (Tempo vs Jaeger; ELK version and memory limits).
-2. Exact AWS trace/log path: X-Ray + CloudWatch, Tempo + ELK, or Elastic APM.
-3. Whether ELK is Elastic Cloud, ECK on EKS, or OpenSearch clearly labelled as not ELK.
-4. SLO target approval (the numbers above are proposals).
-5. Alert transport (email, chat webhook, pager) for the course.
-6. Whether to include a managed Grafana service or run Grafana locally/containerized.
-7. Retention periods for traces, metrics and logs.
+1. Local observability: OTel Collector, Prometheus, Grafana, Tempo, ELK via opt-in profiles;
+   `observability-lite` omits ELK.
+2. AWS telemetry: OTel Collector → CloudWatch + X-Ray for the first AWS lab; Elastic Cloud for the
+   ELK lab.
+3. ELK: local containers; AWS Elastic Cloud; ECK deferred; OpenSearch only if labelled as not ELK.
+4. SLO targets: approved as initial objectives; measured before any achieved claim.
+5. Alert transport: local Grafana/Alertmanager; AWS SNS/email for the lab.
+6. Grafana: containerised locally and in the observability lab; managed Grafana deferred.
+7. Retention: logs 14 days, traces 7 days, metrics 30 days (proposal in A-03 §6).
+
+These remain PROPOSED until human approval. See `OPEN_DECISIONS_RESOLUTION.md`.

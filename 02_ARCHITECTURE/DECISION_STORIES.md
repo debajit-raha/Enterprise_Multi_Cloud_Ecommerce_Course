@@ -272,14 +272,14 @@ Related: ADR-0019, `REAL_DATA_AND_TEST_STRATEGY.md`, D-073.
 the main house; the other builds a small practice shed in the garden. If both toolboxes try to build
 the same wall, the house falls down.
 
-**The decision in one sentence:** Terraform owns every platform cloud resource; AWS CDK owns one
-fully isolated teaching lab with disjoint resources.
+**The decision in one sentence:** Terraform owns every platform cloud resource in this course run;
+the isolated CDK teaching lab is dropped from this run and kept only as an optional appendix.
 
 **Why.** Two tools managing the same resource creates state drift and ambiguous destroy order.
 Separate ownership gives clean teardown and honest evidence for each tool.
 
-**What we give up.** The CDK lab duplicates a VPC, ALB and table, which costs money. Two pipelines
-and two residual checks.
+**What we give up.** Dropping the CDK lab means learners do not practise CDK in this run. If it is
+reinstated later it duplicates a VPC, ALB and table, with two pipelines and two residual checks.
 
 **When this hurts.** A learner tries to "fix" the lab by importing a Terraform resource. The
 boundary rule and the review checklist exist to stop that.

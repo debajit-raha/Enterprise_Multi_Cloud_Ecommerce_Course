@@ -207,13 +207,13 @@ door, and each shop has its own stockroom inside.
 2. Terraform plans, applies and later destroys the environment.
 3. Route 53 provides DNS.
 4. CloudFront and WAF provide the public edge.
-5. API Gateway validates tokens and throttles.
-6. VPC Link reaches the internal ALB in private subnets.
-7. The ALB routes to ECS Fargate services across two AZs.
-8. Services discover each other through Consul.
-9. Services read and write RDS/Aurora PostgreSQL, DynamoDB and S3.
-10. Services publish and consume through Confluent Cloud.
-11. Telemetry goes to the OTel Collector and then CloudWatch/X-Ray or ELK/Tempo.
+5. API Gateway validates tokens and throttles; step 5 is the VPC Link into the internal ALB.
+6. The internal ALB routes to ECS Fargate services across two AZs.
+7. Services discover each other through Consul.
+8. Services read and write RDS/Aurora PostgreSQL, DynamoDB and S3.
+9. Services publish and consume through Confluent Cloud.
+10. Telemetry goes to the OTel Collector and then CloudWatch/X-Ray or ELK/Tempo.
+11. Logs are shipped to the ELK option when that path is selected.
 
 **What it deliberately omits:** subnet CIDRs, security-group rules, IAM policy JSON, instance sizes
 and prices. Those are Terraform and COMP-01 details, not architecture-story details.
@@ -237,20 +237,22 @@ to the accepted shelf or the quarantine room.
 **How to read it (autonumbered):**
 
 1. The finance user chooses a file and an order.
-2. The browser requests an upload URL.
+2. The browser sends `POST /v1/invoices/upload-requests`.
 3. Invoice service validates the order reference.
 4. Order service confirms the order belongs to the user.
-5. Invoice service creates a `PENDING_UPLOAD` record and a server-side object key.
-6. The browser receives a short-lived presigned PUT URL.
-7. The browser uploads directly to `pending/`.
-8. Object storage emits an object-created event.
-9. The queue delivers the event, possibly more than once.
-10. The validation worker checks size, declared type, magic bytes and checksum.
-11. A valid file moves to `accepted/`; the invoice becomes `PROCESSED`; `invoice.processed` is
-    published.
-12. An invalid file moves to `quarantine/`; the invoice becomes `REJECTED`; `invoice.failed` is
-    published.
-13. Download is allowed only from `accepted/` with a fresh short-lived GET URL.
+5. Invoice service creates a `PENDING_UPLOAD` record and a server-side object key, then returns a
+   short-lived presigned PUT URL to the browser.
+6. The browser uploads directly to `pending/`.
+7. Object storage emits an object-created event.
+8. The queue delivers the event, possibly more than once.
+9. The validation worker checks size, declared type, magic bytes and checksum.
+10. A valid file moves to `accepted/`.
+11. The invoice is marked `PROCESSED`.
+12. `invoice.processed` is published to Kafka.
+13. An invalid file moves to `quarantine/`.
+14. The invoice is marked `REJECTED`.
+15. `invoice.failed` is published to Kafka. Download is allowed only from `accepted/` with a fresh
+    short-lived GET URL.
 
 **What it deliberately omits:** malware-scanner vendor choice, exact file-size limits and lifecycle
 durations. Those are configuration decisions and must be approved.

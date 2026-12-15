@@ -1,6 +1,6 @@
 # ADR-0010: Terraform and AWS CDK Ownership Boundary
 
-- Status: PROPOSED
+- Status: PROPOSED — amended 2026-12-15: **CDK lab dropped from this course run; Terraform-only**
 - Date: 2026-12-15
 - Owners: Infrastructure owner (not assigned)
 - Related work packages: ARCH-01, COMP-01, INFRA-01, CDK-01
@@ -26,22 +26,27 @@ per resource. The course also needs a realistic CDK lab without duplicating the 
 2. **CDK only.** Native AWS, but not multi-cloud and not the workspace's primary IaC.
 3. **Both manage the same environment.** Rejected: state conflict, destroy ambiguity, ownership
    violation.
-4. **Terraform owns all shared environments; CDK owns one fully isolated lab stack.** Chosen.
+4. **Terraform only for this course run; CDK lab retired to an optional appendix.** Chosen. The
+   earlier proposal to run a separate isolated CDK lab is deferred because this run uses one IaC
+   standard and one teardown path.
 5. **CDK generates Terraform or vice versa.** Rejected: brittle and pedagogically confusing.
 
 ## Decision
 
 ### Terraform
 
-- Primary multi-cloud IaC.
-- Owns `local` (where applicable), `aws-dev`, `azure-dev`, `gcp-dev` and all shared resources.
+- Primary and only active IaC for this course run.
+- Owns `local` (where applicable), `aws-dev`, later `azure-dev`/`gcp-dev` comparison slices and all
+  platform resources.
 - Roots: bootstrap, network, platform, data, runtime, observability, confluent, per-cloud.
 - Remote state with encryption/versioning and a lock mechanism; one state per root/environment.
 - Resource prefix `tf-`, tag `iac-owner=terraform`.
 
-### CDK
+### CDK (optional appendix — excluded from this course run)
 
-- Separate AWS-native teaching track.
+The following design is retained only as an optional appendix. It creates **no environment, no
+work package and no resource** in this run. If CDK is reinstated later, it requires a new ADR and
+must remain fully isolated:
 - One self-contained stack (proposal: `EcomCdkLab-<env>`) owning its own VPC, ECR, one ECS
   service (catalogue), ALB, DynamoDB table and log group.
 - No shared VPC, subnet, security group, ECR, ALB, database or IAM role with Terraform.
@@ -90,10 +95,11 @@ Mitigations:
 
 ## Cost and operational impact
 
-- CDK lab has its own NAT/ALB/ECS/DynamoDB costs; it must be time-boxed.
-- Two state stores to protect and back up.
-- Two destroy paths and two residual checks.
-- CI must build/test both tracks.
+- In this run there is one deployment pipeline, one state store and one teardown path because the
+  CDK lab is excluded.
+- If the optional CDK appendix is reinstated later, it has its own NAT/ALB/ECS/DynamoDB costs and
+  must be time-boxed.
+- Two state stores, two destroy paths and CI for both tracks apply only if CDK is reinstated.
 
 ## Local development impact
 

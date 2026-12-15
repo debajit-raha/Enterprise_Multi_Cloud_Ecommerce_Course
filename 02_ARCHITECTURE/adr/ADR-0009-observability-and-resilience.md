@@ -37,8 +37,10 @@ also be replaceable, because local and cloud options differ.
 
 - OpenTelemetry SDK and auto-instrumentation for HTTP, JDBC, Kafka and scheduled tasks.
 - OTLP export; backend configured per environment.
-- Local candidate stack: OTel Collector, Prometheus, Grafana, Tempo or Jaeger, Loki.
-- Cloud candidate: CloudWatch + X-Ray via OTel, or a third-party OTLP backend.
+- Local candidate stack: OTel Collector, Prometheus, Grafana, Tempo or Jaeger, ELK
+  (Elasticsearch + Logstash/Fluent Bit + Kibana). See `PLATFORM_COMPONENTS.md` §6-7.
+- Cloud candidate: OTel Collector + X-Ray or Tempo; ELK on Elastic Cloud/ECK or a labelled
+  CloudWatch/OpenSearch alternative.
 - Exact products and versions are verified in COMP-01.
 
 ### Correlation

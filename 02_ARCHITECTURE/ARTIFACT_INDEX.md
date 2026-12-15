@@ -26,12 +26,22 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | A-08 | `PQC_AND_CRYPTO_AGILITY.md` | PQC scope, inventory, verification gates, evidence labels | PROPOSED |
 | A-09 | `LOCAL_FIRST_AND_CLOUD_DEMO.md` | Local profiles, lifecycle, disposable cloud demo | PROPOSED |
 | A-10 | `DECISION_LOG.md` | Decision register with status and owners | PROPOSED |
-| A-11 | `adr/ADR-0001` … `adr/ADR-0014` | Architecture decision records | PROPOSED |
-| A-12 | `diagrams/c4-context.mmd` | C4 system context | RENDERED (SVG/PNG) |
-| A-13 | `diagrams/c4-container.mmd` | C4 application container view | RENDERED (SVG/PNG) |
-| A-14 | `diagrams/data-container-view.mmd` | Service-to-store ownership view | RENDERED (SVG/PNG) |
-| A-15 | `diagrams/event-flows.mmd` | Event production/consumption flows | RENDERED (SVG/PNG) |
-| A-16 | `diagrams/deployment-local-aws.mmd` | Local, AWS and CDK deployment topology | RENDERED (SVG/PNG) |
+| A-11 | `adr/ADR-0001` … `adr/ADR-0020` | Architecture decision records | PROPOSED |
+| A-12 | `diagrams/01-system-context.mmd` | System context with numbered flows | RENDERED (SVG/PNG), not human-reviewed |
+| A-13 | `diagrams/02-request-path.mmd` | Ingress and request path | RENDERED (SVG/PNG), not human-reviewed |
+| A-14 | `diagrams/03-service-ownership.mmd` | Service-to-store ownership | RENDERED (SVG/PNG), not human-reviewed |
+| A-15 | `diagrams/04-checkout-sequence.mmd` | Checkout saga sequence | RENDERED (SVG/PNG), not human-reviewed |
+| A-16 | `diagrams/05-event-backbone.mmd` | Event production/consumption | RENDERED (SVG/PNG), not human-reviewed |
+| A-17 | `PLATFORM_COMPONENTS.md` | Consul, Flink, Confluent, ELK, tracing, Terraform ownership | PROPOSED |
+| A-18 | `DECISION_STORIES.md` | Plain-English analogies, pros/cons and trade-offs | PROPOSED |
+| A-19 | `DIAGRAM_GUIDE.md` | How to read every diagram, numbered flow walkthrough | PROPOSED |
+| A-20 | `REAL_DATA_AND_TEST_STRATEGY.md` | Real dataset, real-service test and AWS lab policy | PROPOSED |
+| A-21 | `diagrams/06-observability-tracing.mmd` … `09-consul-discovery.mmd` | Observability, AWS deployment, invoice upload, Consul discovery | RENDERED (SVG/PNG), not human-reviewed |
+| A-22 | `08_COURSE_CONTENT/PART_TEMPLATE/DESIGN_DECISION_LESSON_TEMPLATE.md` | Instructables-ready design decision lesson template | DRAFT |
+| A-23 | `08_COURSE_CONTENT/PART_TEMPLATE/EXAMPLE_CHECKOUT_DECISION_LESSON.md` | Worked checkout lesson example | DRAFT — not recording-ready |
+| A-24 | `OPEN_DECISIONS_RESOLUTION.md` | Proposed answers to all open decisions, with reasons and sources | PROPOSED |
+| A-25 | `DIAGRAM_REVIEW.md` | Per-diagram clipping, overlap, contrast and numbering review | REVIEWED by agent; human approval pending |
+| A-26 | `08_COURSE_CONTENT/PART_01/` | 14 Part 01 lecture Markdown files, brief, index, manual and resource map | DRAFT — not recording-ready |
 
 ## 2. Coverage of Prompt 01 requirements
 
@@ -49,6 +59,10 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | 10. AWS primary + Azure/GCP mapping | A-07, ADR-0011 | Candidate mapping; all cloud capability claims unverified |
 | 11. PQC scope, crypto-agility, capability verification | A-08, ADR-0012 | Scope complete; capability status NOT_VERIFIED |
 | 12. Local-first and disposable cloud demo | A-09, ADR-0013 | Complete proposal |
+| 13. Consul, Flink, Confluent data streaming, ELK and tracing with Terraform | A-17, ADR-0015 … ADR-0018 | Component roles proposed; every cloud capability unverified |
+| 14. Real dataset and real-service test policy | A-20, ADR-0019 | Policy proposed; dataset licence not selected |
+| 15. Plain-English decision stories and diagram teaching guide | A-18, A-19, ADR-0020 | Written; human readability review pending |
+| 16. Instructables-ready design decision lesson template | `08_COURSE_CONTENT/PART_TEMPLATE/DESIGN_DECISION_LESSON_TEMPLATE.md` | DRAFT template |
 
 ## 3. Verification status (brutally explicit)
 
@@ -58,16 +72,19 @@ No decision becomes `ACCEPTED` until the human owner records approval in
 | Blueprint content | Read from extracted DOCX text; 1,500 lines |
 | Version numbers in the blueprint/addendum | **NOT verified** in this turn |
 | Cloud service capabilities (API Gateway VPC Link v2, ALB PQC policies, KMS ML-DSA, etc.) | **NOT verified** in this turn; recorded as blueprint claims |
-| Mermaid diagram syntax | **Rendered successfully** with Mermaid CLI on 2026-12-15; SVG and PNG saved |
+| Mermaid diagram syntax | **Rendered successfully** with Mermaid CLI on 2026-12-15; nine diagrams, SVG and PNG saved |
+| Diagram agent readability review | **COMPLETED 2026-12-15** — see `DIAGRAM_REVIEW.md`; 9/9 PASS or PASS WITH NOTE |
+| Diagram human approval | **NOT APPROVED** — human sign-off still required |
 | Local build / tests | **NOT RUN** |
 | Cloud deployment | **NOT RUN** and **NOT APPROVED** |
+| Real dataset | **SELECTED AS PROPOSAL** — Open Food Facts (ODbL; images CC BY-SA); licence manifest pending COMP-01 |
 
 The blueprint and addendum contain a version snapshot dated 14 December 2026. It is a planning
 input, not evidence. Examples that must be re-checked against official sources in `COMP-01`
 include Spring Boot 4.2.0, Terraform 1.17.3, Vault 2.2.2, AWS CDK 2.279.0/2.1150.0, and the
 NIST IR 8547 status. Do not copy any of these into build files before verification.
 
-## 4. Commands actually executed in this turn
+## 4. Commands actually executed (revisions 1 and 2)
 
 ```text
 textutil -convert txt -stdout 01_COURSE_BLUEPRINT/Enterprise_Multi_Cloud_Ecommerce_Course_Master_Blueprint.docx > /tmp/blueprint.txt
@@ -80,13 +97,12 @@ grep -c '^| D-' 02_ARCHITECTURE/DECISION_LOG.md
 grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| PROPOSED |'
 grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| OPEN |'
 grep '^| D-' 02_ARCHITECTURE/DECISION_LOG.md | grep -c '| DEFERRED |'
-mmdc -i 02_ARCHITECTURE/diagrams/c4-context.mmd -o 02_ARCHITECTURE/diagrams/c4-context.svg
-mmdc -i 02_ARCHITECTURE/diagrams/c4-container.mmd -o 02_ARCHITECTURE/diagrams/c4-container.svg
-mmdc -i 02_ARCHITECTURE/diagrams/data-container-view.mmd -o 02_ARCHITECTURE/diagrams/data-container-view.svg
-mmdc -i 02_ARCHITECTURE/diagrams/event-flows.mmd -o 02_ARCHITECTURE/diagrams/event-flows.svg
-mmdc -i 02_ARCHITECTURE/diagrams/deployment-local-aws.mmd -o 02_ARCHITECTURE/diagrams/deployment-local-aws.svg
-mmdc -i 02_ARCHITECTURE/diagrams/<name>.mmd -o 02_ARCHITECTURE/diagrams/<name>.png -w <width>
+mmdc -i 02_ARCHITECTURE/diagrams/<diagram>.mmd -o 02_ARCHITECTURE/diagrams/<diagram>.svg -b '#FFFFFF'
+mmdc -i 02_ARCHITECTURE/diagrams/<diagram>.mmd -o 02_ARCHITECTURE/diagrams/<diagram>.png -w 2200 -b '#FFFFFF' -s 2
 ```
+
+The `<diagram>` loop covered all nine `01`-`09` diagram sources in revision 2. The five v1 diagrams
+were rendered in revision 1 and then archived.
 
 No command changed cloud state. No command built or tested application code.
 

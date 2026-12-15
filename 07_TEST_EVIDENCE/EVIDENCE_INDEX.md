@@ -4,11 +4,26 @@ No application build, test, deployment or teardown has been executed in this fre
 
 ## ARCH-01 note (2026-12-15)
 
-ARCH-01 produced architecture documents and Mermaid source only. No build, test, scan, deployment or
-teardown was executed. One local diagram-render check was run and is recorded below.
+ARCH-01 produced architecture documents, Mermaid sources and rendered diagrams. No build, test,
+scan, deployment or teardown was executed. The only executable checks are local Mermaid render
+checks. The diagrams are marked `RENDERED (SVG/PNG), not human-reviewed` in
+`02_ARCHITECTURE/ARTIFACT_INDEX.md`.
 
 ## Evidence table
 
 | Evidence ID | Work package | Command | Environment | Result | Artifact path | Date |
 |---|---|---|---|---|---|---|
-| E-ARCH01-01 | ARCH-01 | `mmdc -i <diagram>.mmd -o <diagram>.svg` for five diagrams | Local macOS, Mermaid CLI | PASS — five SVG/PNG files generated | `02_ARCHITECTURE/diagrams/` | 2026-12-15 |
+| E-ARCH01-01 | ARCH-01 rev 1 | `mmdc -i <diagram>.mmd -o <diagram>.svg` for five v1 diagrams | Local macOS, Mermaid CLI 11.9.0 | PASS — five SVG/PNG files generated; later archived after review | `02_ARCHITECTURE/diagrams/archive-v1/` | 2026-12-15 |
+| E-ARCH01-02 | ARCH-01 rev 2 | `mmdc -i <diagram>.mmd -o <diagram>.png -w 2200 -b '#FFFFFF' -s 2` and `.svg` for nine diagrams | Local macOS, Mermaid CLI 11.9.0 | PASS — nine SVG/PNG pairs generated; human readability review still pending | `02_ARCHITECTURE/diagrams/` | 2026-12-15 |
+| E-ARCH01-03 | ARCH-01 rev 3 | Visual review of nine rendered diagrams + source/guide number comparison; re-render diagram 03 | Local macOS, Mermaid CLI 11.9.0 | PASS WITH NOTES — 9/9 reviewed; 03 and 07 tall; guide steps corrected; human approval pending | `02_ARCHITECTURE/DIAGRAM_REVIEW.md` | 2026-12-15 |
+
+## Not run
+
+| Claim | Status |
+|---|---|
+| Application build | `NOT_RUN` |
+| Application tests | `NOT_RUN` |
+| Real dataset load | `NOT_RUN` — dataset not selected |
+| Cloud terraform plan/apply | `NOT_RUN` |
+| Cloud smoke test | `NOT_RUN` |
+| Cloud destruction / residual check | `NOT_RUN` |

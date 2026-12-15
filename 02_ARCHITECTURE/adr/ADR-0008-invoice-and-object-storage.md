@@ -125,7 +125,7 @@ Mitigations:
 ## Cloud deployment and teardown impact
 
 - S3 bucket, policy, notification configuration, queue and lifecycle rules are Terraform-owned.
-- The CDK lab does not own any invoice bucket (catalogue-only lab).
+- CDK is excluded from this course run; no CDK stack owns an invoice bucket.
 - Teardown deletes objects and versions; residual check includes the bucket and any replicas.
 - KMS keys used for bucket encryption have a deletion window.
 
