@@ -1,0 +1,40 @@
+## start Keycloak 26.8.2
+Unable to find image 'quay.io/keycloak/keycloak:26.8.2' locally
+26.8.2: Pulling from keycloak/keycloak
+b2d3c5853296: Pulling fs layer
+b6aabecfb2d8: Pulling fs layer
+a02a4dfe9ecc: Pulling fs layer
+672926af1c38: Pulling fs layer
+b2d3c5853296: Download complete
+672926af1c38: Download complete
+672926af1c38: Pull complete
+b6aabecfb2d8: Download complete
+b6aabecfb2d8: Pull complete
+a02a4dfe9ecc: Download complete
+b2d3c5853296: Pull complete
+a02a4dfe9ecc: Pull complete
+Digest: sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406
+Status: Downloaded newer image for quay.io/keycloak/keycloak:26.8.2
+6ddf2791208576beecaa5d54de7d0dd31e3929f8fddeaf4880c20c19810cbb51
+run_rc=0
+discovery 1: 000
+discovery 2: 000
+discovery 3: 000
+discovery 4: 000
+discovery 5: 000
+discovery 6: 000
+discovery 7: 000
+discovery 8: 200
+## OIDC discovery
+issuer= http://127.0.0.1:18080/realms/master
+jwks_uri= http://127.0.0.1:18080/realms/master/protocol/openid-connect/certs
+authorization_endpoint= http://127.0.0.1:18080/realms/master/protocol/openid-connect/auth
+token_endpoint= http://127.0.0.1:18080/realms/master/protocol/openid-connect/token
+## JWKS
+keys= 2
+kty= ['RSA', 'RSA']
+## docker ps
+ecom-keycloak-proof quay.io/keycloak/keycloak:26.8.2 Up 14 seconds
+## stop/remove
+rm_rc=0
+## residual

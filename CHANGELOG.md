@@ -219,3 +219,10 @@
 - Added minimal proof modules under `03_COMPATIBILITY/proofs/` (no application service code): Spring Boot 4.2.0 + Java 21 + Gradle 9.9.4 context test passed; Maven validate passed.
 - Accepted older local Docker stack for Phase A (Desktop 4.45.0/Engine 28.3.3/Compose v2.39.2/Buildx v0.27.0); real Compose up/health/psql/down with `postgres:18.7` passed and PostgreSQL 18.7 verified, residual inventory empty.
 - Promoted evidenced rows to LOCALLY_VERIFIED; updated matrix, tools-versions, evidence, COMPATIBILITY_CHECKS, README, course notes, EVIDENCE_INDEX and WORK_PROGRESS. Candidate Docker pins and all other unproven rows remain CANDIDATE/PARTIAL/BLOCKED; no cloud resource or application service code created.
+
+## COMP-01 proof turn 2 — 2026-12-15
+
+- Passed AWS SDK Java v2 BOM 2.61.0 class resolution/compile in Spring Boot 4.2.0 proof; Testcontainers core 2.0.5 started real `postgres:18.7`; Flyway OSS 13.14.0 migrated PostgreSQL 18.7 with schema history success=t; Keycloak 26.8.2 OIDC discovery/JWKS verified.
+- MinIO legacy image `minio/minio:RELEASE.2025-10-15T17-29-55Z` pull denied/not found; recorded blocked due source-only AGPLv3/distribution and architecture alternative needed.
+- Promoted evidenced rows to LOCALLY_VERIFIED; kept cloud/API behavior, Testcontainers module alignment, MinIO and other rows CANDIDATE/PARTIAL/BLOCKED. Updated matrix, tools-versions, evidence, COMPATIBILITY_CHECKS, README, WORK_PROGRESS, EVIDENCE_INDEX.
+- No cloud resources or application service code created.

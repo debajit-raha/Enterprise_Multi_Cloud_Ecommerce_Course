@@ -19,7 +19,13 @@ repositories {
 dependencies {
     implementation platform('org.springframework.boot:spring-boot-dependencies:4.2.0')
     implementation 'org.springframework.boot:spring-boot-starter'
+    implementation platform('software.amazon.awssdk:bom:2.61.0')
+    implementation 'software.amazon.awssdk:dynamodb'
+    implementation 'software.amazon.awssdk:s3'
+    implementation 'software.amazon.awssdk:sqs'
+    implementation 'software.amazon.awssdk:sns'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.testcontainers:testcontainers:2.0.5'
 }
 
 tasks.named('test') {

@@ -20,6 +20,12 @@ Proof turn 1 completed locally on macOS 27.2.1 aarch64:
 - **Evidence:** `evidence/proof-java-gradle-maven-2026-12-15.txt`, `evidence/proof-docker-compose-2026-12-15.txt`, proof modules under `proofs/`.
 - **Still pending/blocked:** Java CDK/Maven project build, Windows/Linux Java proofs, Docker candidate upgrade/Compose v5, Flyway/Testcontainers/MinIO/Keycloak, observability, Kafka/Confluent/Flink, Terraform/OpenTofu/providers, CDK/Node/Actions, AWS SDK/services, HashiCorp, Azure/GCP, frontend npm build/CI. No cloud-verified rows.
 
+## Proof progress — turn 2
+
+- **LOCALLY_VERIFIED:** Flyway OSS 13.14.0 migrated PostgreSQL 18.7 and schema history succeeded; Testcontainers core 2.0.5 started real `postgres:18.7` container; AWS SDK Java v2 BOM 2.61.0 classes resolved/compiled with Spring Boot 4.2.0 on Java 21; Keycloak 26.8.2 started in dev mode with OIDC discovery and JWKS (2 RSA keys).
+- **BLOCKED:** MinIO legacy Docker image `minio/minio:RELEASE.2025-10-15T17-29-55Z` is unavailable/pull denied; community is source-only AGPLv3. Architecture decision needed for local object storage alternative.
+- **Still pending:** Keycloak custom realm/login/resource-server token flow, Testcontainers PostgreSQL module 1.21.4 alignment, JDBC/Flyway Spring integration, observability stack, Terraform/CDK/AWS cloud behavior/Kafka/Flink/HashiCorp/Azure-GCP/frontend npm/CI.
+
 ## Remaining technology families (one per bounded turn)
 
 No research families remain. Proof turn 1 done (Java/Gradle/Maven, Docker Phase A/PostgreSQL). Next: proof turn 2 for Flyway/Testcontainers/MinIO/Keycloak and/or observability local stacks using the verified Docker/Compose path.

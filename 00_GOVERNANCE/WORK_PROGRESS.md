@@ -16,6 +16,16 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, COMP-01 proof turn 2)
+
+1. Proof turn 2 on verified Temurin 21/Gradle 9.9.4/Docker Phase A path:
+   - AWS SDK BOM 2.61.0 classes resolve/compile in minimal Spring Boot 4.2.0 proof; Gradle test passed.
+   - Testcontainers core 2.0.5 started a real `postgres:18.7` container; Gradle test passed.
+   - Flyway OSS 13.14.0 migrated PostgreSQL 18.7; `flyway_schema_history` success=t and proof table created.
+   - Keycloak 26.8.2 started in dev mode; OIDC discovery and JWKS (2 RSA keys) verified; container removed.
+   - MinIO legacy image `minio/minio:RELEASE.2025-10-15T17-29-55Z` pull denied/not found; recorded as blocked/source-only AGPLv3 requiring architecture decision.
+2. Promoted evidenced rows (aws-sdk-java-v2, testcontainers, flyway, keycloak) to LOCALLY_VERIFIED; kept cloud behavior, module alignment, MinIO and other rows CANDIDATE/PARTIAL/BLOCKED. Evidence saved; no cloud resources; no application service code.
+
 ## What was completed in this turn (2026-12-15, COMP-01 proof turn 1)
 
 1. Selected Eclipse Temurin 21.0.13.1+2 LTS aarch64 macOS archive, verified SHA-256 against Adoptium API, ran java/javac and used it for all proofs.
@@ -386,7 +396,7 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 proof turn 2** using the verified local Docker/Compose + Java/Gradle/Maven path: prove Flyway 13.14.0 + PostgreSQL 18.7 migration, Testcontainers 2.0.5 with PostgreSQL module alignment, MinIO source/legacy image and AGPLv3 decision, and Keycloak 26.8.2 local OIDC/JWKS flow; then observability stack proof. No new family research remains; no cloud allowed.
+1. **COMP-01 is still NOT complete.** Next proof turn 3: resolve MinIO local object-store architecture decision (legacy image unavailable/source-only AGPLv3), Keycloak custom realm/token flow, observability stack local proof, Terraform/OpenTofu/providers, CDK/Node/Actions, Kafka/Confluent/Flink, HashiCorp dev/CLI, Azure/GCP comparison, frontend npm/CI, and AWS service behavior only when account/region approved. No new research families; no cloud calls/resources without explicit approval.
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -420,3 +430,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 Azure/GCP tools | Official Azure CLI/gcloud/Terraform provider mapping research; 4 rows; L03-09 + appendix; comparison-only proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-10` environment/release capture (not verification) | Frontend/CI family |
 | 2026-12-15 | COMP-01 frontend/CI | Official Node/Vite/React/TS/Vitest/GitHub Actions research; 11 rows; L03-06 + appendix; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-11` environment/release capture (not verification) | Proof/unblock turns |
 | 2026-12-15 | COMP-01 proof turn 1 | Temurin 21/Gradle 9.9.4/Spring Boot 4.2.0/Maven 3.10.3 proof passed; Docker Phase A accepted + Compose postgres:18.7 proof passed; cloud not used | `03_COMPATIBILITY/proofs/`, `03_COMPATIBILITY/evidence/`, matrix/tools, course notes, governance | `E-COMP01-12`, `E-COMP01-13` real local proofs | Proof turn 2 |
+| 2026-12-15 | COMP-01 proof turn 2 | Flyway/Postgres, Testcontainers core, AWS SDK resolution, Keycloak OIDC/JWKS proofs passed; MinIO image blocked; no cloud | `03_COMPATIBILITY/proofs/`, `03_COMPATIBILITY/evidence/`, matrix/tools, COMPATIBILITY_CHECKS, governance | `E-COMP01-14`..`E-COMP01-17` | Proof turn 3 |

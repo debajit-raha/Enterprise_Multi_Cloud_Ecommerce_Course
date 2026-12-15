@@ -1,0 +1,47 @@
+## MinIO image version
+Unable to find image 'minio/minio:RELEASE.2025-10-15T17-29-55Z' locally
+docker: Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'
+
+Run 'docker run --help' for more information
+version_rc=125
+## start MinIO
+Unable to find image 'minio/minio:RELEASE.2025-10-15T17-29-55Z' locally
+docker: Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'
+
+Run 'docker run --help' for more information
+run_rc=125
+health 1: 000
+health 2: 000
+health 3: 000
+health 4: 000
+health 5: 000
+health 6: 000
+health 7: 000
+health 8: 000
+health 9: 000
+health 10: 000
+health 11: 000
+health 12: 000
+health 13: 000
+health 14: 000
+health 15: 000
+health 16: 000
+health 17: 000
+health 18: 000
+health 19: 000
+health 20: 000
+health 21: 000
+health 22: 000
+health 23: 000
+health 24: 000
+health 25: 000
+health 26: 000
+health 27: 000
+health 28: 000
+health 29: 000
+health 30: 000
+## docker ps
+## stop/remove
+Error response from daemon: No such container: ecom-minio-proof
+rm_rc=0
+## residual

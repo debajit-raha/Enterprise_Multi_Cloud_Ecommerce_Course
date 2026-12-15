@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.proof.TestcontainersProofTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-15T11:24:12.539Z" hostname="Debajits-MacBook-Pro.local" time="7.357">
+  <properties/>
+  <testcase name="startsRealPostgres18Container()" classname="com.example.proof.TestcontainersProofTests" time="7.357"/>
+  <system-out><![CDATA[2026-12-15T16:54:12.549+05:30  INFO 24569 --- [    Test worker] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-15T16:54:12.550+05:30  INFO 24569 --- [    Test worker] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-15T16:54:12.554+05:30  INFO 24569 --- [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-15T16:54:12.645+05:30  INFO 24569 --- [    Test worker] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-15T16:54:12.837+05:30  INFO 24569 --- [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+2026-12-15T16:54:12.837+05:30  INFO 24569 --- [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-15T16:54:12.850+05:30  INFO 24569 --- [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 28.3.3
+  API Version: 1.51
+  Operating System: Docker Desktop
+  Total Memory: 7837 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/debajitraha/Library/Containers/com.docker.docker/Data/docker-cli.sock
+2026-12-15T16:54:13.363+05:30  INFO 24569 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Pulling docker image: testcontainers/ryuk:0.14.0. Please be patient; this may take some time but only needs to be done once.
+2026-12-15T16:54:13.389+05:30  INFO 24569 --- [    Test worker] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-osxkeychain) does not have credentials for https://index.docker.io/v1/
+2026-12-15T16:54:15.973+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Starting to pull image
+2026-12-15T16:54:15.991+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+2026-12-15T16:54:17.208+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pulling image layers:  1 pending,  1 downloaded,  0 extracted, (1 MB/? MB)
+2026-12-15T16:54:17.210+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pulling image layers:  0 pending,  2 downloaded,  0 extracted, (1 MB/1 MB)
+2026-12-15T16:54:17.226+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (1 MB/1 MB)
+2026-12-15T16:54:17.243+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pulling image layers:  0 pending,  2 downloaded,  2 extracted, (1 MB/1 MB)
+2026-12-15T16:54:17.247+05:30  INFO 24569 --- [tream-347378208] tc.testcontainers/ryuk:0.14.0            : Pull complete. 2 layers, pulled in 1s (downloaded 1 MB at 1 MB/s)
+2026-12-15T16:54:17.247+05:30  INFO 24569 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Image testcontainers/ryuk:0.14.0 pull took PT3.883732S
+2026-12-15T16:54:17.403+05:30  INFO 24569 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
+2026-12-15T16:54:17.594+05:30  INFO 24569 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: fbd0087801a9487f8644d6a464e392477e990d65d48e14284592495e8322bb61
+2026-12-15T16:54:18.171+05:30  INFO 24569 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT0.767658S
+2026-12-15T16:54:18.178+05:30  INFO 24569 --- [    Test worker] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-15T16:54:18.179+05:30  INFO 24569 --- [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-15T16:54:18.179+05:30  INFO 24569 --- [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-15T16:54:18.180+05:30  INFO 24569 --- [    Test worker] tc.postgres:18.7                         : Creating container for image: postgres:18.7
+2026-12-15T16:54:18.499+05:30  INFO 24569 --- [    Test worker] tc.postgres:18.7                         : Container postgres:18.7 is starting: 26672ab26bbb4a9ab174272902481d488b1d925232b1708fbf1de4d13fccec24
+2026-12-15T16:54:19.652+05:30  INFO 24569 --- [    Test worker] tc.postgres:18.7                         : Container postgres:18.7 started in PT1.471693S
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

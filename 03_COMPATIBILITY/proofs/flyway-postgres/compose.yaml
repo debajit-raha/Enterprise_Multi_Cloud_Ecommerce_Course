@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: proof
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d proof"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    ports:
+      - "127.0.0.1:55433:5432"
+  flyway:
+    image: flyway/flyway:13.14.0
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["-url=jdbc:postgresql://db:5432/proof", "-user=postgres", "-connectRetries=60", "migrate"]
+    volumes:
+      - ./sql:/flyway/sql:ro

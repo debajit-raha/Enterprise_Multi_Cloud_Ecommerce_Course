@@ -1,0 +1,47 @@
+## start db
+ Network ecom-flyway-proof_default  Creating
+ Network ecom-flyway-proof_default  Created
+ Container ecom-flyway-proof-db-1  Creating
+ Container ecom-flyway-proof-db-1  Created
+ Container ecom-flyway-proof-db-1  Starting
+ Container ecom-flyway-proof-db-1  Started
+up_rc=0
+health 1: starting
+health 2: starting
+health 3: healthy
+## flyway migrate container
+ Container ecom-flyway-proof-db-1  Running
+WARNING: Storing migrations in 'sql' is not recommended and default scanning of this location may be deprecated in a future release
+Flyway OSS Edition 13.14.0 by Redgate
+
+See release notes here: https://help.red-gate.com/help/flyway-cli13/help_14.aspx?topic=release-notes-and-older-versions/release-notes-for-flyway-engine
+Environment: default
+Database: jdbc:postgresql:******** (PostgreSQL 18.7)
+Schema history table "public"."flyway_schema_history" does not exist yet
+Successfully validated 1 migration (execution time 00:00.016s)
+Creating Schema History table "public"."flyway_schema_history" ...
+Current version of schema "public": << Empty Schema >>
+Migrating schema "public" to version "1 - create proof table"
+Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.004s)
+flyway_rc=0
+## schema history
+ installed_rank | version |    description     | success 
+----------------+---------+--------------------+---------
+              1 | 1       | create proof table | t
+(1 row)
+
+ proof_items_count 
+-------------------
+                 0
+(1 row)
+
+psql_rc=0
+## down
+ Container ecom-flyway-proof-db-1  Stopping
+ Container ecom-flyway-proof-db-1  Stopped
+ Container ecom-flyway-proof-db-1  Removing
+ Container ecom-flyway-proof-db-1  Removed
+ Network ecom-flyway-proof_default  Removing
+ Network ecom-flyway-proof_default  Removed
+down_rc=0
+## residual

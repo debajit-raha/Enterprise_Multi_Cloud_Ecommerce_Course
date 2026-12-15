@@ -172,7 +172,8 @@ families:
       source_url: "https://github.com/aws/aws-sdk-java-v2/releases/tag/2.61.0"
       maven_metadata_url: "https://repo1.maven.org/maven2/software/amazon/awssdk/bom/maven-metadata.xml"
       license: "Apache-2.0"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-turn2-2026-12-15.txt"
     java_runtime_for_sdk:
       selected: "21 LTS"
       rationale: "AWS SDK Java v2 full support list includes Java 21; Java 25 remains an upgrade lab candidate."
@@ -279,13 +280,15 @@ families:
       rationale: "Current Maven releases; verified PostgreSQL 18; core Apache-2.0."
       source_url: "https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database"
       license: "Apache-2.0 (core/community; commercial editions exist)"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-flyway-postgres-2026-12-15.log"
     testcontainers:
       selected: "2.0.5"
       rationale: "Current core Maven release; MIT; requires Docker. PostgreSQL module metadata observed 1.21.4; verify BOM/artifact alignment."
       source_url: "https://java.testcontainers.org/"
       license: "MIT"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-testcontainers-test-result-2026-12-15.xml"
     minio:
       selected: "RELEASE.2025-10-15T17-29-55Z (legacy/source build)"
       rationale: "Latest GitHub release observed; community edition source-only; AGPLv3; presigned URLs and bucket notifications documented."
@@ -298,7 +301,9 @@ families:
       rationale: "Current release; official container uses OpenJDK 21; Apache-2.0; OIDC provider local."
       source_url: "https://www.keycloak.org/downloads"
       license: "Apache-2.0"
-      status: CANDIDATE
+      status: LOCALLY_VERIFIED
+      evidence: "03_COMPATIBILITY/evidence/proof-keycloak-2026-12-15.log"
+      limitation: "OIDC discovery/JWKS verified; custom realm/login/resource-server token flow not yet proven."
     postgres_image:
       selected: "postgres:18.7 (tag pulled/started; digest not recorded)"
       status: LOCALLY_VERIFIED
@@ -311,7 +316,7 @@ families:
       docker: "Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older, no Compose proof)"
     proof:
       status: PARTIAL
-      reason: "PostgreSQL 18.7 via postgres:18.7 Compose proof passed; Flyway/MinIO/Keycloak/Testcontainers proof still pending; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk."
+      reason: "PostgreSQL 18.7, Flyway 13.14.0 migration, Testcontainers core 2.0.5 and Keycloak 26.8.2 OIDC/JWKS proofs passed locally; MinIO legacy image unavailable/source-only AGPLv3 blocked; Testcontainers PostgreSQL module alignment and Keycloak custom realm flow still pending."
       evidence: "03_COMPATIBILITY/evidence/proof-docker-compose-2026-12-15.txt; 03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt"
   observability_stack:
     status: CANDIDATE
