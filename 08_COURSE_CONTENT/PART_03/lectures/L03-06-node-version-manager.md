@@ -66,7 +66,8 @@ Node.js is needed for AWS CDK TypeScript tooling and the React/Vite SPA; it is n
    ```
 3. Pin the project: once repository exists, add `.nvmrc` containing `24.24.0` (created in REPO-01, not in this lecture) and run `nvm use`.
 4. Verify no global CLI chaos: `command -v node`/`Get-Command node`; `npm config get prefix`; record versions. Do not install `aws-cdk` globally yet; pinned local project install comes in CDK lab.
-5. Optional frontend tool later uses Vite/TypeScript versions from COMP-01 matrix; verify separately before install.
+5. Frontend/tooling candidates recorded in COMP-01 (not installed in this lecture): Vite 8.4.3, React/React DOM 19.3.1, TypeScript 7.0.2, @vitejs/plugin-react 6.3.1, Vitest 5.1.2, npm 11.21.3 bundled with Node 24.24.0. Vite requires Node 20.19+ or 22.12+; Node 24.24.0 satisfies it. Do not run `npm create vite` or `npm install` in COMP-01; frontend scaffold/build proof comes later after approval and repository bootstrap.
+6. GitHub Actions CI is tooling documentation only here: actions/checkout v7.0.1, setup-node v7.2.0, setup-java v6.3.0, upload-artifact v7.0.2 candidates; pin exact tags/commits and avoid mutable ubuntu-latest for reproducible labs. No workflow file is created in this lecture.
 
 ## Full code references
 
@@ -74,6 +75,7 @@ Node.js is needed for AWS CDK TypeScript tooling and the React/Vite SPA; it is n
 - 03_COMPATIBILITY/README.md
 - tools-versions.yaml
 - 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
+- 08_COURSE_CONTENT/PART_03/compatibility-appendix/frontend-ci-compatibility.md
 
 No application source code is created in this lecture unless the lecture explicitly provides a complete lab script (preflight scripts are lab scripts, not application code).
 
@@ -92,6 +94,8 @@ nvm --version
 nvm install 24.24.0
 nvm use 24.24.0
 node --version; npm --version; npx --version
+# After frontend repo proof exists later (do not run in COMP-01):
+# npm ci; npx vite --version; npm run build
 # Windows PowerShell (nvm-windows)
 nvm version; nvm install 24.24.0; nvm use 24.24.0
 node --version; npm --version; npx --version

@@ -197,3 +197,11 @@
 - Added 4 candidate rows to COMPATIBILITY_MATRIX.csv (75 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-10.
 - Updated L03-09 with Azure CLI/gcloud install/verify steps and added `PART_03/compatibility-appendix/azure-gcp-tools-compatibility.md`; updated COMPATIBILITY_CHECKS.
 - No Azure/GCP login, project/subscription, cloud resource, application code or application test was created.
+
+## COMP-01 frontend and CI family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_frontend_ci.md` with official sources accessed 2026-12-15.
+- Candidates: Node 24.24.0 LTS/npm 11.21.3, Vite 8.4.3, React/React DOM 19.3.1, TypeScript 7.0.2, plugin-react 6.3.1, Vitest 5.1.2, Actions checkout v7.0.1/setup-node v7.2.0/setup-java v6.3.0/upload-artifact v7.0.2, runner ubuntu-24.04 candidate.
+- Added 11 candidate rows to COMPATIBILITY_MATRIX.csv (86 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-11.
+- Updated L03-06 Node.js lecture and added `PART_03/compatibility-appendix/frontend-ci-compatibility.md`; updated COMPATIBILITY_CHECKS and README.
+- No package install, frontend code, workflow file, Actions run, cloud resource, application code or application test was created. All planned research families complete; proof/unblock turns remain.

@@ -16,6 +16,13 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, final frontend/CI research family)
+
+1. Researched Node 24.24.0 LTS (npm 11.21.3), Vite 8.4.3, React/React DOM 19.3.1, TypeScript 7.0.2, @vitejs/plugin-react 6.3.1, Vitest 5.1.2 and GitHub Actions checkout v7.0.1/setup-node v7.2.0/setup-java v6.3.0/upload-artifact v7.0.2 from official sources accessed 2026-12-15; recorded engine/browser/licensing/runner constraints and ubuntu-latest mutability.
+2. Added 11 candidate rows to COMPATIBILITY_MATRIX.csv (86 data rows) and `frontend_ci` family to tools-versions.yaml; captured environment/release metadata E-COMP01-11.
+3. Updated L03-06 Node.js lecture with pinned Node/npm and Vite/TypeScript verification guidance; added compatibility appendix `PART_03/compatibility-appendix/frontend-ci-compatibility.md`.
+4. No npm install, frontend code, workflow file, GitHub Actions run, cloud resource, application code or application test was created. All planned research families are now complete; proof/unblock turns remain.
+
 ## What was completed in this turn (2026-12-15, Azure/GCP comparison tools family)
 
 1. Researched Azure CLI 2.94.1 (MIT) and gcloud CLI 595.0.0 plus Terraform AzureRM 5.16.0/Google 8.12.0 comparison context from official sources accessed 2026-12-15; recorded Azure/GCP service mapping differences (comparison-only, no deployment).
@@ -364,8 +371,8 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the final research family: **Node/Vite/TypeScript
-   frontend toolchain and GitHub Actions** (then complete proof/unblock turns).
+1. All planned COMP-01 research families are complete. Begin **proof/unblock turns** with the
+   Java/Gradle/Maven/OpenJDK and Docker/Compose proof plan, then data/observability/Kafka/HashiCorp/Azure-GCP/frontend proofs; no new family research remains.
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -397,3 +404,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | COMP-01 observability stack | Official OTel/Prometheus/Grafana/Tempo/ELK research; 10 rows; L03-05 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-05...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-08` environment/release capture (not verification) | HashiCorp family |
 | 2026-12-15 | COMP-01 HashiCorp ecosystem | Official Consul/Vault/Packer/Boundary/Nomad research; 10 rows; L03-09 + appendix authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-09` environment/release capture (not verification) | Azure/GCP family |
 | 2026-12-15 | COMP-01 Azure/GCP tools | Official Azure CLI/gcloud/Terraform provider mapping research; 4 rows; L03-09 + appendix; comparison-only proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-10` environment/release capture (not verification) | Frontend/CI family |
+| 2026-12-15 | COMP-01 frontend/CI | Official Node/Vite/React/TS/Vitest/GitHub Actions research; 11 rows; L03-06 + appendix; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-11` environment/release capture (not verification) | Proof/unblock turns |

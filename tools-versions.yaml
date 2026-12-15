@@ -455,3 +455,60 @@ families:
       status: BLOCKED
       reason: "Local Azure CLI older; gcloud missing; no Azure/GCP account/subscription/project/budget; comparison-only; no provider init/plan proof."
       evidence: "03_COMPATIBILITY/evidence/env-azure-gcp-2026-12-15.txt"
+  frontend_ci:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    nodejs:
+      selected: "24.24.0 LTS Krypton"
+      bundled_npm: "11.21.3"
+      source_url: "https://nodejs.org/dist/index.json"
+      license: "Node.js project license"
+      status: CANDIDATE
+    vite:
+      selected: "8.4.3"
+      engines: "^20.19.0 || >=22.12.0"
+      source_url: "https://registry.npmjs.org/vite/latest"
+      license: "MIT"
+      status: CANDIDATE
+    react:
+      selected: "19.3.1"
+      source_url: "https://registry.npmjs.org/react/latest"
+      license: "MIT"
+      status: CANDIDATE
+    react_dom:
+      selected: "19.3.1"
+      source_url: "https://registry.npmjs.org/react-dom/latest"
+      license: "MIT"
+      status: CANDIDATE
+    typescript:
+      selected: "7.0.2"
+      source_url: "https://registry.npmjs.org/typescript/latest"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    vite_plugin_react:
+      selected: "6.3.1"
+      source_url: "https://registry.npmjs.org/@vitejs/plugin-react/latest"
+      license: "MIT"
+      status: CANDIDATE
+    vitest:
+      selected: "5.1.2"
+      source_url: "https://registry.npmjs.org/vitest/latest"
+      license: "MIT"
+      status: CANDIDATE
+    github_actions:
+      checkout: "v7.0.1"
+      setup_node: "v7.2.0"
+      setup_java: "v6.3.0"
+      upload_artifact: "v7.0.2"
+      runner_label: "ubuntu-24.04 (candidate; avoid mutable ubuntu-latest)"
+      note: "Pin exact tags/commits; workflow not created in COMP-01; no Actions run."
+      status: CANDIDATE
+    local_observed:
+      node: "v24.7.0"
+      npm: "11.5.1"
+      frontend_repo: "NOT_CREATED"
+      workflow: "NOT_CREATED"
+    proof:
+      status: BLOCKED
+      reason: "Local Node/npm older than candidates; no frontend repo/package/lockfile; no npm ci/build/Vitest proof; no GitHub Actions workflow/run; runner/billing approval pending."
+      evidence: "03_COMPATIBILITY/evidence/env-frontend-ci-2026-12-15.txt"

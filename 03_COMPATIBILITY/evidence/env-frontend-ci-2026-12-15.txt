@@ -1,0 +1,21 @@
+Frontend/CI environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+v24.7.0
+11.5.1
+
+## Node metadata
+[('v24.24.0', 'Krypton', '11.21.3', '2026-12-07'), ('v24.23.0', 'Krypton', '11.21.3', '2026-11-30')]
+## npm latest
+vite: 8.4.3 {'node': '^20.19.0 || >=22.12.0'} MIT
+react: 19.3.1 {'node': '>=0.10.0'} MIT
+react-dom: 19.3.1 None MIT
+typescript: 7.0.2 {'node': '>=16.20.0'} Apache-2.0
+@vitejs/plugin-react: 6.3.1 {'node': '^20.19.0 || >=22.12.0'} MIT
+vitest: 5.1.2 {'node': '^22.12.0 || ^24.0.0 || >=26.0.0'} MIT
+## Actions releases
+actions/checkout: "tag_name": "v7.0.1
+actions/setup-node: "tag_name": "v7.2.0
+actions/setup-java: "tag_name": "v6.3.0
+actions/upload-artifact: "tag_name": "v7.0.2

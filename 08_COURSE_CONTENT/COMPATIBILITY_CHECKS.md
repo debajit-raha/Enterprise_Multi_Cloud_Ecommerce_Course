@@ -41,7 +41,7 @@ For each component or family, record:
 | OTel / Prometheus / Grafana / Tempo / ELK | OTel agent 2.34.0, BOM 1.69.0, Collector 0.167.0, Prometheus 3.17.0, Grafana 13.4.0, Tempo 3.1.2, Elastic Stack 9.6.0 | `CANDIDATE` | No observability components installed; Docker proof blocked; no agent/Spring Boot proof; no trace/metric/log correlation proof; Elastic licence/memory and Grafana/Tempo AGPLv3 review pending |
 | Consul / Vault / Packer / Boundary / Nomad | Consul 2.1.1, Vault 2.2.2, Packer 1.16.3, Boundary 0.21.3, Nomad 2.1.1; BSL-1.1 licensing; Docker tags candidate | `CANDIDATE` | No CLIs/images installed; Docker proof blocked; BSL legal review pending; no dev-mode/API/plugin/controller proof; no cloud |
 | Azure / Google Cloud comparison | Azure CLI 2.94.1, gcloud CLI 595.0.0, Terraform AzureRM 5.16.0 / Google 8.12.0 context; comparison-only mapping | `CANDIDATE` | Local az 2.76.0 older; gcloud missing; no Azure/GCP account/project/budget; no provider proof |
-| Node / Vite / TypeScript / GitHub Actions | Not started | Pending | Later family |
+| Node / Vite / React / TypeScript / GitHub Actions | Node 24.24.0 LTS (npm 11.21.3), Vite 8.4.3, React 19.3.1, TypeScript 7.0.2, plugin-react 6.3.1, Vitest 5.1.2, Actions checkout v7.0.1/setup-node v7.2.0/setup-java v6.3.0/upload-artifact v7.0.2, runner ubuntu-24.04 candidate | `CANDIDATE` | Local Node v24.7.0/npm 11.5.1 older; no frontend repo/package lock; no npm ci/build/Vitest proof; no workflow/CI run; runner/billing decision pending |
 
 ## Checks required before writing application code (REPO-01 gate)
 
@@ -86,6 +86,7 @@ cat 03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md
 cat 03_COMPATIBILITY/RESEARCH_observability_stack.md
 cat 03_COMPATIBILITY/RESEARCH_hashicorp_ecosystem.md
 cat 03_COMPATIBILITY/RESEARCH_azure_gcp_tools.md
+cat 03_COMPATIBILITY/RESEARCH_frontend_ci.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
@@ -96,6 +97,7 @@ cat 03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-observability-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-hashicorp-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-azure-gcp-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-frontend-ci-2026-12-15.txt
 ```
 
 ## Rule for learners
