@@ -16,6 +16,13 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, data/Testcontainers/Keycloak family)
+
+1. Researched PostgreSQL 18.7, PostgreSQL JDBC 42.7.15, Flyway 13.14.0, Testcontainers 2.0.5 (with PostgreSQL module metadata 1.21.4 alignment risk), MinIO legacy/source (source-only community, AGPLv3), Keycloak 26.8.2 and Docker image constraints from official sources accessed 2026-12-15.
+2. Added 9 candidate rows to COMPATIBILITY_MATRIX.csv (51 data rows) and `data_testcontainers_keycloak` family to tools-versions.yaml; captured environment/release metadata E-COMP01-07.
+3. Created detailed course lecture `08_COURSE_CONTENT/PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md` and linked Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
+4. No local service container, database, migration, MinIO bucket, Keycloak realm, cloud resource, application code or application test was created.
+
 ## What was completed in this turn (2026-12-15, Kafka/Confluent/Flink family)
 
 1. Researched Apache Kafka 4.4.0/kafka-clients 4.4.0, Spring Kafka 4.2.0, Confluent Platform 8.4.1/Schema Registry, Flink 2.3.1, flink-connector-kafka 5.1.0-2.3 and Debezium 3.7.1.Final from official sources accessed 2026-12-15.
@@ -319,9 +326,9 @@ application source was opened. No application code was written.
 
 ## Next action
 
-1. Continue **COMP-01 / Prompt 02** with the next technology family: **PostgreSQL, Flyway,
-   Testcontainers, MinIO and Keycloak** (then observability, HashiCorp, Azure/GCP and frontend
-   families in `03_COMPATIBILITY/README.md`).
+1. Continue **COMP-01 / Prompt 02** with the next technology family: **OpenTelemetry,
+   Prometheus, Grafana, Tempo and ELK** (then HashiCorp, Azure/GCP and frontend families in
+   `03_COMPATIBILITY/README.md`).
 2. Before REPO-01, unblock the Java build proof: choose the OpenJDK distribution, install/use Gradle
    9.9.4 wrapper with checksum, and run a minimal Spring Boot 4.2.0 / Java 25 proof build; promote
    those rows from `CANDIDATE` only after real output is saved.
@@ -349,3 +356,4 @@ application source was opened. No application code was written.
 | 2026-12-15 | Part 02 lecture gap fix | Authored L02-01..L02-14 domain-design lectures and Part 02 scaffold; sequential flow now Part 01 -> Part 02 -> Part 03 L03-01; no code/cloud | `08_COURSE_CONTENT/PART_02/`, catalogue, traceability, lessons index, README | None executable (draft scripts) | AWS SDK/services family |
 | 2026-12-15 | COMP-01 AWS SDK/services | Official SDK BOM/Spring Cloud AWS/service research; 6 rows; Java primary amended to 21; L03-02 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-02...`, `L03-01...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-05` environment/release capture (not verification) | Kafka/Confluent/Flink family |
 | 2026-12-15 | COMP-01 Kafka/Confluent/Flink | Official Kafka/Spring Kafka/Confluent/Flink/Debezium research; 9 rows; L03-03 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-03...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-06` environment/release capture (not verification) | Data/Testcontainers/Keycloak family |
+| 2026-12-15 | COMP-01 data/Testcontainers/Keycloak | Official PostgreSQL/JDBC/Flyway/Testcontainers/MinIO/Keycloak research; 9 rows; L03-04 lecture authored; proof BLOCKED | `03_COMPATIBILITY/`, `tools-versions.yaml`, `08_COURSE_CONTENT/PART_03/lectures/L03-04...`, `00_GOVERNANCE/`, `07_TEST_EVIDENCE/` | `E-COMP01-07` environment/release capture (not verification) | Observability family |

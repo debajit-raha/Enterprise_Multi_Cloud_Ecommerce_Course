@@ -148,3 +148,11 @@
 - Added 9 candidate rows to COMPATIBILITY_MATRIX.csv (42 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-06.
 - Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-03-kafka-confluent-flink-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
 - No Kafka/Confluent/Flink run, cloud resource, application code or application test was created.
+
+## COMP-01 data/Testcontainers/Keycloak family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md` with official sources accessed 2026-12-15.
+- Candidates: PostgreSQL 18.7 (Flyway verified 18, not 19), PostgreSQL JDBC 42.7.15, Flyway 13.14.0, Testcontainers 2.0.5 (PostgreSQL module 1.21.4 alignment risk), MinIO legacy/source AGPLv3 source-only, Keycloak 26.8.2; Docker image/tag constraints recorded.
+- Added 9 candidate rows to COMPATIBILITY_MATRIX.csv (51 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-07.
+- Added detailed lecture `08_COURSE_CONTENT/PART_03/lectures/L03-04-data-testcontainers-keycloak-compatibility.md` and updated Part 03 index/resource map/catalogue/traceability/lessons index/COMPATIBILITY_CHECKS.
+- No local service run, cloud resource, application code or application test was created.

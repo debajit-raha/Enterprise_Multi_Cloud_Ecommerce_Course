@@ -248,3 +248,55 @@ families:
       status: BLOCKED
       reason: "No local Kafka/Schema Registry/Flink installed; Docker proof blocked; no Gradle dependency/build proof; Debezium Kafka Connect 4.3.1 vs Kafka 4.4.0 risk; no Confluent account/cluster approved."
       evidence: "03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt"
+  data_testcontainers_keycloak:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    postgresql:
+      selected: "18.7"
+      rationale: "Flyway official verified versions list includes PostgreSQL 18 (not 19); 18.7 is supported; PostgreSQL 19.0 is newest but requires Flyway proof."
+      source_url: "https://www.postgresql.org/support/versioning/"
+      license: "PostgreSQL License"
+      status: CANDIDATE
+    postgresql_jdbc:
+      selected: "42.7.15"
+      source_url: "https://repo1.maven.org/maven2/org/postgresql/postgresql/maven-metadata.xml"
+      status: CANDIDATE
+    flyway:
+      selected: "13.14.0"
+      modules: "flyway-core + flyway-database-postgresql"
+      rationale: "Current Maven releases; verified PostgreSQL 18; core Apache-2.0."
+      source_url: "https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database"
+      license: "Apache-2.0 (core/community; commercial editions exist)"
+      status: CANDIDATE
+    testcontainers:
+      selected: "2.0.5"
+      rationale: "Current core Maven release; MIT; requires Docker. PostgreSQL module metadata observed 1.21.4; verify BOM/artifact alignment."
+      source_url: "https://java.testcontainers.org/"
+      license: "MIT"
+      status: CANDIDATE
+    minio:
+      selected: "RELEASE.2025-10-15T17-29-55Z (legacy/source build)"
+      rationale: "Latest GitHub release observed; community edition source-only; AGPLv3; presigned URLs and bucket notifications documented."
+      source_url: "https://github.com/minio/minio"
+      license: "AGPL-3.0"
+      status: CANDIDATE
+    keycloak:
+      selected: "26.8.2"
+      container_image: "quay.io/keycloak/keycloak:26.8.2"
+      rationale: "Current release; official container uses OpenJDK 21; Apache-2.0; OIDC provider local."
+      source_url: "https://www.keycloak.org/downloads"
+      license: "Apache-2.0"
+      status: CANDIDATE
+    postgres_image:
+      selected: "postgres:18.7 (candidate tag; verify digest)"
+      status: CANDIDATE
+    local_observed:
+      psql: "17.10 Homebrew"
+      flyway: "NOT FOUND"
+      minio: "NOT FOUND"
+      keycloak: "NOT FOUND"
+      docker: "Desktop 4.45.0 / Engine 28.3.3 / Compose v2.39.2 (older, no Compose proof)"
+    proof:
+      status: BLOCKED
+      reason: "No Flyway/MinIO/Keycloak installed; local psql 17.10 older than 18.7; Docker proof blocked; no Gradle/build proof; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk."
+      evidence: "03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt"

@@ -1,0 +1,27 @@
+Data/Testcontainers/Keycloak environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+psql (PostgreSQL) 17.10 (Homebrew)
+flyway: NOT FOUND
+minio: NOT FOUND
+keycloak: NOT FOUND
+Docker version 28.3.3, build 980b856
+java version "24.0.1" 2025-04-15
+Java(TM) SE Runtime Environment (build 24.0.1+9-30)
+
+## Release metadata
+PostgreSQL support page: 19.0 current; 18.7 supported
+Flyway core Maven: <release>13.14.0
+Flyway postgres module Maven: <release>13.14.0
+PostgreSQL JDBC Maven: <release>42.7.15
+Testcontainers core Maven: <release>2.0.5
+Testcontainers postgres Maven: <release>1.21.4
+Keycloak GitHub latest: "tag_name": "26.8.2
+MinIO GitHub latest: "tag_name": "RELEASE.2025-10-15T17-29-55Z
+
+## Licenses
+flyway/flyway "name":"LICENSE.md",
+testcontainers/testcontainers-java "name":"LICENSE",
+keycloak/keycloak "name":"LICENSE.txt",
+minio/minio "name":"LICENSE",

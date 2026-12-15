@@ -178,4 +178,4 @@ Application services run Java 21 LTS; Flink cluster/jobs run Java 17 LTS because
 
 ## Transition
 
-Later Part 03 units install and verify the Gradle wrapper, Java 21 toolchain, Terraform, Node.js, AWS CLI, Confluent CLI and the preflight script. Do not start local Kafka/Flink containers until the Docker Compose proof and this family proof are approved.
+L03-04 checks PostgreSQL, Flyway, Testcontainers, MinIO and Keycloak compatibility. Later Part 03 units install the Gradle wrapper, Terraform, Node.js, AWS CLI, Confluent CLI and the preflight script. Do not start local Kafka/Flink containers until the Docker Compose proof and this family proof are approved.
