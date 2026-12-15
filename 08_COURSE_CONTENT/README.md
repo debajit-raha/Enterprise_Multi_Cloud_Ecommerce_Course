@@ -32,7 +32,7 @@ Initial compatibility checks and blockers are explained in `COMPATIBILITY_CHECKS
 
 ## Part 03 pilot
 
-- `PART_03/` contains all 18 workstation installation and verification lectures (L03-01 to L03-18) with OS-specific steps, commands, expected outputs, checkpoints and troubleshooting. Compatibility summaries are archived in `PART_03/compatibility-appendix/`.
+- `PART_03/` contains all 18 workstation installation and verification lectures (L03-01 to L03-18) with OS-specific steps, commands, expected outputs, checkpoints and troubleshooting. Canonical compatibility research lives in `03_COMPATIBILITY/`; `COMPATIBILITY_CHECKS.md` is the single course-facing summary. See `PART_03/SINGLE_SOURCE_OF_TRUTH.md`.
 
 ## Part 02 lecture set
 

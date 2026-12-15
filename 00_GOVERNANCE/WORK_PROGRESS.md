@@ -16,6 +16,13 @@
 Status: `IN_PROGRESS`. ARCH-01 was human-approved on 2026-12-15 and all 21 ADRs are `ACCEPTED`;
 74 decisions are `ACCEPTED` and 2 are intentionally `DEFERRED`. No cloud deployment is authorized.
 
+## What was completed in this turn (2026-12-15, Part 03 single-source consolidation)
+
+1. Documented the distinction: `PART_03/lectures/` is the single learner instruction source for the 18 blueprint units; `03_COMPATIBILITY/` is the single research/version/evidence source; `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` is the single course-facing compatibility summary.
+2. Removed duplicate `PART_03/compatibility-appendix/` files after verifying their useful details are in the canonical Part 03 lectures (L03-02..09), `COMPATIBILITY_CHECKS.md` and `03_COMPATIBILITY/RESEARCH_*.md`; updated all active references.
+3. Added `08_COURSE_CONTENT/PART_03/SINGLE_SOURCE_OF_TRUTH.md` and updated INSTRUCTOR_MANUAL, RESOURCE_MAP/README and COMPATIBILITY_CHECKS links.
+4. No lecture IDs changed; 18 blueprint Part 03 lectures remain L03-01..L03-18. No application code, cloud resource or test was created.
+
 ## What was completed in this turn (2026-12-15, final frontend/CI research family)
 
 1. Researched Node 24.24.0 LTS (npm 11.21.3), Vite 8.4.3, React/React DOM 19.3.1, TypeScript 7.0.2, @vitejs/plugin-react 6.3.1, Vitest 5.1.2 and GitHub Actions checkout v7.0.1/setup-node v7.2.0/setup-java v6.3.0/upload-artifact v7.0.2 from official sources accessed 2026-12-15; recorded engine/browser/licensing/runner constraints and ubuntu-latest mutability.

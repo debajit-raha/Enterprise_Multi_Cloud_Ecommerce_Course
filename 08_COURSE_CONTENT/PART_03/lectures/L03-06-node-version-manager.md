@@ -75,7 +75,8 @@ Node.js is needed for AWS CDK TypeScript tooling and the React/Vite SPA; it is n
 - 03_COMPATIBILITY/README.md
 - tools-versions.yaml
 - 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
-- 08_COURSE_CONTENT/PART_03/compatibility-appendix/frontend-ci-compatibility.md
+- 03_COMPATIBILITY/RESEARCH_frontend_ci.md
+- 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
 
 No application source code is created in this lecture unless the lecture explicitly provides a complete lab script (preflight scripts are lab scripts, not application code).
 

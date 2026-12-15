@@ -25,3 +25,5 @@ Rules:
 - Application files are `NOT CREATED`; Part 03 performs workstation setup only.
 - Record actual OS outputs before marking any lecture recording-ready.
 - Update this map and `LECTURE_INDEX.csv` in the same change when a lecture changes.
+
+Single-source guide: `SINGLE_SOURCE_OF_TRUTH.md`. Compatibility research source: `03_COMPATIBILITY/`; course summary: `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md`.

@@ -3,7 +3,7 @@
 - Status: **IN PROGRESS — no version VERIFIED yet**
 - Work package: COMP-01 / Prompt 02
 - Source of truth: `03_COMPATIBILITY/COMPATIBILITY_MATRIX.csv`, `tools-versions.yaml`, `03_COMPATIBILITY/RESEARCH_*.md`
-- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md`, `PART_03/compatibility-appendix/L03-01-workstation-first-setup.md` and `PART_03/compatibility-appendix/L03-02-aws-sdk-java-compatibility.md` and `PART_03/compatibility-appendix/L03-03-kafka-confluent-flink-compatibility.md` and `PART_03/compatibility-appendix/L03-04-data-testcontainers-keycloak-compatibility.md` and `PART_03/compatibility-appendix/L03-05-observability-stack-compatibility.md`; full installation and proof lab belongs to Part 03 (developer workstation)
+- Course use: linked from `PART_01/lectures/L01-10-repository-tour.md` and Part 03 installation lectures (`L03-06`, `L03-09`); full installation and proof lab belongs to Part 03. Canonical compatibility research lives in `03_COMPATIBILITY/RESEARCH_*.md`; this file is the course-facing summary only.
 
 ## Why this page exists
 

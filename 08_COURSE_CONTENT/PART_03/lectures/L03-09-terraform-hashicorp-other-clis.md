@@ -83,8 +83,8 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
 - 03_COMPATIBILITY/README.md
 - tools-versions.yaml
 - 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
-- 08_COURSE_CONTENT/PART_03/compatibility-appendix/L03-06-hashicorp-ecosystem-compatibility.md
-- 08_COURSE_CONTENT/PART_03/compatibility-appendix/azure-gcp-tools-compatibility.md
+- 03_COMPATIBILITY/RESEARCH_hashicorp_ecosystem.md
+- 03_COMPATIBILITY/RESEARCH_azure_gcp_tools.md
 
 No application source code is created in this lecture unless the lecture explicitly provides a complete lab script (preflight scripts are lab scripts, not application code).
 

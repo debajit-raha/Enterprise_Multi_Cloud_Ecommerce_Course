@@ -205,3 +205,10 @@
 - Added 11 candidate rows to COMPATIBILITY_MATRIX.csv (86 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-11.
 - Updated L03-06 Node.js lecture and added `PART_03/compatibility-appendix/frontend-ci-compatibility.md`; updated COMPATIBILITY_CHECKS and README.
 - No package install, frontend code, workflow file, Actions run, cloud resource, application code or application test was created. All planned research families complete; proof/unblock turns remain.
+
+## Part 03 single-source consolidation — 2026-12-15
+
+- Made `08_COURSE_CONTENT/PART_03/lectures/` the single learner source for 18 blueprint installation/verification lectures.
+- Kept `03_COMPATIBILITY/` as the canonical compatibility research/matrix/evidence source and `08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md` as the course-facing summary.
+- Removed duplicate `PART_03/compatibility-appendix/` after redirecting references and preserving unique details in canonical files; added `SINGLE_SOURCE_OF_TRUTH.md`.
+- No lecture IDs changed; no application code, cloud resource or test created.
