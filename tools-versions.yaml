@@ -420,3 +420,38 @@ families:
       status: BLOCKED
       reason: "No HashiCorp CLIs/images installed; Docker proof blocked; BSL legal review pending; no dev-mode/API/plugin/controller proof; no cloud."
       evidence: "03_COMPATIBILITY/evidence/env-hashicorp-2026-12-15.txt"
+  azure_gcp_tools:
+    status: CANDIDATE
+    sources_accessed: "2026-12-15"
+    azure_cli:
+      selected: "2.94.1"
+      rationale: "Current Microsoft install docs 2026-12-15; MIT; comparison-only in this run."
+      source_url: "https://learn.microsoft.com/en-us/cli/azure/install-azure-cli"
+      license: "MIT"
+      status: CANDIDATE
+    gcloud_cli:
+      selected: "595.0.0"
+      rationale: "Current official install/release notes dated 2026-12-08; comparison-only in this run."
+      source_url: "https://cloud.google.com/sdk/docs/install"
+      license: "Verify official product/component terms; docs code samples Apache-2.0"
+      status: CANDIDATE
+    terraform_azurerm:
+      selected: "5.16.0 (existing row)"
+      source_url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    terraform_google:
+      selected: "8.12.0 (existing row)"
+      source_url: "https://registry.terraform.io/providers/hashicorp/google/latest"
+      license: "MPL-2.0"
+      status: CANDIDATE
+    scope:
+      mode: "comparison-only in this run"
+      implementation_note: "Azure/GCP implementation slices require later approval and separate Terraform roots/state after local and AWS vertical slice; no credentials/budget approved."
+    local_observed:
+      azure_cli: "2.76.0 (older than candidate 2.94.1)"
+      gcloud: "NOT FOUND"
+    proof:
+      status: BLOCKED
+      reason: "Local Azure CLI older; gcloud missing; no Azure/GCP account/subscription/project/budget; comparison-only; no provider init/plan proof."
+      evidence: "03_COMPATIBILITY/evidence/env-azure-gcp-2026-12-15.txt"

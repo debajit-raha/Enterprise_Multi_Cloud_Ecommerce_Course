@@ -40,7 +40,7 @@ For each component or family, record:
 | PostgreSQL / Flyway / Testcontainers / MinIO / Keycloak | PostgreSQL 18.7, JDBC 42.7.15, Flyway 13.14.0, Testcontainers 2.0.5, MinIO legacy/source, Keycloak 26.8.2 | `CANDIDATE` | Local psql 17.10 older; Flyway/MinIO/Keycloak absent; Docker proof blocked; MinIO source-only/AGPLv3 risk; Testcontainers module alignment risk; no image/OIDC proof |
 | OTel / Prometheus / Grafana / Tempo / ELK | OTel agent 2.34.0, BOM 1.69.0, Collector 0.167.0, Prometheus 3.17.0, Grafana 13.4.0, Tempo 3.1.2, Elastic Stack 9.6.0 | `CANDIDATE` | No observability components installed; Docker proof blocked; no agent/Spring Boot proof; no trace/metric/log correlation proof; Elastic licence/memory and Grafana/Tempo AGPLv3 review pending |
 | Consul / Vault / Packer / Boundary / Nomad | Consul 2.1.1, Vault 2.2.2, Packer 1.16.3, Boundary 0.21.3, Nomad 2.1.1; BSL-1.1 licensing; Docker tags candidate | `CANDIDATE` | No CLIs/images installed; Docker proof blocked; BSL legal review pending; no dev-mode/API/plugin/controller proof; no cloud |
-| Azure / Google Cloud comparison | Not started | Pending | Later family |
+| Azure / Google Cloud comparison | Azure CLI 2.94.1, gcloud CLI 595.0.0, Terraform AzureRM 5.16.0 / Google 8.12.0 context; comparison-only mapping | `CANDIDATE` | Local az 2.76.0 older; gcloud missing; no Azure/GCP account/project/budget; no provider proof |
 | Node / Vite / TypeScript / GitHub Actions | Not started | Pending | Later family |
 
 ## Checks required before writing application code (REPO-01 gate)
@@ -85,6 +85,7 @@ cat 03_COMPATIBILITY/RESEARCH_kafka_confluent_flink.md
 cat 03_COMPATIBILITY/RESEARCH_data_testcontainers_keycloak.md
 cat 03_COMPATIBILITY/RESEARCH_observability_stack.md
 cat 03_COMPATIBILITY/RESEARCH_hashicorp_ecosystem.md
+cat 03_COMPATIBILITY/RESEARCH_azure_gcp_tools.md
 cat 03_COMPATIBILITY/evidence/env-java-gradle-maven-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-docker-compose-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-terraform-2026-12-15.txt
@@ -94,6 +95,7 @@ cat 03_COMPATIBILITY/evidence/env-kafka-confluent-flink-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-data-testcontainers-keycloak-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-observability-2026-12-15.txt
 cat 03_COMPATIBILITY/evidence/env-hashicorp-2026-12-15.txt
+cat 03_COMPATIBILITY/evidence/env-azure-gcp-2026-12-15.txt
 ```
 
 ## Rule for learners

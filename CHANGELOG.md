@@ -189,3 +189,11 @@
 - Updated blueprint Part 03 L03-09 with HashiCorp CLI installation/verification and added compatibility appendix L03-06-hashicorp-ecosystem-compatibility.md; L03-06 remains the Node.js installation lecture.
 - Updated COMPATIBILITY_CHECKS.md.
 - No HashiCorp service start, image pull, dev root token, cloud resource, application code or application test was created.
+
+## COMP-01 Azure/GCP tools family — 2026-12-15
+
+- Added `03_COMPATIBILITY/RESEARCH_azure_gcp_tools.md` with official sources accessed 2026-12-15.
+- Candidates: Azure CLI 2.94.1 (MIT), gcloud CLI 595.0.0, Terraform AzureRM 5.16.0/Google 8.12.0 context; comparison-only service mapping and licensing recorded.
+- Added 4 candidate rows to COMPATIBILITY_MATRIX.csv (75 data rows) and family entry to tools-versions.yaml; evidence E-COMP01-10.
+- Updated L03-09 with Azure CLI/gcloud install/verify steps and added `PART_03/compatibility-appendix/azure-gcp-tools-compatibility.md`; updated COMPATIBILITY_CHECKS.
+- No Azure/GCP login, project/subscription, cloud resource, application code or application test was created.

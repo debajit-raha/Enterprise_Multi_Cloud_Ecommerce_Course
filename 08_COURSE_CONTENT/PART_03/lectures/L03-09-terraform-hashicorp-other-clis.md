@@ -58,8 +58,16 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
    ```
    Add that export to your zsh/bash profile or Windows user environment variable; reopen terminal. Do not run `terraform init` against cloud.
 3. Install Confluent CLI from official docs `https://docs.confluent.io/confluent-cli/current/install.html` (use the documented package manager/binary for your OS), verify `confluent version`.
-4. Install Azure CLI from `https://learn.microsoft.com/cli/azure/install-azure-cli` (macOS brew, Windows MSI, Linux script/package per official page), verify `az version`.
-5. Install Google Cloud CLI from `https://cloud.google.com/sdk/docs/install` for your OS, verify `gcloud version`.
+4. Install Azure CLI candidate 2.94.1 from `https://learn.microsoft.com/en-us/cli/azure/install-azure-cli`:
+   - macOS 13+: `brew update && brew install azure-cli`.
+   - Windows: `winget install -e --id Microsoft.AzureCLI` or download the official MSI; reopen PowerShell.
+   - Linux/WSL: follow the official apt/dnf/zypper/script instructions on the install page.
+   Verify `az version`; expected `azure-cli 2.94.1`. The local machine has older 2.76.0; record actual version. Do not run `az login` (comparison-only; no subscription approved).
+5. Install Google Cloud CLI candidate 595.0.0 from `https://cloud.google.com/sdk/docs/install`:
+   - macOS: `brew install --cask google-cloud-sdk` or follow official package instructions.
+   - Windows: run the official installer and reopen PowerShell.
+   - Linux: use the official package/tarball for your architecture; the bundled Linux package requires Python 3.11-3.15 (verify official page).
+   Verify `gcloud version`; expected 595.0.0. Do not run `gcloud auth login` or create a project (comparison-only; none approved).
 6. Install HashiCorp CLIs from official install pages:
    - macOS (Homebrew tap): `brew tap hashicorp/tap` then `brew install hashicorp/tap/vault hashicorp/tap/packer hashicorp/tap/consul hashicorp/tap/boundary hashicorp/tap/nomad`.
    - Windows: download the Windows AMD64 zip for each product from its official install page, extract to a tools folder, add to PATH, reopen PowerShell.
@@ -67,7 +75,7 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
    Verify `vault version`, `packer version`, `consul version`, `boundary version`, `nomad version`. Expected candidates: Vault 2.2.2, Packer 1.16.3, Consul 2.1.1, Boundary 0.21.3, Nomad 2.1.1.
    - Note: Nomad is comparison-only; ECS Fargate remains primary. Boundary is advanced lab only. Vault dev mode is in-memory and prints a root token that must never be recorded. Consul KV is non-secret config only.
 7. Docker image tags are candidates only (verify exact tag/digest later after Docker proof): `hashicorp/consul:2.1.1`, `hashicorp/vault:2.2.2`, `hashicorp/packer:1.16.3`, `hashicorp/boundary:0.21.3`, `hashicorp/nomad:2.1.1`. Do not pull/run in this lecture.
-8. Record all exact versions and note that none is cloud-verified; do not run cloud logins, Vault dev server, Consul agent, Packer build, Boundary controller or Nomad agent in COMP-01.
+8. Record all exact versions and note that none is cloud-verified; do not run cloud logins (AWS/Azure/GCP), Vault dev server, Consul agent, Packer build, Boundary controller or Nomad agent in COMP-01. Azure/GCP are comparison-only in this run; implementation follows later after the local and AWS vertical slice with explicit approval and separate Terraform roots/state.
 
 ## Full code references
 
@@ -76,6 +84,7 @@ Terraform is primary IaC; the other tools support later labs. Candidate versions
 - tools-versions.yaml
 - 08_COURSE_CONTENT/COMPATIBILITY_CHECKS.md
 - 08_COURSE_CONTENT/PART_03/compatibility-appendix/L03-06-hashicorp-ecosystem-compatibility.md
+- 08_COURSE_CONTENT/PART_03/compatibility-appendix/azure-gcp-tools-compatibility.md
 
 No application source code is created in this lecture unless the lecture explicitly provides a complete lab script (preflight scripts are lab scripts, not application code).
 

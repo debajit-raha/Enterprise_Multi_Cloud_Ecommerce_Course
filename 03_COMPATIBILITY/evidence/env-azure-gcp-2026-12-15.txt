@@ -1,0 +1,20 @@
+Azure/GCP tools environment and release capture — 2026-12-15
+Workspace: /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0
+
+## Local
+{
+  "azure-cli": "2.76.0",
+  "azure-cli-core": "2.76.0",
+  "azure-cli-telemetry": "1.1.0",
+  "extensions": {
+    "containerapp": "1.2.0b4"
+  }
+}
+gcloud: NOT FOUND
+
+## Release metadata
+Azure CLI latest: "tag_name": "azure-cli-2.94.1
+gcloud CLI docs current: 595.0.0 (2026-12-08) per https://cloud.google.com/sdk/docs/release-notes
+Azure CLI license: "spdx_id":"MIT",
+gcloud license: verify official product terms; docs code samples Apache-2.0
+Terraform providers already researched: AzureRM 5.16.0, Google 8.12.0 (MPL-2.0)
