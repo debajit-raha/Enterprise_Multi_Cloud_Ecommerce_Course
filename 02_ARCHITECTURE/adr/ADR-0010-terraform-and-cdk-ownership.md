@@ -45,6 +45,9 @@ per resource. The course also needs a realistic CDK lab without duplicating the 
 - One self-contained stack (proposal: `EcomCdkLab-<env>`) owning its own VPC, ECR, one ECS
   service (catalogue), ALB, DynamoDB table and log group.
 - No shared VPC, subnet, security group, ECR, ALB, database or IAM role with Terraform.
+- No Kafka cluster and no shared Confluent cluster. The lab catalogue runs with event
+  publication disabled and still writes outbox rows; the lab does not demonstrate event
+  delivery, audit or analytics. This limitation is stated in the lab guide.
 - Resource prefix `cdk-`, tag `iac-owner=cdk`.
 - `cdk synth` and `cdk diff` before deploy; unit assertions; `cdk destroy` plus residual check.
 

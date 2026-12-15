@@ -1,0 +1,55 @@
+---
+title: "9. Consul - the building directory and the internal security desk"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 35,
+    "rankSpacing": 55,
+    "padding": 12
+  }
+}}%%
+flowchart LR
+    A["<b>order-service</b><br/>needs inventory"]
+    DNS["<b>Consul DNS</b><br/>inventory.service.consul"]
+    HEALTH["<b>Health checks</b><br/>passing only"]
+    B["<b>inventory-service</b><br/>healthy instance"]
+    KV["<b>Consul KV</b><br/>non-secret config"]
+    INTENT["<b>Intentions</b><br/>who may call whom"]
+    MESH["<b>Mesh profile</b><br/>sidecar + mTLS"]
+
+    A -->|"1. ask for a healthy instance"| DNS
+    DNS -->|"2. read catalog"| HEALTH
+    HEALTH -->|"3. return healthy address"| B
+    A -->|"4. call service"| B
+    A -.->|"5. read config"| KV
+    INTENT -.->|"6. allow or deny"| A
+    MESH -.->|"7. optional: encrypt east-west"| A
+
+    classDef caller fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef control fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    classDef target fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    class A caller;
+    class DNS,HEALTH,KV,INTENT,MESH control;
+    class B target;
+
+    accTitle: Consul service discovery
+    accDescr: order-service asks Consul DNS for a healthy inventory-service, receives only a passing instance, and calls it. Consul KV supplies non-secret configuration, intentions define allowed callers, and the optional mesh profile adds sidecars and mTLS.

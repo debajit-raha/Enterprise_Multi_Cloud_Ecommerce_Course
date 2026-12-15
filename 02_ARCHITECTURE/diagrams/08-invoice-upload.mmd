@@ -1,0 +1,66 @@
+---
+title: "8. Invoice Upload - the locked dropbox, the inspector and the quarantine room"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryTextColor": "#102A43",
+    "lineColor": "#334E68",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "actorBkg": "#FFF3CD",
+    "actorBorder": "#8A5A00",
+    "actorTextColor": "#3D2B00",
+    "signalColor": "#334E68",
+    "signalTextColor": "#102A43",
+    "labelBoxBkgColor": "#F7F9FC",
+    "labelBoxBorderColor": "#9FB3C8",
+    "noteBkgColor": "#FFF3CD",
+    "noteBorderColor": "#8A5A00",
+    "noteTextColor": "#3D2B00",
+    "sequenceNumberColor": "#FFFFFF"
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "wrap": true,
+    "diagramMarginX": 30,
+    "diagramMarginY": 25,
+    "actorMargin": 65,
+    "messageMargin": 40
+  }
+}}%%
+sequenceDiagram
+    autonumber
+    actor U as Finance user
+    participant B as Browser
+    participant I as invoice-service
+    participant O as order-service
+    participant S as Object storage
+    participant Q as Queue
+    participant W as Validation worker
+    participant K as Kafka
+
+    U->>B: Choose file + order
+    B->>I: POST upload request
+    Note over B,I: POST /v1/invoices/upload-requests
+    I->>O: Validate order
+    O-->>I: Order valid
+    Note over I: Create invoice PENDING_UPLOAD<br/>generate server-side key
+    I-->>B: Presigned PUT URL
+    B->>S: PUT to pending/
+    S->>Q: Object created
+    Q->>W: Deliver event
+    W->>S: Check size, type,<br/>magic bytes, checksum
+    alt File is valid
+        W->>S: Move to accepted/
+        W->>I: Mark PROCESSED
+        I->>K: Publish invoice.processed
+    else File is invalid
+        W->>S: Move to quarantine/
+        W->>I: Mark REJECTED
+        I->>K: Publish invoice.failed
+    end
+    Note over B,S: Download only from accepted/<br/>with a fresh short-lived GET URL.<br/>Quarantined files are never served.

@@ -82,16 +82,17 @@ Internal (service-to-service only, not routed at the public edge):
 | Method | Path | Scope | Idempotency | Notes |
 |---|---|---|---|---|
 | GET | `/v1/inventory/{sku}` | `inventory.read` | — | Available/reserved quantities |
-| POST | `/v1/inventory/reservations` | `inventory.write` | Required | Internal checkout command |
-| DELETE | `/v1/inventory/reservations/{reservationId}` | `inventory.write` | Required | Release; idempotent |
+| POST | `/v1/inventory/reservations` | `inventory.write` | Required | Internal checkout command; creates a HELD reservation |
+| POST | `/v1/inventory/reservations/{reservationId}/commit` | `inventory.write` | Required | Internal; HELD → COMMITTED after order confirmation |
+| DELETE | `/v1/inventory/reservations/{reservationId}` | `inventory.write` | Required | Release; HELD → RELEASED; idempotent |
 | POST | `/v1/inventory/adjustments` | `inventory.write` | Required | Admin adjustment with reason code |
 
 ### Payments — `payment-service`
 
 | Method | Path | Scope | Idempotency | Notes |
 |---|---|---|---|---|
-| POST | `/v1/payments/authorize` | `payments.write` | Required | Internal; returns provider reference |
-| POST | `/v1/payments/{paymentId}/capture` | `payments.write` | Required | Capture authorized amount |
+| POST | `/v1/payments/authorize` | `payments.write` | Required | Internal; v1 performs authorize + capture (sale) and returns provider reference |
+| POST | `/v1/payments/{paymentId}/capture` | `payments.write` | Required | Separate capture for the delayed-capture lab; not used by the v1 checkout path |
 | POST | `/v1/payments/{paymentId}/refund` | `payments.write` | Required | Full or partial refund |
 | GET | `/v1/payments/{paymentId}` | `payments.read` | — | Internal/admin |
 | POST | `/v1/payments/webhooks/{provider}` | None (signature verified) | Provider event ID | Public endpoint; verifies signature and deduplicates |
@@ -235,12 +236,25 @@ by measured throughput in the performance work package.
 | `notification-service-orders-v1` | `ecom.orders.v1` | Order notifications |
 | `notification-service-payments-v1` | `ecom.payments.v1` | Payment notifications |
 | `notification-service-invoices-v1` | `ecom.invoices.v1` | Invoice notifications |
-| `analytics-service-orders-v1` | `ecom.orders.v1`, `ecom.payments.v1` | Sales/order projections |
-| `analytics-service-catalog-v1` | `ecom.catalog.v1` | Product dimensions |
-| `analytics-service-inventory-v1` | `ecom.inventory.v1` | Stock signals |
+| `flink-analytics-orders-v1` | `ecom.orders.v1`, `ecom.payments.v1` | Sales/order projections written by Flink |
+| `flink-analytics-catalog-v1` | `ecom.catalog.v1` | Product dimensions written by Flink |
+| `flink-analytics-inventory-v1` | `ecom.inventory.v1` | Stock signals written by Flink |
 
 Consumer group names are stable contracts. Changing one resets offsets and requires a migration
-plan.
+plan. `analytics-service` is not a Kafka consumer in the Flink profile; Flink jobs own those
+consumer groups and write the read models that `analytics-service` serves.
+
+### Flink jobs (proposal)
+
+| Job | Input | Output | State / time semantics |
+|---|---|---|---|
+| `sales-daily-v1` | orders, payments | `analytics.sales_daily` | Event-time window, allowed lateness 15 min |
+| `order-rate-v1` | orders | `analytics.order_rate` | 1-minute tumbling window |
+| `failure-signals-v1` | payments, inventory, invoices | `analytics.failure_signals` | Keyed by reason code |
+| `invoice-backlog-v1` | invoice events | `analytics.invoice_backlog` | Processing-time gauge, rebuildable |
+
+Job names, parallelism, checkpoint interval and sink guarantees are approved per job. A job may not
+write to a business database owned by another service.
 
 ## 6. Schema and compatibility policy
 

@@ -31,7 +31,7 @@ deployment, a database, an on-call surface and a failure mode.
 | Invoicing | Supporting | Depends on Ordering reference data; owns documents |
 | Notification | Generic | Downstream consumer of order, payment and invoice events |
 | Audit | Generic | Downstream consumer of all business events |
-| Analytics | Generic | Downstream consumer / stream processor |
+| Analytics | Generic | Downstream of the event stream; Flink writes projections, `analytics-service` serves read-only queries |
 
 The arrows are intentionally one-directional for business data. No context reads another
 context's database. Synchronous calls are limited to commands that need an immediate answer
@@ -48,7 +48,7 @@ context's database. Synchronous calls are limited to commands that need an immed
 | 5 | `invoice-service` | Invoicing | Invoice record, document metadata, processing status | Order state, file bytes in the database | File workflow, malware/quarantine boundary, retention |
 | 6 | `audit-service` | Audit | Append-only audit records, query API | Business state | Compliance isolation, write-once retention, independent consumers |
 | 7 | `notification-service` | Notification | Delivery attempt, retry state, template reference | Business state | Fan-out consumer, provider adapters, retry isolation |
-| 8 | `analytics-service` | Analytics | Sales/order projections, operational read models | Transactional state | Analytical workload, replay, Flink/stream-processing teaching |
+| 8 | `analytics-service` | Analytics | Read-only query API over sales/order projections | Transactional state; projection writes (owned by Flink jobs) | Read model is independently rebuildable; Flink owns stream processing and the course teaches the split between compute and query |
 
 ### Deliberately not services in v1
 
@@ -104,9 +104,10 @@ affect checkout.
 
 ### Analytics vs everything
 
-Analytics is a read-only projection. It may be rebuilt by replay. It must never be on the
-checkout critical path. Flink/stream processing is a teaching objective, so the workload is
-separated from transactional services.
+Analytics is a read-only query surface. The projections it serves are written by Flink jobs and may
+be rebuilt by replay. Analytics must never be on the checkout critical path. Flink is a required
+stream-processing track, so compute (Flink) and query (`analytics-service`) are separated rather
+than hidden inside one consumer.
 
 ## 5. Service responsibility matrix
 
@@ -121,7 +122,30 @@ separated from transactional services.
 | Invoice document | — | — | — | — | **Owner** | consumes events | consumes events | consumes events |
 | Audit record | — | — | — | — | — | **Owner** | — | — |
 | Delivery attempt | — | — | — | — | — | — | **Owner** | — |
-| Sales projection | — | — | — | — | — | — | — | **Owner** |
+| Sales projection | — | — | — | — | — | — | — | **Flink writes; analytics-service reads** |
+
+### Order lifecycle (proposal)
+
+```text
+PENDING_PAYMENT → CONFIRMED → FULFILLING → COMPLETED
+PENDING_PAYMENT → FAILED
+CONFIRMED       → CANCELLED   (refund + release)
+```
+
+`FAILED`, `COMPLETED` and `CANCELLED` are terminal in v1. Every transition is guarded by
+`order-service`, recorded with timestamp, reason code and actor reference, and published as an
+event. A recovery job resumes `PENDING_PAYMENT` orders older than a threshold by querying the
+inventory and payment state before retrying or compensating.
+
+### Reservation lifecycle (proposal)
+
+```text
+HELD → COMMITTED   (order confirmed)
+HELD → RELEASED    (payment failure, cancellation or expiry)
+```
+
+A `HELD` reservation has a TTL. An expiry job releases stale holds. `COMMITTED` and `RELEASED` are
+terminal. Commit and release are idempotent by reservation ID.
 
 ## 6. Coupling rules
 
@@ -166,9 +190,17 @@ These triggers are review criteria, not automatic actions.
 One person may hold several roles in a course run, but the ownership record must still name one
 owner per artifact.
 
-## 9. Open decisions
+## 9. Platform components are not business services
 
-1. Should `analytics-service` be a deployable service in v1, or a Flink job plus read model?
+Consul, Flink, Confluent Cloud, ELK and the OpenTelemetry Collector are platform components. They
+do not own a business aggregate and must not become a hidden second writer to a business database.
+The one deliberate exception is Flink's write to the analytics read models, recorded in ADR-0016.
+See `PLATFORM_COMPONENTS.md` for the component jobs, Terraform ownership and verification gates.
+
+## 10. Open decisions
+
+1. Whether the first slice uses a temporary plain consumer before Flink is introduced, and how that
+   temporary status is labelled. The target design is D-069: Flink writes, analytics reads.
 2. Should `notification-service` support email only in v1, or email plus webhook?
 3. Is a separate `payment-service` justified if the provider sandbox offers hosted checkout that
    returns a token directly to the order service? The proposal keeps it separate for the

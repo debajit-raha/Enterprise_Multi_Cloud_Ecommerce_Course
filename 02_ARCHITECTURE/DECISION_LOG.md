@@ -73,7 +73,7 @@ Counts are for the rows in section 3. They must be updated if rows are added or 
 | D-038 | SLO targets in A-06 §4 | ADR-0009 | OPEN | |
 | D-039 | Resilience baseline: timeouts, bounded retries with jitter, circuit breaker, bulkhead, DLQ, replay, graceful shutdown | ADR-0009 | PROPOSED | |
 | D-040 | Terraform is the primary multi-cloud IaC and owns all shared environments | ADR-0010 | PROPOSED | |
-| D-041 | CDK owns one fully isolated teaching lab stack with disjoint resources | ADR-0010 | PROPOSED | |
+| D-041 | CDK owns one fully isolated teaching lab stack with disjoint resources and event publication disabled (no Kafka in the lab) | ADR-0010 | PROPOSED | |
 | D-042 | Remote state with encryption/versioning and native lockfile; one state per root/environment | ADR-0010 | PROPOSED | |
 | D-043 | Environment set: local, aws-dev, aws-cdk-lab, azure-dev, gcp-dev; no production | ADR-0013 | PROPOSED | |
 | D-044 | AWS is the primary implementation; Azure/GCP are later portability slices | ADR-0011 | PROPOSED | |

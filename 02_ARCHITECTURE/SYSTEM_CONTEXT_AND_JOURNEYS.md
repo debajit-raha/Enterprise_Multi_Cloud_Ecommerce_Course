@@ -109,10 +109,11 @@ Failure path: write succeeds but publish fails → outbox retries; no lost event
 3. Order service calls inventory synchronously: reserve stock for each SKU with the order ID as
    idempotency key.
 4. Inventory returns reservation IDs and emits `inventory.stock.reserved.v1`.
-5. Order service calls payment synchronously: authorize the total with the order ID as
-   idempotency key. The provider sandbox returns an authorization reference.
-6. Payment emits `payments.payment.authorized.v1`.
-7. Order service marks the order `CONFIRMED` and commits an outbox record.
+5. Order service calls payment synchronously: authorize and capture the total (sale) with the order ID
+   as idempotency key. The provider sandbox returns an authorization/capture reference.
+6. Payment emits `payments.payment.authorized.v1` and `payments.payment.captured.v1`.
+7. Order service commits the inventory reservation (`HELD` → `COMMITTED`), marks the order
+   `CONFIRMED` and commits an outbox record.
 8. Publisher emits `orders.order.confirmed.v1`.
 9. Notification consumes the event and sends a confirmation.
 10. Audit consumes all order, inventory and payment events.
@@ -124,7 +125,7 @@ call has a timeout and a retry budget.
 ### J4 — Payment is declined (compensation)
 
 1. Steps 1-3 of J3 succeed; stock is reserved.
-2. Payment authorization returns a decline.
+2. Payment authorization/capture (sale) returns a decline.
 3. Order service marks the order `FAILED` and requests inventory release with the same order ID.
 4. Inventory releases the reservation and emits `inventory.stock.released.v1`.
 5. Payment emits `payments.payment.failed.v1`; order emits `orders.order.failed.v1`.

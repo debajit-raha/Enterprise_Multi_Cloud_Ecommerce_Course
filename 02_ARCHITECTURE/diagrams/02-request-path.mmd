@@ -1,0 +1,70 @@
+---
+title: "2. Request Path - the front door, the hallway and the service directory"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 35,
+    "rankSpacing": 55,
+    "padding": 14
+  }
+}}%%
+flowchart LR
+    USER["<b>Shopper</b><br/>browser or mobile app"]
+
+    subgraph EDGE["North-south ingress"]
+        CF["<b>CloudFront + WAF</b><br/>TLS, cache, filter"]
+        API["<b>API Gateway</b><br/>JWT check, throttle"]
+        ALB["<b>Internal ALB</b><br/>private routing"]
+    end
+
+    subgraph APP["Application services"]
+        SVC["<b>catalog-service</b><br/>or order / inventory /<br/>payment / invoice / etc."]
+        DB[("<b>Owned database</b><br/>only this service writes")]
+    end
+
+    subgraph CONTROL["Control plane"]
+        IDP["<b>OIDC provider</b><br/>issuer + JWKS"]
+        CONSUL["<b>HashiCorp Consul</b><br/>health, DNS, config,<br/>intentions"]
+    end
+
+    USER -->|"1. HTTPS request"| CF
+    CF -->|"2. forward"| API
+    API -.->|"3. fetch keys"| IDP
+    API -->|"4. VPC Link"| ALB
+    ALB -->|"5. route to healthy target"| SVC
+    SVC -->|"6. read / write own data"| DB
+    SVC -.->|"7. register + heartbeat"| CONSUL
+    ALB -.->|"8. discover healthy targets"| CONSUL
+
+    classDef user fill:#FFF3CD,stroke:#8A5A00,color:#3D2B00;
+    classDef edge fill:#D9EAF7,stroke:#1F4E79,color:#102A43;
+    classDef service fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef data fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    classDef control fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    class USER user;
+    class CF,API,ALB edge;
+    class SVC service;
+    class DB data;
+    class IDP,CONSUL control;
+
+    accTitle: Request path
+    accDescr: A request enters through CloudFront and WAF, is checked by API Gateway, crosses VPC Link to an internal ALB, and is routed to a service that owns its database. Consul supplies health and discovery information; it does not carry the request in this profile.

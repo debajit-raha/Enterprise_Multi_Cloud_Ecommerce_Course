@@ -1,0 +1,66 @@
+---
+title: "1. System Context - who uses the platform and what it depends on"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 40,
+    "rankSpacing": 60,
+    "padding": 14
+  }
+}}%%
+flowchart LR
+    subgraph PEOPLE["People"]
+        SHOPPER["<b>Shopper</b><br/>browses, buys,<br/>downloads invoice"]
+        STAFF["<b>Staff</b><br/>catalogue, finance,<br/>audit"]
+        OPS["<b>Operations</b><br/>deploy, observe,<br/>tear down"]
+    end
+
+    subgraph PLATFORM["E-commerce platform"]
+        CORE["<b>Core platform</b><br/>8 business services<br/>1 event backbone<br/>1 observability plane"]
+    end
+
+    subgraph EXTERNAL["External dependencies"]
+        IDP["<b>OIDC identity provider</b><br/>login and scoped tokens"]
+        PAY["<b>Payment sandbox</b><br/>authorize and refund"]
+        MSG["<b>Email / SMS</b><br/>notification delivery"]
+        CONF["<b>Confluent Cloud</b><br/>managed Kafka and schemas"]
+        AWS["<b>AWS</b><br/>compute, data, network"]
+    end
+
+    SHOPPER -->|"1. browse and order"| CORE
+    STAFF -->|"2. manage catalogue,<br/>invoices and audit"| CORE
+    OPS -->|"3. operate and observe"| CORE
+    CORE -->|"4. validate token"| IDP
+    CORE -->|"5. charge or refund"| PAY
+    CORE -->|"6. send message"| MSG
+    CORE -->|"7. publish and consume"| CONF
+    CORE -->|"8. run on"| AWS
+
+    classDef person fill:#FFF3CD,stroke:#8A5A00,color:#3D2B00;
+    classDef core fill:#D9EAF7,stroke:#1F4E79,color:#102A43;
+    classDef external fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    class SHOPPER,STAFF,OPS person;
+    class CORE core;
+    class IDP,PAY,MSG,CONF,AWS external;
+
+    accTitle: System Context
+    accDescr: Three groups of people use one e-commerce platform. The platform depends on identity, payment, messaging, Confluent Cloud and AWS.

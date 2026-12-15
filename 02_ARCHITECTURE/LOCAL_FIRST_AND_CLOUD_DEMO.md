@@ -52,8 +52,10 @@ Notes:
 
 | Profile | Starts | Use |
 |---|---|---|
-| `core` | PostgreSQL, Kafka, Schema Registry, Keycloak, reverse proxy | Minimal development |
-| `observability` | OTel Collector, Prometheus, Grafana, Tempo/Jaeger, Loki | Tracing/metrics labs |
+| `core` | PostgreSQL, Kafka, Schema Registry, Consul, Keycloak, reverse proxy | Minimal development |
+| `observability` | OTel Collector, Prometheus, Grafana, Tempo/Jaeger, ELK | Tracing/metrics/log labs |
+| `observability-lite` | OTel Collector, Prometheus, Grafana, Tempo/Jaeger | Low-memory tracing lab, explicitly not full ELK |
+| `streaming` | Flink JobManager/TaskManager + core | Stream-processing labs |
 | `data` | Object storage, email capture | Invoice and notification labs |
 | `full` | All of the above | Complete local demo |
 | `confluent-cloud` | No local Kafka; services point to an approved Confluent Cloud cluster | Managed streaming lab only |

@@ -88,6 +88,23 @@ It must not reference a Terraform-managed VPC, subnet, security group, ECR repos
 database or IAM role. It deploys to a dedicated account/region or a clearly prefixed stack in the
 same training account, with an explicit `cdk` tag.
 
+### CDK lab event-publication limitation
+
+The lab deliberately has no Kafka cluster and no shared Confluent Cloud cluster, because sharing
+one would break the ownership boundary. Therefore:
+
+- the lab catalogue service runs with event publication disabled
+  (`catalog.events.publisher.enabled=false` in the lab task definition);
+- catalogue writes still record outbox rows so the data model stays honest;
+- the lab does not demonstrate end-to-end events, audit or analytics;
+- outbox rows can be drained later by a local replay tool against a local Kafka, or deleted with
+  the lab stack;
+- the lab guide must state this limitation explicitly, and no evidence from the lab may claim
+  event delivery.
+
+Alternative considered and rejected for v1: a second MSK cluster inside the lab. It would add
+significant cost and a second Kafka control plane for one teaching stack.
+
 ### CDK rules
 
 1. `cdk synth` and `cdk diff` before deploy.

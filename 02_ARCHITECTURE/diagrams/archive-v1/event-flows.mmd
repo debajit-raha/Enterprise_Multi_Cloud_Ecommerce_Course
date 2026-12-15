@@ -30,7 +30,7 @@ flowchart LR
     P -->|"payment.authorized / captured / failed / refunded"| TP
     V -->|"invoice.upload_requested / processed / failed"| TV
     N -->|"notification.sent / failed"| TN
-    S -->|"sales.aggregated"| TA
+    S -.->|"sales.aggregated (optional)"| TA
 
     TC --> A
     TO --> A

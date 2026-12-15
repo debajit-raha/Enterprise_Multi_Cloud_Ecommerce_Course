@@ -21,7 +21,7 @@
   - infrastructure ownership and multi-cloud mapping;
   - PQC scope and crypto-agility;
   - local-first and disposable cloud demo;
-  - decision log (65 decisions: 44 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED);
+  - decision log (66 decisions: 45 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED);
   - ADR-0001 … ADR-0014;
   - five Mermaid diagrams with rendered SVG/PNG outputs.
 - Updated `WORK_PROGRESS.md`, `WORK_PACKAGE_BOARD.csv`, `EVIDENCE_INDEX.md` and

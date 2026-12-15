@@ -31,7 +31,7 @@
 | `invoice-service` | Invoice, Document | `invoices` | PostgreSQL + object storage | `invoices(id, order_id)`, `documents(invoice_id)` | ACID per invoice |
 | `audit-service` | AuditRecord | `audit` | PostgreSQL (monthly partitions) + optional object archive | `audit_records(id, aggregate_id, occurred_at)` | Append-only |
 | `notification-service` | NotificationAttempt | `notifications` | PostgreSQL | `notification_attempts(id, event_id)` unique | ACID per attempt |
-| `analytics-service` | SalesProjection, OrderRateProjection | `analytics` | PostgreSQL read model (v1) | `sales_daily(day, currency)`, `order_rate(minute)` | Eventually consistent, rebuildable |
+| `analytics-service` | SalesProjection, OrderRateProjection (read-only API) | `analytics` | PostgreSQL read model written by Flink | `sales_daily(day, currency)`, `order_rate(minute)` | Eventually consistent, rebuildable; Flink is the only writer |
 
 ### Why these engines
 
@@ -48,8 +48,9 @@
   not the primary query surface.
 - **PostgreSQL for notification** because delivery attempts, retries and dead-letter state are
   small relational records with unique event IDs.
-- **PostgreSQL for analytics v1** to avoid adding another engine before it is justified. Flink
-  and a dedicated analytical sink are introduced in the streaming Part, not in the first slice.
+- **PostgreSQL for analytics read models** because the query surface stays simple and SQL-friendly.
+  Flink is the only writer of the projections; `analytics-service` only reads them. This separates
+  stream compute from query serving and gives one owner for each projection.
 
 ### Rejected alternatives (recorded, not hidden)
 
@@ -173,6 +174,7 @@ read it. Evidence goes to `07_TEST_EVIDENCE/`.
 2. Whether audit archives to object storage in v1 or only in a later Part.
 3. Whether catalogue uses DynamoDB Streams or a poller for outbox publication.
 4. Whether invoice documents are encrypted with a customer-managed KMS key in the demo.
-5. Whether analytics v1 uses PostgreSQL materialized views or a Flink job from day one.
+5. Whether the first slice uses a temporary plain consumer before the Flink job is production-ready.
+   The target is D-069: Flink writes the projections and `analytics-service` only reads them.
 6. Exact retention periods require human approval.
 7. Customer contact data ownership: v1 uses a synthetic contact table inside `notification-service`. A real customer-profile service is out of scope. This must be approved or replaced.

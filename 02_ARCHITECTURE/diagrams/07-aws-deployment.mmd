@@ -1,0 +1,71 @@
+---
+title: "7. AWS Deployment - the same shops inside one secure building"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 30,
+    "rankSpacing": 45,
+    "padding": 12
+  }
+}}%%
+flowchart TB
+    OP["<b>Operator</b><br/>approved account, region,<br/>budget and expiry"]
+    TF["<b>Terraform roots</b><br/>network · edge · runtime<br/>data · streaming · observability<br/>state in encrypted remote backend"]
+    R53["<b>Route 53</b><br/>DNS"]
+    CF["<b>CloudFront + WAF</b><br/>public edge"]
+    APIGW["<b>API Gateway</b><br/>JWT + throttle"]
+    ALB["<b>Internal ALB</b><br/>private subnets"]
+    ECS["<b>ECS Fargate</b><br/>8 services across 2 AZs"]
+    CONSUL["<b>Consul servers</b><br/>discovery, health, config"]
+    RDS[("<b>RDS/Aurora PostgreSQL</b><br/>transactional data")]
+    DDB[("<b>DynamoDB</b><br/>catalogue")]
+    S3[("<b>S3</b><br/>invoice objects")]
+    OBS["<b>OTel Collector</b><br/>CloudWatch / X-Ray<br/>or ELK / Tempo"]
+    CONF["<b>Confluent Cloud</b><br/>Kafka + Schema Registry<br/>private network link"]
+    ELK["<b>ELK option</b><br/>Elastic Cloud or ECK<br/>logs + Kibana"]
+
+    OP -->|"1. approve"| TF
+    TF -->|"2. plan, apply, destroy"| R53
+    R53 -->|"3"| CF
+    CF -->|"4"| APIGW
+    APIGW -->|"5. VPC Link"| ALB
+    ALB -->|"6. route"| ECS
+    ECS -->|"7. discover"| CONSUL
+    ECS -->|"8. read / write"| RDS
+    ECS -->|"8. read / write"| DDB
+    ECS -->|"8. read / write"| S3
+    ECS -->|"9. publish / consume"| CONF
+    ECS -->|"10. telemetry"| OBS
+    OBS -->|"11. ship logs"| ELK
+
+    classDef operator fill:#FFF3CD,stroke:#8A5A00,color:#3D2B00;
+    classDef tf fill:#D9EAF7,stroke:#1F4E79,color:#102A43;
+    classDef aws fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef data fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    classDef saas fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    class OP operator;
+    class TF,R53,CF,APIGW,ALB,ECS,CONSUL,OBS aws;
+    class RDS,DDB,S3 data;
+    class CONF,ELK saas;
+
+    accTitle: AWS deployment
+    accDescr: Terraform owns the platform. A request enters Route 53, CloudFront and WAF, API Gateway, an internal ALB and ECS services. Services use Consul for discovery, RDS, DynamoDB and S3 for data, Confluent Cloud for events and an observability backend for telemetry.

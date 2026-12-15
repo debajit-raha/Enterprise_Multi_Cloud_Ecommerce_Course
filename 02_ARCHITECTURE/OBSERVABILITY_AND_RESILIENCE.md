@@ -9,10 +9,10 @@
 
 | Signal | Standard | Local backend (proposal) | Cloud backend (candidate) |
 |---|---|---|---|
-| Traces | OpenTelemetry SDK + OTLP | Grafana Tempo or Jaeger | AWS X-Ray via OTel; alternative OTLP backend |
+| Traces | OpenTelemetry SDK + OTLP | Grafana Tempo or Jaeger | AWS X-Ray via OTel, Tempo, or Elastic APM (candidate) |
 | Metrics | OpenTelemetry / Micrometer, Prometheus exposition | Prometheus + Grafana | CloudWatch / managed Prometheus (verify) |
-| Logs | Structured JSON to stdout | Loki or local log aggregation | CloudWatch Logs |
-| Dashboards | Grafana JSON as code | Grafana | Grafana or cloud dashboards |
+| Logs | Structured JSON to stdout | ELK: Elasticsearch + Logstash/Fluent Bit + Kibana | ELK on Elastic Cloud/ECK, or CloudWatch Logs as a labelled alternative |
+| Dashboards | Grafana JSON as code | Grafana + Kibana | Grafana/Kibana or cloud dashboards |
 | Alerts | Prometheus rules or cloud alarms as code | Alertmanager/Grafana | CloudWatch alarms / managed alerting |
 
 The exact backend products and versions are **not verified** in this turn. They are candidates,
@@ -38,6 +38,27 @@ Propagation rules:
 4. Async executors, schedulers and outbox publishers must propagate context explicitly. Do not
    rely on thread-local state surviving a thread switch.
 5. Logs include `traceId`, `spanId`, `correlationId`, `service`, `env` and `version`.
+
+## 2a. Span model
+
+A trace is one end-to-end journey; a span is one timed step.
+
+| Span | Parent | Key attributes | Must not contain |
+|---|---|---|---|
+| `POST /v1/orders` | edge span | route, status, orderId (pseudonymous) | token, card data, body |
+| `inventory.reserve` | order span | sku count, result, duration | customer PII |
+| `payment.authorize` | order span | provider, result code, amount bucket | card data, provider secret |
+| `outbox.publish` | order span | topic, partition, event type | payload with PII |
+| `kafka.consume order.confirmed` | producer link | topic, group, lag before/after | raw message body |
+
+Span rules:
+
+1. Span names are low-cardinality; IDs go in attributes, not names.
+2. Client spans wrap outbound HTTP and Kafka publish calls.
+3. Consumer spans use follow-links for asynchronous processing.
+4. Database spans use the OTel JDBC instrumentation; SQL parameters are not recorded.
+5. Sampling is explicit and recorded in the environment configuration.
+6. A trace is evidence of path and timing, not of business correctness.
 
 ## 3. Logging rules
 
@@ -86,6 +107,9 @@ failure tests. A target that has never been measured must not be presented as ac
 - Database connections, slow queries, throttling, storage.
 - Kafka throughput, consumer lag, partition skew, under-replicated partitions.
 - Outbox backlog and oldest unpublished age.
+- Consul: server health, Raft leader, member count, failing checks, intention denials.
+- Flink: job uptime, checkpoint duration/failures, restart count, backpressure, watermark lag.
+- ELK: indexing rate, rejected documents, JVM heap, disk watermark, index age.
 
 ## 5. Dashboards and alerts
 
@@ -207,9 +231,10 @@ Every alert must have:
 
 ## 11. Open decisions
 
-1. Exact local observability stack and versions (Tempo vs Jaeger, Loki vs other).
-2. Exact AWS trace/metrics path: X-Ray via OTel vs a third-party OTLP backend.
-3. SLO target approval (the numbers above are proposals).
-4. Alert transport (email, chat webhook, pager) for the course.
-5. Whether to include a managed Grafana service or run Grafana locally/containerized.
-6. Retention periods for traces, metrics and logs.
+1. Exact local observability stack and versions (Tempo vs Jaeger; ELK version and memory limits).
+2. Exact AWS trace/log path: X-Ray + CloudWatch, Tempo + ELK, or Elastic APM.
+3. Whether ELK is Elastic Cloud, ECK on EKS, or OpenSearch clearly labelled as not ELK.
+4. SLO target approval (the numbers above are proposals).
+5. Alert transport (email, chat webhook, pager) for the course.
+6. Whether to include a managed Grafana service or run Grafana locally/containerized.
+7. Retention periods for traces, metrics and logs.

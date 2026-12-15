@@ -1,0 +1,64 @@
+---
+title: "5. Event Backbone - the town noticeboard, not a private phone call"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 30,
+    "rankSpacing": 70,
+    "padding": 12
+  }
+}}%%
+flowchart LR
+    CAT["<b>catalog</b>"]
+    ORD["<b>order</b>"]
+    INV["<b>inventory</b>"]
+    PAY["<b>payment</b>"]
+    BILL["<b>invoice</b>"]
+    NOTE["<b>notification</b>"]
+
+    BUS["<b>Confluent Cloud / Kafka</b><br/>6 domain topics<br/>Schema Registry<br/>optional CDC + sink"]
+
+    AUD["<b>audit-service</b><br/>append every event"]
+    FLINK["<b>Flink jobs</b><br/>sales projections<br/>failure signals"]
+    NOTIF["<b>notification-service</b><br/>send order, payment,<br/>invoice messages"]
+    QUERY["<b>analytics-service</b><br/>read-only query API"]
+
+    CAT -->|"1"| BUS
+    ORD -->|"1"| BUS
+    INV -->|"1"| BUS
+    PAY -->|"1"| BUS
+    BILL -->|"1"| BUS
+    NOTE -->|"1"| BUS
+    BUS -->|"2"| AUD
+    BUS -->|"3"| FLINK
+    BUS -->|"4"| NOTIF
+    FLINK -->|"5. write model"| QUERY
+
+    classDef producer fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef bus fill:#FFF3CD,stroke:#8A5A00,color:#3D2B00;
+    classDef consumer fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    class CAT,ORD,INV,PAY,BILL,NOTE producer;
+    class BUS bus;
+    class AUD,FLINK,NOTIF,QUERY consumer;
+
+    accTitle: Event backbone
+    accDescr: Six business services publish domain events to Confluent Cloud or Kafka. Audit, Flink, notification and the analytics query API consume independently. A slow consumer cannot block checkout.

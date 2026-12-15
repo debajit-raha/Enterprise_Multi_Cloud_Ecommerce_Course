@@ -44,15 +44,19 @@ explicit rule for each interaction.
 
 ```text
 POST /v1/orders (idempotency key)
-  → create Order PENDING_PAYMENT
-  → reserve inventory (sync, idempotent)
-  → authorize payment (sync, idempotent)
+  → create Order PENDING_PAYMENT + outbox order.placed
+  → reserve inventory HELD (sync, idempotent)
+  → authorize + capture payment (sale, sync, idempotent)
+  → commit reservation HELD → COMMITTED
   → Order CONFIRMED + outbox
   → publish order.confirmed
   compensation on failure:
     payment failure → release inventory → Order FAILED → publish order.failed
     inventory failure → Order FAILED (no payment call) → publish order.failed
 ```
+
+The v1 checkout path uses authorize + capture as one sale for a smaller failure surface. The
+separate capture endpoint exists for the delayed-capture lab; it is not used by the v1 path.
 
 4. Each synchronous call has an explicit timeout, retry budget and idempotency key.
 5. If a call outcome is unknown (timeout), the caller queries the downstream state before retrying.

@@ -38,7 +38,7 @@ Status: `IN_PROGRESS`. The proposal deliverables are written. The package cannot
     `PQC_AND_CRYPTO_AGILITY.md`, ADR-0012.
 12. Local-first and disposable cloud demo — `LOCAL_FIRST_AND_CLOUD_DEMO.md`, ADR-0013.
 13. Build/repository topology — ADR-0014.
-14. Decision register — `DECISION_LOG.md` (65 decisions: 44 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED).
+14. Decision register — `DECISION_LOG.md` (66 decisions: 45 PROPOSED, 19 OPEN, 2 DEFERRED, 0 ACCEPTED).
 15. Five Mermaid diagrams rendered to SVG/PNG — `diagrams/` (render check passed; auto-layout is dense).
 
 ## Decisions completed (proposed, not approved)

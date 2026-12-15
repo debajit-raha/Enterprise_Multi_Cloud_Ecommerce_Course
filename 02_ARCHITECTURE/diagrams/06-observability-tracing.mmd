@@ -1,0 +1,77 @@
+---
+title: "6. Observability - three cameras, one flight recorder"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 30,
+    "rankSpacing": 60,
+    "padding": 12
+  }
+}}%%
+flowchart LR
+    APP["<b>8 business services</b><br/>OTel SDK + agent"]
+
+    subgraph COLLECT["Collect once"]
+        OTEL["<b>OpenTelemetry Collector</b><br/>receives OTLP<br/>adds resource attributes"]
+    end
+
+    subgraph SIGNALS["Three signals, three jobs"]
+        TEMPO["<b>Traces</b><br/>Grafana Tempo<br/>or Jaeger"]
+        PROM["<b>Metrics</b><br/>Prometheus"]
+        LOGS["<b>Logs</b><br/>Fluent Bit / Logstash"]
+        ES["<b>Elasticsearch</b><br/>indexed logs"]
+    end
+
+    subgraph VIEW["One pane of glass per question"]
+        GRAF["<b>Grafana</b><br/>traces + metrics<br/>+ log links"]
+        KIB["<b>Kibana</b><br/>log search"]
+        ALERT["<b>Alertmanager</b><br/>symptom alerts"]
+    end
+
+    TRACE["<b>One trace, many spans</b><br/>edge → order → inventory<br/>→ payment → Kafka consumer<br/>same traceId everywhere"]
+    PROTECT["<b>Redaction before export</b><br/>no tokens, cards, PII,<br/>presigned URLs"]
+
+    APP -->|"1. OTLP"| OTEL
+    OTEL -->|"2. spans"| TEMPO
+    OTEL -->|"3. metrics"| PROM
+    OTEL -->|"4. logs"| LOGS
+    LOGS -->|"5. index"| ES
+    TEMPO --> GRAF
+    PROM --> GRAF
+    GRAF -->|"6. alert"| ALERT
+    ES --> KIB
+    GRAF -.->|"7. jump to logs"| KIB
+    TRACE -.->|"what you follow"| GRAF
+    PROTECT -.->|"applies to all"| OTEL
+
+    classDef app fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef pipe fill:#FFF3CD,stroke:#8A5A00,color:#3D2B00;
+    classDef store fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    classDef view fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    classDef note fill:#FDE2E1,stroke:#9B2C2C,color:#5A1A1A;
+    class APP app;
+    class OTEL,TEMPO,PROM,LOGS,ES pipe;
+    class GRAF,KIB,ALERT view;
+    class TRACE,PROTECT note;
+
+    accTitle: Observability pipeline
+    accDescr: Services send OpenTelemetry traces, metrics and logs to one collector. Traces go to Tempo, metrics to Prometheus, logs through Fluent Bit or Logstash to Elasticsearch. Grafana and Kibana are the viewing tools.

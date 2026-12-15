@@ -1,0 +1,97 @@
+---
+title: "3. Service Ownership - one shop, one stockroom, one writer"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "14px",
+    "primaryColor": "#E8F0FE",
+    "primaryTextColor": "#102A43",
+    "primaryBorderColor": "#1F4E79",
+    "lineColor": "#334E68",
+    "secondaryColor": "#FFF3CD",
+    "tertiaryColor": "#F0F4F8",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "clusterBkg": "#F7F9FC",
+    "clusterBorder": "#9FB3C8",
+    "edgeLabelBackground": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 25,
+    "rankSpacing": 30,
+    "padding": 10
+  }
+}}%%
+flowchart TB
+    subgraph R1["1. Catalogue"]
+        direction LR
+        CAT["<b>catalog-service</b><br/>products and SKUs"] -->|"owns"| CATDB[("<b>DynamoDB</b><br/>products, SKUs, outbox")]
+    end
+
+    subgraph R2["2. Orders"]
+        direction LR
+        ORD["<b>order-service</b><br/>order and saga state"] -->|"owns"| ORDDB[("<b>PostgreSQL</b><br/>orders, saga, outbox")]
+    end
+
+    subgraph R3["3. Inventory"]
+        direction LR
+        INV["<b>inventory-service</b><br/>stock and reservations"] -->|"owns"| INVDB[("<b>PostgreSQL</b><br/>stock, reservations, outbox")]
+    end
+
+    subgraph R4["4. Payments"]
+        direction LR
+        PAY["<b>payment-service</b><br/>payment state"] -->|"owns"| PAYDB[("<b>PostgreSQL</b><br/>payments, outbox")]
+    end
+
+    subgraph R5["5. Invoices"]
+        direction LR
+        BILL["<b>invoice-service</b><br/>invoice metadata"] -->|"owns"| BILLDB[("<b>PostgreSQL</b><br/>invoice metadata, outbox")]
+        BILL -->|"owns"| OBJ[("<b>S3-compatible</b><br/>pending, accepted, quarantine")]
+    end
+
+    subgraph R6["6. Audit"]
+        direction LR
+        AUD["<b>audit-service</b><br/>append-only records"] -->|"owns"| AUDB[("<b>PostgreSQL</b><br/>partitioned audit records")]
+    end
+
+    subgraph R7["7. Notifications"]
+        direction LR
+        NOTIF["<b>notification-service</b><br/>delivery attempts"] -->|"owns"| NOTDB[("<b>PostgreSQL</b><br/>delivery attempts")]
+    end
+
+    subgraph R8["8. Analytics"]
+        direction LR
+        ANA["<b>analytics-service</b><br/>read-only query API"] -->|"reads"| ANADB[("<b>PostgreSQL</b><br/>read models")]
+        FLINK["<b>Flink jobs</b><br/>stream projections"] -->|"writes"| ANADB
+    end
+
+    R1 ~~~ R2
+    R2 ~~~ R3
+    R3 ~~~ R4
+    R4 ~~~ R5
+    R5 ~~~ R6
+    R6 ~~~ R7
+    R7 ~~~ R8
+    R8 ~~~ SHARED
+
+    subgraph SHARED["Shared platform - no business data ownership"]
+        direction LR
+        KAFKA["<b>Confluent / Kafka</b><br/>events + Schema Registry"]
+        CONSUL["<b>HashiCorp Consul</b><br/>discovery, health, config"]
+        OBS["<b>OTel + ELK + Tempo</b><br/>traces, logs, metrics"]
+    end
+
+    classDef service fill:#E8F0FE,stroke:#1F4E79,color:#102A43;
+    classDef store fill:#E6F4EA,stroke:#2F6B3B,color:#1E4620;
+    classDef platform fill:#F3E8FF,stroke:#5B3E96,color:#2E1A47;
+    class CAT,ORD,INV,PAY,BILL,AUD,NOTIF,ANA,FLINK service;
+    class CATDB,ORDDB,INVDB,PAYDB,BILLDB,OBJ,AUDB,NOTDB,ANADB store;
+    class KAFKA,CONSUL,OBS platform;
+
+    accTitle: Service ownership
+    accDescr: A table-like view of eight business services and exactly which data store each one owns. Flink writes analytics projections and analytics-service only reads them. Kafka, Consul and observability are shared platform components, not business data owners.

@@ -1,0 +1,69 @@
+---
+title: "4. Checkout - the cashier, the stockroom and the bank"
+---
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "15px",
+    "primaryTextColor": "#102A43",
+    "lineColor": "#334E68",
+    "background": "#FFFFFF",
+    "mainBkg": "#E8F0FE",
+    "nodeBorder": "#1F4E79",
+    "actorBkg": "#FFF3CD",
+    "actorBorder": "#8A5A00",
+    "actorTextColor": "#3D2B00",
+    "signalColor": "#334E68",
+    "signalTextColor": "#102A43",
+    "labelBoxBkgColor": "#F7F9FC",
+    "labelBoxBorderColor": "#9FB3C8",
+    "noteBkgColor": "#FFF3CD",
+    "noteBorderColor": "#8A5A00",
+    "noteTextColor": "#3D2B00",
+    "sequenceNumberColor": "#FFFFFF"
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "wrap": true,
+    "diagramMarginX": 20,
+    "diagramMarginY": 20,
+    "actorMargin": 55,
+    "messageMargin": 35
+  }
+}}%%
+sequenceDiagram
+    autonumber
+    actor S as Shopper
+    participant O as order-service
+    participant I as inventory-service
+    participant P as payment-service
+    participant K as Kafka
+    participant N as notification-service
+
+    S->>O: POST /v1/orders + Idempotency-Key
+    Note over O: Create order as PENDING_PAYMENT<br/>and write order.placed to outbox
+    O->>K: Publish order.placed
+    O->>I: Reserve stock (idempotent)
+    alt Stock available
+        I-->>O: Reservation HELD
+        O->>P: Authorize + capture (sale, idempotent)
+        alt Payment approved
+            P-->>O: Captured reference
+            O->>I: Commit reservation
+            Note over O: Mark order CONFIRMED<br/>and write order.confirmed to outbox
+            O->>K: Publish order.confirmed
+            K-->>N: Deliver order.confirmed
+            O-->>S: 201 Created + orderId
+        else Payment declined
+            P-->>O: Decline reason
+            O->>I: Release reservation
+            O->>K: Publish order.failed
+            O-->>S: 409 Conflict + reason
+        end
+    else Out of stock
+        I-->>O: Rejection
+        O->>K: Publish order.failed
+        O-->>S: 409 Conflict + reason
+    end
+    Note over O,K: If a call times out, query the<br/>downstream state before retrying.<br/>Never charge twice.
