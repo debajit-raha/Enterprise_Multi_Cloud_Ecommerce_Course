@@ -25,17 +25,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MinioS3ProofTests {
+    private static final class MinioContainer extends GenericContainer<MinioContainer> {
+        MinioContainer(DockerImageName image) {
+            super(image);
+            addEnv("MINIO_ROOT_USER", "minioadmin");
+            addEnv("MINIO_ROOT_PASSWORD", "minioadmin");
+            setCommand("server", "/tmp/data", "--address", ":9000", "--console-address", ":9001");
+            addExposedPort(9000);
+            setWaitStrategy(Wait.forHttp("/minio/health/live").forPort(9000)
+                    .withStartupTimeout(Duration.ofSeconds(60)));
+        }
+    }
+
     @Test
     void s3PutGetAndPresignedUrlAgainstMinio() throws Exception {
         DockerImageName image = DockerImageName.parse(
                 "cgr.dev/chainguard/minio@sha256:3d31f083d667321d205e35b7aa3cb924677b65428b52843d158a38c2a204070a");
-        try (GenericContainer<?> minio = new GenericContainer<>(image)
-                .withEnv("MINIO_ROOT_USER", "minioadmin")
-                .withEnv("MINIO_ROOT_PASSWORD", "minioadmin")
-                .withCommand("server", "/tmp/data", "--address", ":9000", "--console-address", ":9001")
-                .withExposedPorts(9000)
-                .waitingFor(Wait.forHttp("/minio/health/live").forPort(9000)
-                        .withStartupTimeout(Duration.ofSeconds(60)))) {
+        try (MinioContainer minio = new MinioContainer(image)) {
             minio.start();
             String endpoint = "http://127.0.0.1:" + minio.getMappedPort(9000);
             StaticCredentialsProvider creds = StaticCredentialsProvider.create(
@@ -65,11 +71,13 @@ class MinioS3ProofTests {
                             .getObjectRequest(GetObjectRequest.builder()
                                     .bucket("proof-bucket").key("hello.txt").build())
                             .build()).url().toString();
-                    HttpResponse<String> response = HttpClient.newHttpClient().send(
-                            HttpRequest.newBuilder(URI.create(url)).GET().build(),
-                            HttpResponse.BodyHandlers.ofString());
-                    assertEquals(200, response.statusCode());
-                    assertEquals("hello-minio", response.body());
+                    try (HttpClient httpClient = HttpClient.newHttpClient()) {
+                        HttpResponse<String> response = httpClient.send(
+                                HttpRequest.newBuilder(URI.create(url)).GET().build(),
+                                HttpResponse.BodyHandlers.ofString());
+                        assertEquals(200, response.statusCode());
+                        assertEquals("hello-minio", response.body());
+                    }
                 }
             }
         }

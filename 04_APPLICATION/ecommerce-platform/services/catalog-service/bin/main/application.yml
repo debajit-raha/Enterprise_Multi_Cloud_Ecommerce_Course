@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: catalog-service
+  main:
+    banner-mode: "off"
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
+      include-exception: false
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: catalog-service
+    description: Catalogue bounded context service
+    version: 0.1.0-SNAPSHOT
+
+ecommerce:
+  security:
+    issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/catalog-proof}
+    audience: ${OAUTH_AUDIENCE:catalog-service}
+  catalog:
+    endpoint: ${CATALOG_DYNAMODB_ENDPOINT:http://127.0.0.1:18000}
+    region: ${CATALOG_DYNAMODB_REGION:us-east-1}
+    access-key: ${CATALOG_DYNAMODB_ACCESS_KEY:local}
+    secret-key: ${CATALOG_DYNAMODB_SECRET_KEY:local}
+    table-name: ${CATALOG_TABLE_NAME:ecom-catalog-local}
+    auto-create-table: ${CATALOG_AUTO_CREATE_TABLE:false}

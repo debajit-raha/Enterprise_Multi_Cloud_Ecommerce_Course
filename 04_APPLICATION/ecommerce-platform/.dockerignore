@@ -1,0 +1,16 @@
+.git
+.gradle
+**/build
+**/.gradle
+**/node_modules
+.idea
+.vscode
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+coverage
+reports

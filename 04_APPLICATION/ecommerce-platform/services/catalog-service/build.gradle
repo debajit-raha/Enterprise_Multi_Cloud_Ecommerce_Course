@@ -1,0 +1,19 @@
+plugins {
+    id 'ecom.java-conventions'
+    alias(libs.plugins.springBoot)
+    id 'ecom.spring-boot-conventions'
+}
+
+group = 'com.example.ecommerce'
+version = '0.1.0-SNAPSHOT'
+description = 'Catalogue bounded context service'
+
+dependencies {
+    implementation libs.spring.boot.starter.validation
+    implementation libs.spring.security.oauth2.resource.server
+    implementation platform(libs.aws.sdk.bom)
+    implementation libs.aws.sdk.dynamodb
+
+    testImplementation platform(libs.testcontainers.bom)
+    testImplementation libs.testcontainers.core
+}

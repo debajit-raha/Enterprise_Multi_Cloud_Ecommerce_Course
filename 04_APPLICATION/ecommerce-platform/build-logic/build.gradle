@@ -1,0 +1,21 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+}
+
+gradlePlugin {
+    plugins {
+        ecomJavaConventions {
+            id = 'ecom.java-conventions'
+            implementationClass = 'com.example.buildlogic.EcomJavaConventionsPlugin'
+        }
+        ecomSpringBootConventions {
+            id = 'ecom.spring-boot-conventions'
+            implementationClass = 'com.example.buildlogic.EcomSpringBootConventionsPlugin'
+        }
+    }
+}

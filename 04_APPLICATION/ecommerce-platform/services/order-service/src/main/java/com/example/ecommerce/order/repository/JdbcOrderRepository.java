@@ -1,0 +1,160 @@
+package com.example.ecommerce.order.repository;
+
+import com.example.ecommerce.order.domain.Order;
+import com.example.ecommerce.order.domain.OrderLine;
+import com.example.ecommerce.order.domain.OrderStatus;
+import com.example.ecommerce.order.outbox.OutboxEvent;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class JdbcOrderRepository implements OrderRepository {
+    private static final String ORDER_COLUMNS = """
+            id, customer_ref, status, total_amount_minor, currency, idempotency_key, request_hash,
+            correlation_id, cancel_idempotency_key, created_at, updated_at, version
+            """;
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public JdbcOrderRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public Optional<Order> findById(String orderId) {
+        return findOne("SELECT " + ORDER_COLUMNS + " FROM orders WHERE id = ?", orderId);
+    }
+
+    @Override
+    public Optional<Order> findByIdForUpdate(String orderId) {
+        return findOne("SELECT " + ORDER_COLUMNS + " FROM orders WHERE id = ? FOR UPDATE", orderId);
+    }
+
+    @Override
+    public Optional<Order> findByCustomerRefAndIdempotencyKey(String customerRef, String idempotencyKey) {
+        return findOne("SELECT " + ORDER_COLUMNS
+                + " FROM orders WHERE customer_ref = ? AND idempotency_key = ?", customerRef, idempotencyKey);
+    }
+
+    @Override
+    public void insert(Order order, OutboxEvent event) {
+        OffsetDateTime now = toOffsetDateTime(order.createdAt());
+        jdbcTemplate.update("""
+                        INSERT INTO orders (
+                            id, customer_ref, status, total_amount_minor, currency, idempotency_key,
+                            request_hash, correlation_id, cancel_idempotency_key, created_at, updated_at, version
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                order.id(), order.customerRef(), order.status().name(), order.totalAmountMinor(),
+                order.currency(), order.idempotencyKey(), order.requestHash(), order.correlationId(),
+                order.cancelIdempotencyKey(), now, toOffsetDateTime(order.updatedAt()), order.version());
+        for (OrderLine line : order.lines()) {
+            jdbcTemplate.update("""
+                            INSERT INTO order_lines (
+                                order_id, sku, quantity, unit_price_minor, currency, line_total_minor, created_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                            """,
+                    order.id(), line.sku(), line.quantity(), line.unitPriceMinor(), order.currency(),
+                    line.lineTotalMinor(), now);
+        }
+        insertOutbox(event);
+    }
+
+    @Override
+    public void updateCancellation(Order order, OutboxEvent event) {
+        int updated = jdbcTemplate.update("""
+                        UPDATE orders
+                        SET status = ?, cancel_idempotency_key = ?, updated_at = ?, version = ?
+                        WHERE id = ? AND version = ?
+                        """,
+                order.status().name(), order.cancelIdempotencyKey(), toOffsetDateTime(order.updatedAt()),
+                order.version(), order.id(), order.version() - 1);
+        if (updated != 1) {
+            throw new IllegalStateException("Concurrent modification detected for order " + order.id());
+        }
+        insertOutbox(event);
+    }
+
+    private Optional<Order> findOne(String sql, Object... args) {
+        List<OrderHeader> headers = jdbcTemplate.query(sql, (rs, rowNum) -> mapHeader(rs), args);
+        if (headers.isEmpty()) {
+            return Optional.empty();
+        }
+        OrderHeader header = headers.getFirst();
+        List<OrderLine> lines = jdbcTemplate.query("""
+                        SELECT sku, quantity, unit_price_minor, line_total_minor
+                        FROM order_lines
+                        WHERE order_id = ?
+                        ORDER BY id
+                        """,
+                (rs, rowNum) -> new OrderLine(
+                        rs.getString("sku"),
+                        rs.getInt("quantity"),
+                        rs.getLong("unit_price_minor"),
+                        rs.getLong("line_total_minor")),
+                header.id());
+        return Optional.of(header.toOrder(lines));
+    }
+
+    private static OrderHeader mapHeader(ResultSet rs) throws SQLException {
+        return new OrderHeader(
+                rs.getString("id"),
+                rs.getString("customer_ref"),
+                OrderStatus.valueOf(rs.getString("status")),
+                rs.getLong("total_amount_minor"),
+                rs.getString("currency"),
+                rs.getString("idempotency_key"),
+                rs.getString("request_hash"),
+                rs.getString("correlation_id"),
+                rs.getString("cancel_idempotency_key"),
+                toInstant(rs.getObject("created_at", OffsetDateTime.class)),
+                toInstant(rs.getObject("updated_at", OffsetDateTime.class)),
+                rs.getLong("version"));
+    }
+
+    private void insertOutbox(OutboxEvent event) {
+        jdbcTemplate.update("""
+                        INSERT INTO outbox (
+                            id, event_id, event_type, aggregate_id, payload, headers, created_at
+                        ) VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?)
+                        """,
+                event.id(), event.eventId(), event.eventType(), event.aggregateId(),
+                event.payloadJson(), event.headersJson(), toOffsetDateTime(event.createdAt()));
+    }
+
+    private static OffsetDateTime toOffsetDateTime(Instant instant) {
+        return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
+    }
+
+    private static Instant toInstant(OffsetDateTime value) {
+        return value == null ? null : value.toInstant();
+    }
+
+    private record OrderHeader(
+            String id,
+            String customerRef,
+            OrderStatus status,
+            long totalAmountMinor,
+            String currency,
+            String idempotencyKey,
+            String requestHash,
+            String correlationId,
+            String cancelIdempotencyKey,
+            Instant createdAt,
+            Instant updatedAt,
+            long version) {
+
+        Order toOrder(List<OrderLine> lines) {
+            return new Order(id, customerRef, status, totalAmountMinor, currency, idempotencyKey,
+                    requestHash, correlationId, cancelIdempotencyKey, createdAt, updatedAt, version, lines);
+        }
+    }
+}
