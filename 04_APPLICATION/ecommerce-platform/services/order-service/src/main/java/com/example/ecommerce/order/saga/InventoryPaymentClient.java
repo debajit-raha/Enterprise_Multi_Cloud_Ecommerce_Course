@@ -2,6 +2,8 @@ package com.example.ecommerce.order.saga;
 
 import com.example.ecommerce.order.domain.Order;
 import com.example.ecommerce.order.domain.OrderLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -21,6 +23,7 @@ import java.util.Map;
 
 @Component
 public class InventoryPaymentClient {
+    private static final Logger log = LoggerFactory.getLogger(InventoryPaymentClient.class);
     private final CheckoutSagaProperties properties;
     private final ObjectMapper objectMapper;
     private final OAuth2ClientCredentialsProvider tokenProvider;
@@ -233,6 +236,8 @@ public class InventoryPaymentClient {
             String code = node.path("code").asString("");
             return code.isBlank() ? fallback : code;
         } catch (RuntimeException ex) {
+            log.debug("Downstream error body was not valid ProblemDetails JSON: {}",
+                    ex.getClass().getSimpleName());
             return fallback;
         }
     }

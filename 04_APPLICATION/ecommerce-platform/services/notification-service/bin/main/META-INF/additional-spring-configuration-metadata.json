@@ -1,0 +1,116 @@
+{
+  "properties": [
+    {
+      "name": "ecommerce.security.issuer-uri",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.security.audience",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.provider.mode",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.provider.receipt-secret",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.provider.receipt-tolerance-seconds",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.enabled",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.scheduling-enabled",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.poll-interval-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.initial-delay-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.batch-size",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.max-attempts",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notifications.retry.backoff-seconds",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.bootstrap-servers",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.client-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.poll-interval-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.initial-delay-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.max-attempts",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.batch-size",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.send-timeout-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.bootstrap-servers",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.client-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.group-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.topics",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.poll-interval-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.initial-delay-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.max-poll-records",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.dlq-topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.notification.consumer.send-timeout-ms",
+      "type": "java.lang.String"
+    }
+  ]
+}

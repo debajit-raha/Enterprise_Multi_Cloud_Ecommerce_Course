@@ -39,6 +39,24 @@ public class JdbcNotificationRepository implements NotificationRepository {
     }
 
     @Override
+    public Optional<NotificationAttempt> findByIdForUpdate(String notificationId) {
+        List<NotificationAttempt> rows = jdbcTemplate.query(
+                "SELECT " + ATTEMPT_COLUMNS + " FROM notification_attempts WHERE id = ? FOR UPDATE",
+                (rs, rowNum) -> mapAttempt(rs), notificationId);
+        return rows.stream().findFirst();
+    }
+
+    @Override
+    public Optional<NotificationAttempt> findNextRetryDueForUpdate(Instant now, int maxAttempts) {
+        List<NotificationAttempt> rows = jdbcTemplate.query("SELECT " + ATTEMPT_COLUMNS
+                        + " FROM notification_attempts WHERE status = 'FAILED' AND attempts < ?"
+                        + " AND (next_attempt_at IS NULL OR next_attempt_at <= ?)"
+                        + " ORDER BY created_at ASC LIMIT 1 FOR UPDATE SKIP LOCKED",
+                (rs, rowNum) -> mapAttempt(rs), maxAttempts, toOffsetDateTime(now));
+        return rows.stream().findFirst();
+    }
+
+    @Override
     public Optional<NotificationAttempt> findByEventId(String eventId) {
         List<NotificationAttempt> rows = jdbcTemplate.query(
                 "SELECT " + ATTEMPT_COLUMNS + " FROM notification_attempts WHERE event_id = ?",
@@ -84,6 +102,101 @@ public class JdbcNotificationRepository implements NotificationRepository {
                         """,
                 event.id(), event.eventId(), event.eventType(), event.aggregateId(),
                 event.payloadJson(), event.headersJson(), toOffsetDateTime(event.createdAt()));
+    }
+
+    @Override
+    public void markRetrySuccess(NotificationAttempt attempt, OutboxEvent event) {
+        jdbcTemplate.update("""
+                        UPDATE notification_attempts
+                        SET status = ?, failure_reason = NULL, attempts = ?, sent_at = ?,
+                            updated_at = ?, version = ?, next_attempt_at = NULL
+                        WHERE id = ? AND version = ?
+                        """,
+                attempt.status().name(), attempt.attempts(), toOffsetDateTime(attempt.sentAt()),
+                toOffsetDateTime(attempt.updatedAt()), attempt.version(),
+                attempt.id(), attempt.version() - 1);
+        insertOutbox(event);
+    }
+
+    @Override
+    public void markRetryFailed(NotificationAttempt attempt, Instant nextAttemptAt) {
+        jdbcTemplate.update("""
+                        UPDATE notification_attempts
+                        SET status = ?, failure_reason = ?, attempts = ?, updated_at = ?,
+                            version = ?, next_attempt_at = ?
+                        WHERE id = ? AND version = ?
+                        """,
+                attempt.status().name(), attempt.failureReason(), attempt.attempts(),
+                toOffsetDateTime(attempt.updatedAt()), attempt.version(),
+                toOffsetDateTime(nextAttemptAt), attempt.id(), attempt.version() - 1);
+    }
+
+    @Override
+    public void markDeadLettered(
+            NotificationAttempt attempt, String reason, String lastError, Instant now) {
+        jdbcTemplate.update("""
+                        UPDATE notification_attempts
+                        SET status = ?, failure_reason = ?, attempts = ?, updated_at = ?,
+                            version = ?, next_attempt_at = NULL
+                        WHERE id = ? AND version = ?
+                        """,
+                attempt.status().name(), attempt.failureReason(), attempt.attempts(),
+                toOffsetDateTime(attempt.updatedAt()), attempt.version(),
+                attempt.id(), attempt.version() - 1);
+        jdbcTemplate.update("""
+                        INSERT INTO notification_dlq (
+                            notification_id, event_id, reason, attempts, last_error, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?)
+                        ON CONFLICT (notification_id) DO NOTHING
+                        """,
+                attempt.id(), attempt.eventId(), reason, attempt.attempts(),
+                truncate(lastError), toOffsetDateTime(now));
+    }
+
+    @Override
+    public void updateReceipt(NotificationAttempt attempt, OutboxEvent event) {
+        jdbcTemplate.update("""
+                        UPDATE notification_attempts
+                        SET status = ?, failure_reason = ?, sent_at = ?, updated_at = ?,
+                            version = ?, next_attempt_at = NULL
+                        WHERE id = ? AND version = ?
+                        """,
+                attempt.status().name(), attempt.failureReason(), toOffsetDateTime(attempt.sentAt()),
+                toOffsetDateTime(attempt.updatedAt()), attempt.version(),
+                attempt.id(), attempt.version() - 1);
+        if (event != null) {
+            insertOutbox(event);
+        }
+    }
+
+    @Override
+    public boolean insertReceiptEvent(
+            String provider, String eventId, String notificationId, String outcome, Instant receivedAt) {
+        int rows = jdbcTemplate.update("""
+                        INSERT INTO notification_receipt_events (
+                            provider, event_id, notification_id, outcome, received_at
+                        ) VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT (provider, event_id) DO NOTHING
+                        """,
+                provider, eventId, notificationId, outcome, toOffsetDateTime(receivedAt));
+        return rows == 1;
+    }
+
+    private void insertOutbox(OutboxEvent event) {
+        jdbcTemplate.update("""
+                        INSERT INTO outbox (
+                            id, event_id, event_type, aggregate_id, payload, headers, created_at
+                        ) VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?)
+                        """,
+                event.id(), event.eventId(), event.eventType(), event.aggregateId(),
+                event.payloadJson(), event.headersJson(), toOffsetDateTime(event.createdAt()));
+    }
+
+    private static String truncate(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.length() <= 1000 ? value : value.substring(0, 1000);
     }
 
     @Override

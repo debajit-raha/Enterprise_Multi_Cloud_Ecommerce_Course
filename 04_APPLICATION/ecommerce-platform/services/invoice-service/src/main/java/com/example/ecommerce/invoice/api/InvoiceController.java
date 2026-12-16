@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,6 +45,19 @@ public class InvoiceController {
         Invoice invoice = invoiceService.complete(
                 invoiceId, idempotencyKey, InvoiceActor.from(authentication));
         return InvoiceResponse.from(invoice);
+    }
+
+    @GetMapping
+    public InvoicePageResponse listInvoices(
+            @RequestParam(value = "orderId", required = false) String orderId,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "from", required = false) String from,
+            @RequestParam(value = "to", required = false) String to,
+            @RequestParam(value = "limit", defaultValue = "20") int limit,
+            @RequestParam(value = "cursor", required = false) String cursor,
+            JwtAuthenticationToken authentication) {
+        return InvoicePageResponse.from(invoiceService.listInvoices(
+                orderId, status, from, to, limit, cursor, InvoiceActor.from(authentication)));
     }
 
     @GetMapping("/{invoiceId}")

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/internal/v1/orders")
+@RequestMapping("/internal/v1/orders/{orderId}")
 public class InternalOrderController {
     private final OrderInternalService internalOrderService;
 
@@ -22,14 +22,14 @@ public class InternalOrderController {
         this.internalOrderService = internalOrderService;
     }
 
-    @GetMapping("/{orderId}/reference")
+    @GetMapping("/reference")
     public OrderReferenceResponse reference(
             @PathVariable("orderId") String orderId,
             JwtAuthenticationToken authentication) {
         return internalOrderService.reference(orderId, InternalOrderActor.from(authentication));
     }
 
-    @PostMapping("/{orderId}/compensate")
+    @PostMapping("/compensate")
     @ResponseStatus(HttpStatus.OK)
     public CompensationResponse compensate(
             @PathVariable("orderId") String orderId,

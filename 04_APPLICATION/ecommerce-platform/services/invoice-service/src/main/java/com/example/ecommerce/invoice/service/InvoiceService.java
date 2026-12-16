@@ -7,12 +7,15 @@ import com.example.ecommerce.invoice.domain.Document;
 import com.example.ecommerce.invoice.domain.IdempotencyConflictException;
 import com.example.ecommerce.invoice.domain.Invoice;
 import com.example.ecommerce.invoice.domain.InvoiceNotFoundException;
+import com.example.ecommerce.invoice.domain.InvoicePage;
 import com.example.ecommerce.invoice.domain.InvoiceNotReadyException;
 import com.example.ecommerce.invoice.domain.InvoiceStatus;
 import com.example.ecommerce.invoice.domain.InvoiceUploadNotReadyException;
 import com.example.ecommerce.invoice.outbox.InvoiceEventFactory;
 import com.example.ecommerce.invoice.outbox.OutboxEvent;
 import com.example.ecommerce.invoice.repository.InvoiceRepository;
+import com.example.ecommerce.invoice.scan.MalwareScanResult;
+import com.example.ecommerce.invoice.scan.MalwareScanner;
 import com.example.ecommerce.invoice.security.InvoiceActor;
 import com.example.ecommerce.invoice.storage.InvoiceStorage;
 import com.example.ecommerce.invoice.storage.StoredObject;
@@ -26,6 +29,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,6 +41,8 @@ public class InvoiceService {
     private final InvoiceEventFactory eventFactory;
     private final InvoiceStorage storage;
     private final InvoiceStorageProperties properties;
+    private final MalwareScanner malwareScanner;
+    private final OrderReferenceClient orderReferenceClient;
     private final Clock clock;
 
     public InvoiceService(
@@ -42,11 +50,15 @@ public class InvoiceService {
             InvoiceEventFactory eventFactory,
             InvoiceStorage storage,
             InvoiceStorageProperties properties,
+            MalwareScanner malwareScanner,
+            OrderReferenceClient orderReferenceClient,
             Clock clock) {
         this.repository = repository;
         this.eventFactory = eventFactory;
         this.storage = storage;
         this.properties = properties;
+        this.malwareScanner = malwareScanner;
+        this.orderReferenceClient = orderReferenceClient;
         this.clock = clock;
     }
 
@@ -82,6 +94,7 @@ public class InvoiceService {
             return new UploadRequestResult(invoice, uploadUrl);
         }
 
+        orderReferenceClient.validateOrderReference(orderId, ownerRef);
         Instant now = clock.instant();
         String invoiceId = "inv_" + UUID.randomUUID().toString().replace("-", "");
         String objectKey = "uploads/" + invoiceId + "/" + fileName;
@@ -168,6 +181,42 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
+    public InvoicePage listInvoices(
+            String orderIdFilter,
+            String statusFilter,
+            String fromText,
+            String toText,
+            int limit,
+            String cursorText,
+            InvoiceActor actor) {
+        if (limit < 1 || limit > 100) {
+            throw new IllegalArgumentException("limit must be between 1 and 100");
+        }
+        String ownerRef = actor.canReadAll() ? null : actor.requireOwnerRef();
+        InvoiceStatus status = null;
+        if (StringUtils.hasText(statusFilter)) {
+            try {
+                status = InvoiceStatus.valueOf(statusFilter.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException("status must be UPLOAD_REQUESTED, PROCESSED or QUARANTINED", ex);
+            }
+        }
+        Instant from = parseOptionalInstant(fromText, "from");
+        Instant to = parseOptionalInstant(toText, "to");
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException("from must not be after to");
+        }
+        Cursor cursor = decodeCursor(cursorText);
+        List<Invoice> rows = repository.search(
+                ownerRef, trimToNull(orderIdFilter), status, from, to,
+                cursor.createdAt(), cursor.invoiceId(), limit + 1);
+        boolean hasMore = rows.size() > limit;
+        List<Invoice> page = hasMore ? rows.subList(0, limit) : rows;
+        String nextCursor = hasMore ? encodeCursor(page.getLast()) : null;
+        return new InvoicePage(List.copyOf(page), nextCursor);
+    }
+
+    @Transactional(readOnly = true)
     public DownloadUrlResponse createDownloadUrl(String invoiceId, InvoiceActor actor) {
         Invoice invoice = repository.findById(invoiceId)
                 .orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
@@ -199,6 +248,10 @@ public class InvoiceService {
         if (!FileValidation.magicBytesMatch(invoice.contentType(), bytes)) {
             return "MAGIC_BYTES_MISMATCH";
         }
+        MalwareScanResult scan = malwareScanner.scan(bytes, invoice.contentType());
+        if (!scan.clean()) {
+            return "MALWARE_DETECTED";
+        }
         return null;
     }
 
@@ -207,6 +260,46 @@ public class InvoiceService {
             throw new IllegalArgumentException(name + " must not be blank");
         }
         return value.trim();
+    }
+
+    private static Instant parseOptionalInstant(String value, String name) {
+        if (!StringUtils.hasText(value)) {
+            return null;
+        }
+        try {
+            return Instant.parse(value.trim());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException(name + " must be an ISO-8601 instant", ex);
+        }
+    }
+
+    private static String encodeCursor(Invoice invoice) {
+        String raw = invoice.createdAt().toString() + "|" + invoice.id();
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static Cursor decodeCursor(String cursor) {
+        if (!StringUtils.hasText(cursor)) {
+            return new Cursor(null, null);
+        }
+        try {
+            String raw = new String(Base64.getUrlDecoder().decode(cursor.trim()), StandardCharsets.UTF_8);
+            int separator = raw.indexOf('|');
+            if (separator <= 0 || separator == raw.length() - 1) {
+                throw new IllegalArgumentException("cursor is malformed");
+            }
+            Instant createdAt = Instant.parse(raw.substring(0, separator));
+            return new Cursor(createdAt, raw.substring(separator + 1));
+        } catch (IllegalArgumentException | DateTimeParseException ex) {
+            throw new IllegalArgumentException("cursor is invalid", ex);
+        }
+    }
+
+    private static String trimToNull(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    private record Cursor(Instant createdAt, String invoiceId) {
     }
 
     private static String requestHash(

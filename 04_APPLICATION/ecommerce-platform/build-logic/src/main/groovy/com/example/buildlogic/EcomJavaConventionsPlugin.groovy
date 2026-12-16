@@ -31,6 +31,16 @@ class EcomJavaConventionsPlugin implements Plugin<Project> {
             mavenCentral()
         }
 
+        File repoRoot = VersionCatalogSupport.repositoryRoot(project)
+        project.sourceSets.main.java.srcDir(new File(repoRoot, 'platform/observability/src/main/java'))
+        project.sourceSets.main.resources.srcDir(new File(repoRoot, 'platform/observability/src/main/resources'))
+        project.sourceSets.main.java.srcDir(new File(repoRoot, 'platform/vault/src/main/java'))
+        project.sourceSets.main.resources.srcDir(new File(repoRoot, 'platform/vault/src/main/resources'))
+        project.dependencies {
+            implementation VersionCatalogSupport.library(project, 'micrometer-registry-prometheus')
+            implementation VersionCatalogSupport.library(project, 'spring-boot-starter-opentelemetry')
+        }
+
         project.tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
             options.compilerArgs.addAll(['-parameters', '-Xlint:all', '-Werror'])

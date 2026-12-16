@@ -54,6 +54,20 @@ ecommerce:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/audit-proof}
     audience: ${OAUTH_AUDIENCE:audit-service}
   audit:
+    archive:
+      enabled: ${AUDIT_ARCHIVE_ENABLED:true}
+      scheduling-enabled: ${AUDIT_ARCHIVE_SCHEDULING_ENABLED:true}
+      poll-interval-ms: ${AUDIT_ARCHIVE_POLL_INTERVAL_MS:3600000}
+      initial-delay-ms: ${AUDIT_ARCHIVE_INITIAL_DELAY_MS:60000}
+      months-ahead: ${AUDIT_ARCHIVE_MONTHS_AHEAD:2}
+      retention: ${AUDIT_ARCHIVE_RETENTION:P365D}
+      drop-after-archive: ${AUDIT_ARCHIVE_DROP_AFTER_ARCHIVE:false}
+      endpoint: ${AUDIT_ARCHIVE_ENDPOINT:http://127.0.0.1:19000}
+      region: ${AUDIT_ARCHIVE_REGION:us-east-1}
+      access-key: ${AUDIT_ARCHIVE_ACCESS_KEY:minioadmin}
+      secret-key: ${AUDIT_ARCHIVE_SECRET_KEY:minioadmin}
+      bucket: ${AUDIT_ARCHIVE_BUCKET:audit-archive}
+      auto-create-bucket: ${AUDIT_ARCHIVE_AUTO_CREATE_BUCKET:false}
     consumer:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
       client-id: ${KAFKA_CONSUMER_CLIENT_ID:audit-service-ingest}

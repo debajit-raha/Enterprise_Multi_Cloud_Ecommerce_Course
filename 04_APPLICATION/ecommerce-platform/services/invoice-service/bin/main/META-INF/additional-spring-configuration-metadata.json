@@ -1,0 +1,156 @@
+{
+  "properties": [
+    {
+      "name": "ecommerce.security.issuer-uri",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.security.audience",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.endpoint",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.region",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.access-key",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.secret-key",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.bucket",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.presign-ttl",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.max-size-bytes",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage.allowed-content-types",
+      "type": "java.util.List<java.lang.String>"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.enabled",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.base-url",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.token-uri",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.client-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.client-secret",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.scope",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.required-status",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.validate-owner",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.connect-timeout-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.order-reference.request-timeout-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.scheduling-enabled",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.bootstrap-servers",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.client-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.group-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.dlq-topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.poll-interval-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.initial-delay-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.max-poll-records",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.max-attempts",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.invoices.storage-events.send-timeout-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.bootstrap-servers",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.client-id",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.poll-interval-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.initial-delay-ms",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.max-attempts",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.batch-size",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.outbox.kafka.send-timeout-ms",
+      "type": "java.lang.String"
+    }
+  ]
+}

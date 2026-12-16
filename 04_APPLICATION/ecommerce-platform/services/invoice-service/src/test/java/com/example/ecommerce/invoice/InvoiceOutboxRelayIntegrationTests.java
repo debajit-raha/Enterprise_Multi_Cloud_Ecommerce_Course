@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
-        properties = "ecommerce.outbox.kafka.scheduling-enabled=false")
+        properties = {"ecommerce.outbox.kafka.scheduling-enabled=false", "ecommerce.invoices.storage-events.scheduling-enabled=false", "ecommerce.invoices.order-reference.enabled=false"})
 class InvoiceOutboxRelayIntegrationTests {
     private static final String KAFKA_IMAGE =
             "apache/kafka@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f";

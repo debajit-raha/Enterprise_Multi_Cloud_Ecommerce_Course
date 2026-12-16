@@ -1,0 +1,56 @@
+{
+  "properties": [
+    {
+      "name": "ecommerce.security.issuer-uri",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.security.audience",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.bootstrap-servers",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.orders-topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.payments-topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.invoices-topic",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.group-prefix",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.analytics.flink.checkpoint-interval-ms",
+      "type": "java.lang.Long"
+    },
+    {
+      "name": "ecommerce.analytics.flink.checkpoint-timeout-ms",
+      "type": "java.lang.Long"
+    },
+    {
+      "name": "ecommerce.analytics.flink.out-of-order-seconds",
+      "type": "java.lang.Long"
+    },
+    {
+      "name": "ecommerce.analytics.flink.idle-seconds",
+      "type": "java.lang.Long"
+    },
+    {
+      "name": "ecommerce.analytics.flink.parallelism",
+      "type": "java.lang.Integer"
+    },
+    {
+      "name": "ecommerce.analytics.flink.starting-offsets",
+      "type": "java.lang.String"
+    }
+  ]
+}

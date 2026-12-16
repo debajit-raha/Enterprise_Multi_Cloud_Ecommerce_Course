@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: bff-service
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      service: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+info:
+  app:
+    name: bff-service
+    description: Browser Backend-for-Frontend OIDC session/cookie BFF
+    version: 0.1.0-SNAPSHOT
+
+ecommerce:
+  bff:
+    issuer-uri: ${BFF_ISSUER_URI:http://127.0.0.1:18080/realms/ecommerce}
+    client-id: ${BFF_CLIENT_ID:bff-client}
+    client-secret: ${BFF_CLIENT_SECRET:local-bff-secret}
+    redirect-uri: ${BFF_REDIRECT_URI:http://127.0.0.1:8080/bff/callback}
+    scopes: ${BFF_SCOPES:openid}
+    cookie-secure: ${BFF_COOKIE_SECURE:true}
+    session-idle-timeout: ${BFF_SESSION_IDLE_TIMEOUT:PT30M}
+    session-absolute-timeout: ${BFF_SESSION_ABSOLUTE_TIMEOUT:PT8H}
+    login-transaction-timeout: ${BFF_LOGIN_TRANSACTION_TIMEOUT:PT5M}

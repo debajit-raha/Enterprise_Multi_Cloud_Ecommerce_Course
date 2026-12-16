@@ -20,7 +20,7 @@ SERVICES = {
 }
 TOPICS = {
     "ecom.catalog.v1", "ecom.inventory.v1", "ecom.orders.v1", "ecom.payments.v1",
-    "ecom.invoices.v1", "ecom.notifications.v1", "ecom.analytics.v1",
+    "ecom.invoices.v1", "ecom.invoices.storage.v1", "ecom.notifications.v1", "ecom.analytics.v1",
 }
 PROBLEM_FIELDS = {"type", "title", "status", "detail", "instance", "code", "correlationId"}
 FORBIDDEN_REQUIRED_PAYLOAD = {"email", "phone", "cardNumber", "pan", "cvv", "trackData"}
@@ -86,7 +86,7 @@ def validate_openapi(path, expected_scopes):
             for req in sec:
                 for _, scopes in req.items():
                     scopes_used.update(scopes)
-            if p.startswith("/health") or p == "/actuator/info" or "/webhooks/" in p:
+            if p.startswith("/health") or p == "/actuator/info" or "/webhooks/" in p or "/receipts/" in p:
                 if sec != []:
                     fail(f"{path.name}: public route must set security: [] for {method} {p}")
             else:

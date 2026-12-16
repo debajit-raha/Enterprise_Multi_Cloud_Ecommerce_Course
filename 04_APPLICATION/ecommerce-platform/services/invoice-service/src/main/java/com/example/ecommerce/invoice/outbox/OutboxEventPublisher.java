@@ -1,9 +1,12 @@
 package com.example.ecommerce.invoice.outbox;
 
+import com.example.ecommerce.platform.observability.TraceContext;
+
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -25,7 +28,7 @@ public class OutboxEventPublisher {
     private final ObjectMapper objectMapper;
 
     public OutboxEventPublisher(
-            KafkaProducer<String, String> producer,
+            @Qualifier("outboxKafkaProducer") KafkaProducer<String, String> producer,
             KafkaTopicResolver topicResolver,
             KafkaOutboxProperties properties,
             ObjectMapper objectMapper) {
@@ -45,6 +48,7 @@ public class OutboxEventPublisher {
         Map<String, String> headers = parseHeaders(message.headersJson());
         record.headers().add("eventId", message.eventId().toString().getBytes(StandardCharsets.UTF_8));
         record.headers().add("eventType", message.eventType().getBytes(StandardCharsets.UTF_8));
+        record.headers().add("traceparent", TraceContext.currentTraceparent().getBytes(StandardCharsets.UTF_8));
         for (Map.Entry<String, String> entry : headers.entrySet()) {
             record.headers().add(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
         }

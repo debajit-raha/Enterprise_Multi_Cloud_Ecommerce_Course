@@ -1,5 +1,7 @@
 package com.example.ecommerce.order.outbox;
 
+import com.example.ecommerce.platform.observability.TraceContext;
+
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
@@ -45,6 +47,7 @@ public class OutboxEventPublisher {
         Map<String, String> headers = parseHeaders(message.headersJson());
         record.headers().add("eventId", message.eventId().toString().getBytes(StandardCharsets.UTF_8));
         record.headers().add("eventType", message.eventType().getBytes(StandardCharsets.UTF_8));
+        record.headers().add("traceparent", TraceContext.currentTraceparent().getBytes(StandardCharsets.UTF_8));
         for (Map.Entry<String, String> entry : headers.entrySet()) {
             record.headers().add(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
         }

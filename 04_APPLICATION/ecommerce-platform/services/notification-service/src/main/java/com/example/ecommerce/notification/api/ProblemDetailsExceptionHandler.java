@@ -1,5 +1,6 @@
 package com.example.ecommerce.notification.api;
 
+import com.example.ecommerce.notification.domain.InvalidNotificationSignatureException;
 import com.example.ecommerce.notification.domain.NotificationNotFoundException;
 import com.example.ecommerce.notification.web.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +23,12 @@ public class ProblemDetailsExceptionHandler {
     ProblemDetail handleNotFound(NotificationNotFoundException ex, HttpServletRequest request) {
         return problem(HttpStatus.NOT_FOUND, "Notification not found", "NOTIFICATION_NOT_FOUND",
                 ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidNotificationSignatureException.class)
+    ProblemDetail handleInvalidSignature(InvalidNotificationSignatureException ex, HttpServletRequest request) {
+        return problem(HttpStatus.UNAUTHORIZED, "Invalid notification signature",
+                "INVALID_NOTIFICATION_SIGNATURE", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

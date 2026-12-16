@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/health/live", "/health/ready", "/actuator/info").permitAll()
+                        .requestMatchers("/health/live", "/health/ready", "/actuator/info", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/analytics/sales-summary")
                         .hasAuthority("SCOPE_analytics.read")
                         .requestMatchers(HttpMethod.GET, "/v1/analytics/order-rate")

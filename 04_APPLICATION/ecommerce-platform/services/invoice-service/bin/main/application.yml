@@ -66,6 +66,29 @@ ecommerce:
         - application/pdf
         - image/png
         - image/jpeg
+    order-reference:
+      enabled: ${INVOICE_ORDER_REFERENCE_ENABLED:true}
+      base-url: ${ORDER_SERVICE_BASE_URL:http://127.0.0.1:8083}
+      token-uri: ${INVOICE_ORDER_TOKEN_URI:http://127.0.0.1:18080/realms/ecommerce/protocol/openid-connect/token}
+      client-id: ${INVOICE_ORDER_CLIENT_ID:invoice-service}
+      client-secret: ${INVOICE_ORDER_CLIENT_SECRET:local-invoice-secret}
+      scope: ${INVOICE_ORDER_SCOPE:orders.internal.reference}
+      required-status: ${INVOICE_ORDER_REQUIRED_STATUS:CONFIRMED}
+      validate-owner: ${INVOICE_ORDER_VALIDATE_OWNER:true}
+      connect-timeout-ms: ${INVOICE_ORDER_CONNECT_TIMEOUT_MS:2000}
+      request-timeout-ms: ${INVOICE_ORDER_REQUEST_TIMEOUT_MS:5000}
+    storage-events:
+      scheduling-enabled: ${INVOICE_STORAGE_EVENTS_SCHEDULING_ENABLED:true}
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      client-id: ${INVOICE_STORAGE_EVENT_CLIENT_ID:invoice-service-storage-consumer}
+      group-id: ${INVOICE_STORAGE_EVENT_GROUP_ID:invoice-service-storage-consumer}
+      topic: ${INVOICE_STORAGE_EVENT_TOPIC:ecom.invoices.storage.v1}
+      dlq-topic: ${INVOICE_STORAGE_EVENT_DLQ_TOPIC:ecom.invoices.storage.dlq.v1}
+      poll-interval-ms: ${INVOICE_STORAGE_EVENT_POLL_INTERVAL_MS:1000}
+      initial-delay-ms: ${INVOICE_STORAGE_EVENT_INITIAL_DELAY_MS:1000}
+      max-poll-records: ${INVOICE_STORAGE_EVENT_MAX_POLL_RECORDS:50}
+      max-attempts: ${INVOICE_STORAGE_EVENT_MAX_ATTEMPTS:3}
+      send-timeout-ms: ${INVOICE_STORAGE_EVENT_SEND_TIMEOUT_MS:10000}
   outbox:
     kafka:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}

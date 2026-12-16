@@ -72,6 +72,13 @@ channels:
       message:
         oneOf:
         - $ref: '#/components/messages/analytics.sales.aggregated.v1'
+  ecom.invoices.storage.v1:
+    description: Topic ecom.invoices.storage.v1; storage notification events keyed by invoiceId; no document bytes.
+    subscribe:
+      operationId: consume_ecom_invoices_storage_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/invoices.storage.object_uploaded.v1'
 components:
   messages:
     catalog.product.created.v1:
@@ -194,3 +201,9 @@ components:
       contentType: application/json
       payload:
         $ref: ../schemas/events/analytics.sales.aggregated.v1.schema.json
+    invoices.storage.object_uploaded.v1:
+      name: invoices.storage.object_uploaded.v1
+      title: invoices.storage.object_uploaded.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/invoices.storage.object_uploaded.v1.schema.json

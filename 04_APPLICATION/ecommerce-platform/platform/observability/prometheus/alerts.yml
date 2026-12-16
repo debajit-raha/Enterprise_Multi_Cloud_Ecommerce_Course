@@ -1,0 +1,33 @@
+groups:
+  - name: ecommerce-slo-alerts
+    rules:
+      - alert: ServiceTargetDown
+        expr: up{job=~".*-service"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          owner: platform-oncall
+        annotations:
+          summary: "Service scrape target is down ({{ $labels.job }})"
+          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Local stack intentionally stopped or network partition."
+      - alert: HttpServerErrorRateHigh
+        expr: sum by (service) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum by (service) (rate(http_server_requests_seconds_count[5m])), 0.001) > 0.005
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "HTTP 5xx ratio above 0.5% for {{ $labels.service }}"
+          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Low traffic windows; clamped denominator reduces noisy evaluation."
+      - alert: HttpLatencyP95High
+        expr: histogram_quantile(0.95, sum by (le, service) (rate(http_server_requests_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "HTTP p95 latency above 2s for {{ $labels.service }}"
+          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Cold JVM startup or dependency outage."

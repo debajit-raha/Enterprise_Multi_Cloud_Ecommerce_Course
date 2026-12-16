@@ -1,0 +1,13 @@
+{
+  "properties": [
+    {"name": "ecommerce.bff.issuer-uri", "type": "java.lang.String"},
+    {"name": "ecommerce.bff.client-id", "type": "java.lang.String"},
+    {"name": "ecommerce.bff.client-secret", "type": "java.lang.String"},
+    {"name": "ecommerce.bff.redirect-uri", "type": "java.lang.String"},
+    {"name": "ecommerce.bff.scopes", "type": "java.lang.String"},
+    {"name": "ecommerce.bff.cookie-secure", "type": "java.lang.Boolean"},
+    {"name": "ecommerce.bff.session-idle-timeout", "type": "java.time.Duration"},
+    {"name": "ecommerce.bff.session-absolute-timeout", "type": "java.time.Duration"},
+    {"name": "ecommerce.bff.login-transaction-timeout", "type": "java.time.Duration"}
+  ]
+}

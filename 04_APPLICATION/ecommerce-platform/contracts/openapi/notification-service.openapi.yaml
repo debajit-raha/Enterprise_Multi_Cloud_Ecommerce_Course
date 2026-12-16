@@ -147,6 +147,64 @@ paths:
         required: true
         schema:
           type: string
+  /v1/notifications/receipts/{provider}:
+    post:
+      operationId: notificationReceipt
+      summary: Provider delivery receipt webhook (sandbox provider)
+      security: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Provider-Event-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-Notification-Signature
+        in: header
+        required: true
+        description: t=<unix-seconds>,v1=<HMAC-SHA256(secret, ts+"."+rawPayload)>
+        schema:
+          type: string
+      - name: X-Notification-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationReceiptRequest'
+      responses:
+        '200':
+          description: Receipt accepted or duplicate ignored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationReceiptResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
 components:
   securitySchemes:
     oauth2:
@@ -268,3 +326,40 @@ components:
           type:
           - string
           - 'null'
+    NotificationReceiptResponse:
+      type: object
+      required:
+      - status
+      - provider
+      - eventId
+      - notificationId
+      properties:
+        status:
+          type: string
+        provider:
+          type: string
+        eventId:
+          type: string
+        notificationId:
+          type: string
+      additionalProperties: false
+    NotificationReceiptRequest:
+      type: object
+      required:
+      - eventId
+      - notificationId
+      - status
+      - providerReceiptId
+      properties:
+        eventId:
+          type: string
+        notificationId:
+          type: string
+        status:
+          type: string
+          enum:
+          - DELIVERED
+          - BOUNCED
+        providerReceiptId:
+          type: string
+      additionalProperties: true

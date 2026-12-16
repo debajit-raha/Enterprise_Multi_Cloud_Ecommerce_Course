@@ -33,7 +33,19 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      service: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://127.0.0.1:4318/v1/traces}
   endpoint:
     health:
       probes:
@@ -53,6 +65,19 @@ ecommerce:
   security:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/notifications-proof}
     audience: ${OAUTH_AUDIENCE:notification-service}
+  notifications:
+    provider:
+      mode: ${NOTIFICATION_PROVIDER_MODE:synthetic}
+      receipt-secret: ${NOTIFICATION_RECEIPT_SECRET:local-notification-receipt-secret}
+      receipt-tolerance-seconds: ${NOTIFICATION_RECEIPT_TOLERANCE_SECONDS:300}
+    retry:
+      enabled: ${NOTIFICATION_RETRY_ENABLED:true}
+      scheduling-enabled: ${NOTIFICATION_RETRY_SCHEDULING_ENABLED:true}
+      poll-interval-ms: ${NOTIFICATION_RETRY_POLL_INTERVAL_MS:5000}
+      initial-delay-ms: ${NOTIFICATION_RETRY_INITIAL_DELAY_MS:5000}
+      batch-size: ${NOTIFICATION_RETRY_BATCH_SIZE:20}
+      max-attempts: ${NOTIFICATION_RETRY_MAX_ATTEMPTS:3}
+      backoff-seconds: ${NOTIFICATION_RETRY_BACKOFF_SECONDS:60}
   outbox:
     kafka:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}

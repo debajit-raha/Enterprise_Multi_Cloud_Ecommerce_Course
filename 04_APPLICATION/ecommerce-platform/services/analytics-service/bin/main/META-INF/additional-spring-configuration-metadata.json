@@ -1,0 +1,12 @@
+{
+  "properties": [
+    {
+      "name": "ecommerce.security.issuer-uri",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "ecommerce.security.audience",
+      "type": "java.lang.String"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+inventoryVersion: 1
+reviewedOn: "2026-12-16"
+owner: "platform-security"
+endToEndQuantumSafeClaim: "NOT_CLAIMED"
+labels:
+  - PQ_VERIFIED
+  - PQ_SUPPORTED_UNVERIFIED
+  - CLASSICAL_ONLY
+  - NOT_ASSESSED
+  - NOT_APPLICABLE
+legs:
+  - id: CRYPTO-01
+    leg: "browser -> BFF (production HTTPS termination)"
+    scope: production
+    mechanism: "TLS 1.2/1.3 with classical certificates; deployment terminates TLS at edge/ingress (future AWS ALB/CloudFront)"
+    label: CLASSICAL_ONLY
+    evidence: "Local BFF test runs HTTP on 127.0.0.1 with BFF_COOKIE_SECURE=false for lab only; no PQ TLS edge deployed or cloud-verified."
+  - id: CRYPTO-02
+    leg: "BFF -> Keycloak OIDC endpoints"
+    scope: production
+    mechanism: "HTTPS in production (classical TLS); HTTP in local compose/test"
+    label: CLASSICAL_ONLY
+    evidence: "Local Keycloak 26.8.2 is HTTP on localhost only; no PQ claim; production Keycloak TLS policy not configured."
+  - id: CRYPTO-03
+    leg: "order/invoice -> inventory/payment/order service-to-service HTTP"
+    scope: production
+    mechanism: "OAuth2 client credentials over HTTP in local lab; HTTPS/mTLS lab exists only as isolated OpenSSL lab"
+    label: CLASSICAL_ONLY
+    evidence: "Local service-to-service calls use plain HTTP on 127.0.0.1; mTLS lab script verifies classical TLS 1.3 with client certificates only."
+  - id: CRYPTO-04
+    leg: "services -> Kafka brokers"
+    scope: production
+    mechanism: "PLAINTEXT local Kafka 4.4.0; production SASL_SSL/TLS not configured"
+    label: CLASSICAL_ONLY
+    evidence: "Local tests use PLAINTEXT listener; outbox transport security is delegated to future cloud/Kafka TLS configuration."
+  - id: CRYPTO-05
+    leg: "services -> PostgreSQL"
+    scope: production
+    mechanism: "JDBC TCP (sslmode default/prefer) local PostgreSQL 18.7"
+    label: CLASSICAL_ONLY
+    evidence: "Local containers use plaintext; production require SSL mode and classical TLS verification not yet enforced."
+  - id: CRYPTO-06
+    leg: "invoice -> MinIO/S3 and audit -> S3 archive"
+    scope: production
+    mechanism: "AWS SDK v2 SigV4 over HTTP local MinIO / HTTPS AWS S3 in cloud; HMAC-SHA256 request signing"
+    label: CLASSICAL_ONLY
+    evidence: "Local MinIO HTTP; AWS cloud not used. SigV4 is classical HMAC."
+  - id: CRYPTO-07
+    leg: "catalog -> DynamoDB Local / AWS DynamoDB"
+    scope: production
+    mechanism: "AWS SDK v2 SigV4 over HTTP local / HTTPS AWS endpoint in cloud"
+    label: CLASSICAL_ONLY
+    evidence: "Local DynamoDB Local HTTP; no AWS request executed; cloud TLS/PQ not assessed."
+  - id: CRYPTO-08
+    leg: "outbox event/webhook HMAC signatures (payment, notification receipts)"
+    scope: production
+    mechanism: "HMAC-SHA256 symmetric signatures with timestamp tolerance"
+    label: CLASSICAL_ONLY
+    evidence: "Symmetric MAC; PQC signing not applicable as replacement, but 256-bit MAC still relies on classical assumption; no PQ claim."
+  - id: CRYPTO-09
+    leg: "OIDC/JWT access and refresh tokens"
+    scope: production
+    mechanism: "Keycloak RS256 (RSA) JWT signatures; opaque BFF session/CSRF random tokens"
+    label: CLASSICAL_ONLY
+    evidence: "Real Keycloak 26.8.2 issues RS256 tokens locally; no ML-DSA JWT signing configured."
+  - id: CRYPTO-10
+    leg: "BFF session cookies and CSRF tokens"
+    scope: production
+    mechanism: "256-bit random opaque tokens; no asymmetric crypto in token itself"
+    label: NOT_APPLICABLE
+    evidence: "Opaque random secrets do not use public-key signatures; transport protection is covered by CRYPTO-01."
+  - id: CRYPTO-11
+    leg: "lab: OpenSSL 4.1 hybrid TLS group X25519MLKEM768"
+    scope: lab
+    mechanism: "TLS 1.3 hybrid X25519 + ML-KEM-768 key exchange in isolated local lab"
+    label: PQ_VERIFIED
+    evidence: "scripts/verify-pqc-lab.sh: real s_server/s_client handshake reports Negotiated TLS1.3 group: X25519MLKEM768."
+  - id: CRYPTO-12
+    leg: "lab: OpenSSL 4.1 ML-DSA-65 + ECDSA P-256 hybrid signing"
+    scope: lab
+    mechanism: "Composite application-level signature: ECDSA P-256 AND ML-DSA-65 both required"
+    label: PQ_VERIFIED
+    evidence: "scripts/verify-pqc-lab.sh: real sign/verify plus tamper, missing-PQ and wrong-key negative tests."
+  - id: CRYPTO-13
+    leg: "cloud KMS/HSM PQC signing and certificate authority"
+    scope: production
+    mechanism: "Not used; cloud capability not verified"
+    label: NOT_ASSESSED
+    evidence: "No cloud credentials/approval used; official cloud PQC capability checks remain a future gate (PQC-C1..C12)."
+  - id: CRYPTO-14
+    leg: "service mesh mTLS / Consul intentions"
+    scope: production
+    mechanism: "Not deployed; classical mTLS lab only"
+    label: NOT_ASSESSED
+    evidence: "Consul not deployed; mTLS hardening lab is local OpenSSL only and not in production path."
+  - id: CRYPTO-15
+    leg: "Flink checkpoint/savepoint storage"
+    scope: production
+    mechanism: "Filesystem checkpoint directory local; cloud object storage would use classical TLS"
+    label: CLASSICAL_ONLY
+    evidence: "Local filesystem path in tests; no cloud storage used."

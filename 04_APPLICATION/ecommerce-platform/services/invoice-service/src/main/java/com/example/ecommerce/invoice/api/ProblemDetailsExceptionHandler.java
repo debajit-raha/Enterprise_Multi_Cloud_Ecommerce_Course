@@ -5,6 +5,7 @@ import com.example.ecommerce.invoice.domain.InvoiceAccessDeniedException;
 import com.example.ecommerce.invoice.domain.InvoiceNotFoundException;
 import com.example.ecommerce.invoice.domain.InvoiceNotReadyException;
 import com.example.ecommerce.invoice.domain.InvoiceUploadNotReadyException;
+import com.example.ecommerce.invoice.domain.OrderReferenceRejectedException;
 import com.example.ecommerce.invoice.web.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -47,6 +48,12 @@ public class ProblemDetailsExceptionHandler {
     @ExceptionHandler(IdempotencyConflictException.class)
     ProblemDetail handleIdempotencyConflict(IdempotencyConflictException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Idempotency conflict", "IDEMPOTENCY_KEY_REUSED",
+                ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(OrderReferenceRejectedException.class)
+    ProblemDetail handleOrderReference(OrderReferenceRejectedException ex, HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, "Order reference invalid", "ORDER_REFERENCE_INVALID",
                 ex.getMessage(), request);
     }
 

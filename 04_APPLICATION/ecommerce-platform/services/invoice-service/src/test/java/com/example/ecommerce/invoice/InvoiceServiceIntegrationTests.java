@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "ecommerce.outbox.kafka.scheduling-enabled=false")
+        properties = {"ecommerce.outbox.kafka.scheduling-enabled=false", "ecommerce.invoices.storage-events.scheduling-enabled=false", "ecommerce.invoices.order-reference.enabled=false"})
 class InvoiceServiceIntegrationTests {
     static final String MINIO_IMAGE =
             "cgr.dev/chainguard/minio@sha256:3d31f083d667321d205e35b7aa3cb924677b65428b52843d158a38c2a204070a";
@@ -268,6 +268,57 @@ class InvoiceServiceIntegrationTests {
         assertEquals(200, checksumComplete.statusCode(), checksumComplete.body());
         assertEquals("QUARANTINED", JsonPath.read(checksumComplete.body(), "$.status"));
         assertEquals("CHECKSUM_MISMATCH", JsonPath.read(checksumComplete.body(), "$.failureReason"));
+    }
+
+    @Test
+    void listInvoicesSupportsOwnershipFiltersCursorAndValidation() throws Exception {
+        byte[] bytes = "%PDF-1.4 list api proof".getBytes(StandardCharsets.US_ASCII);
+        String sha256 = FileValidation.sha256Hex(bytes);
+        HttpResponse<String> a1 = postWithToken("/v1/invoices/upload-requests", "list-inv-a1",
+                customerAToken, "corr-list-a1",
+                uploadBody("ord_list_a1", "a1.pdf", "application/pdf", bytes.length, sha256));
+        assertEquals(201, a1.statusCode(), a1.body());
+        String invA1 = JsonPath.read(a1.body(), "$.invoiceId");
+        HttpResponse<String> a2 = postWithToken("/v1/invoices/upload-requests", "list-inv-a2",
+                customerAToken, "corr-list-a2",
+                uploadBody("ord_list_a2", "a2.pdf", "application/pdf", bytes.length, sha256));
+        assertEquals(201, a2.statusCode(), a2.body());
+        String invA2 = JsonPath.read(a2.body(), "$.invoiceId");
+        HttpResponse<String> b1 = postWithToken("/v1/invoices/upload-requests", "list-inv-b1",
+                customerBToken, "corr-list-b1",
+                uploadBody("ord_list_b1", "b1.pdf", "application/pdf", bytes.length, sha256));
+        assertEquals(201, b1.statusCode(), b1.body());
+        String invB1 = JsonPath.read(b1.body(), "$.invoiceId");
+
+        HttpResponse<String> own = getWithToken("/v1/invoices?orderId=ord_list_a1", customerAToken);
+        assertEquals(200, own.statusCode(), own.body());
+        assertEquals(invA1, JsonPath.read(own.body(), "$.invoices[0].invoiceId"));
+        HttpResponse<String> ownOther = getWithToken("/v1/invoices?orderId=ord_list_b1", customerAToken);
+        assertEquals(200, ownOther.statusCode(), ownOther.body());
+        assertEquals(0, ((List<?>) JsonPath.read(ownOther.body(), "$.invoices")).size());
+
+        HttpResponse<String> pageOne = getWithToken("/v1/invoices?limit=1", customerAToken);
+        assertEquals(200, pageOne.statusCode(), pageOne.body());
+        String cursor = JsonPath.read(pageOne.body(), "$.nextCursor");
+        assertNotNull(cursor);
+        HttpResponse<String> pageTwo = getWithToken(
+                "/v1/invoices?limit=1&cursor=" + URLEncoder.encode(cursor, StandardCharsets.UTF_8),
+                customerAToken);
+        assertEquals(200, pageTwo.statusCode(), pageTwo.body());
+        List<String> ids = List.of(
+                JsonPath.read(pageOne.body(), "$.invoices[0].invoiceId"),
+                JsonPath.read(pageTwo.body(), "$.invoices[0].invoiceId"));
+        assertTrue(ids.contains(invA1) && ids.contains(invA2) && !ids.contains(invB1));
+
+        HttpResponse<String> readAll = getWithToken(
+                "/v1/invoices?orderId=ord_list_b1", auditorToken);
+        assertEquals(200, readAll.statusCode(), readAll.body());
+        assertEquals(invB1, JsonPath.read(readAll.body(), "$.invoices[0].invoiceId"));
+
+        assertEquals(400, getWithToken("/v1/invoices?limit=0", customerAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/invoices?status=NOPE", customerAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/invoices?from=2026-12-17T00:00:00Z&to=2026-12-16T00:00:00Z",
+                customerAToken).statusCode());
     }
 
     @Test

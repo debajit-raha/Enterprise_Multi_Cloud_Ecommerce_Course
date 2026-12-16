@@ -33,7 +33,19 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      service: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://127.0.0.1:4318/v1/traces}
   endpoint:
     health:
       probes:
@@ -53,3 +65,16 @@ ecommerce:
   security:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/analytics-proof}
     audience: ${OAUTH_AUDIENCE:analytics-service}
+  analytics:
+    flink:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      orders-topic: ${ORDERS_TOPIC:ecom.orders.v1}
+      payments-topic: ${PAYMENTS_TOPIC:ecom.payments.v1}
+      invoices-topic: ${INVOICES_TOPIC:ecom.invoices.v1}
+      group-prefix: ${FLINK_GROUP_PREFIX:analytics-projection}
+      checkpoint-interval-ms: ${FLINK_CHECKPOINT_INTERVAL_MS:30000}
+      checkpoint-timeout-ms: ${FLINK_CHECKPOINT_TIMEOUT_MS:120000}
+      out-of-order-seconds: ${FLINK_OUT_OF_ORDER_SECONDS:5}
+      idle-seconds: ${FLINK_IDLE_SECONDS:30}
+      parallelism: ${FLINK_PARALLELISM:1}
+      starting-offsets: ${FLINK_STARTING_OFFSETS:committed}

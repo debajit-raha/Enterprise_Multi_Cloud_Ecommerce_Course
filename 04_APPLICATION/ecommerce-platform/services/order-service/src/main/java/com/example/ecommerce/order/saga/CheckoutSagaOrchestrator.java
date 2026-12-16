@@ -144,6 +144,7 @@ public class CheckoutSagaOrchestrator {
             try {
                 client.refundPayment(paymentId, order, "SAGA_COMPENSATION");
             } catch (RuntimeException ex) {
+                log.debug("Saga cleanup refund failed: {}", ex.getClass().getSimpleName());
                 cleaned = false;
             }
         }
@@ -151,6 +152,7 @@ public class CheckoutSagaOrchestrator {
             try {
                 client.releaseReservation(reservationId, order.id(), order.correlationId(), "SAGA_COMPENSATION");
             } catch (RuntimeException ex) {
+                log.debug("Saga cleanup reservation release failed: {}", ex.getClass().getSimpleName());
                 cleaned = false;
             }
         }

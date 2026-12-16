@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.ecommerce.example/ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+  "title": "invoices.storage.object_uploaded.v1 envelope",
+  "description": "Versioned storage notification contract for authoritative invoice document completion. No document bytes or PII in event; additive optional fields only within v1; breaking change requires new major topic/version with dual-publish/consume window.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "occurredAt",
+    "producer",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "schemaSubject",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "invoices.storage.object_uploaded.v1"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "invoice-storage"
+    },
+    "aggregateType": {
+      "const": "Invoice"
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaSubject": {
+      "const": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "invoiceId",
+        "objectKey",
+        "bucket",
+        "etag",
+        "sizeBytes",
+        "contentType"
+      ],
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bucket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "etag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

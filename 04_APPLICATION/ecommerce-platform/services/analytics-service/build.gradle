@@ -15,7 +15,26 @@ dependencies {
     implementation libs.postgresql.jdbc
     implementation libs.flyway.core
     implementation libs.flyway.database.postgresql
+    implementation libs.flink.streaming.java
+    implementation libs.flink.clients
+    implementation libs.flink.runtime
+    implementation libs.flink.connector.kafka
+    implementation libs.flink.connector.base
+    implementation libs.kafka.clients
 
     testImplementation platform(libs.testcontainers.bom)
     testImplementation libs.testcontainers.postgresql
+}
+
+tasks.named('test') {
+    jvmArgs(
+            '--add-opens=java.base/java.lang=ALL-UNNAMED',
+            '--add-opens=java.base/java.lang.invoke=ALL-UNNAMED',
+            '--add-opens=java.base/java.lang.reflect=ALL-UNNAMED',
+            '--add-opens=java.base/java.util=ALL-UNNAMED',
+            '--add-opens=java.base/java.util.concurrent=ALL-UNNAMED',
+            '--add-opens=java.base/java.io=ALL-UNNAMED',
+            '--add-opens=java.base/java.nio=ALL-UNNAMED',
+            '--add-opens=java.base/sun.nio.ch=ALL-UNNAMED',
+            '--add-opens=java.base/java.net=ALL-UNNAMED')
 }

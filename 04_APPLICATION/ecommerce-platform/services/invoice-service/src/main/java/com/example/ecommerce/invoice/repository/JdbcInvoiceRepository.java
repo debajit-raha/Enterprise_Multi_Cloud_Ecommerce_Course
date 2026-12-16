@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -109,6 +110,48 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
             throw new IllegalStateException("Concurrent modification detected for invoice " + invoice.id());
         }
         insertOutbox(event);
+    }
+
+    @Override
+    public List<Invoice> search(
+            String ownerRef,
+            String orderId,
+            InvoiceStatus status,
+            Instant from,
+            Instant to,
+            Instant cursorCreatedAt,
+            String cursorInvoiceId,
+            int limit) {
+        StringBuilder sql = new StringBuilder("SELECT " + INVOICE_COLUMNS + " FROM invoices WHERE 1 = 1");
+        List<Object> args = new ArrayList<>();
+        if (ownerRef != null) {
+            sql.append(" AND owner_ref = ?");
+            args.add(ownerRef);
+        }
+        if (orderId != null) {
+            sql.append(" AND order_id = ?");
+            args.add(orderId);
+        }
+        if (status != null) {
+            sql.append(" AND status = ?");
+            args.add(status.name());
+        }
+        if (from != null) {
+            sql.append(" AND created_at >= ?");
+            args.add(toOffsetDateTime(from));
+        }
+        if (to != null) {
+            sql.append(" AND created_at <= ?");
+            args.add(toOffsetDateTime(to));
+        }
+        if (cursorCreatedAt != null && cursorInvoiceId != null) {
+            sql.append(" AND (created_at, id) < (?, ?)");
+            args.add(toOffsetDateTime(cursorCreatedAt));
+            args.add(cursorInvoiceId);
+        }
+        sql.append(" ORDER BY created_at DESC, id DESC LIMIT ?");
+        args.add(limit);
+        return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> mapInvoice(rs), args.toArray());
     }
 
     private Optional<Invoice> queryInvoice(String sql, Object... args) {

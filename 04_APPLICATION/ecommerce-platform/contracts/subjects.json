@@ -181,6 +181,15 @@
       "aggregateType": "SalesProjection",
       "schemaFile": "schemas/events/analytics.sales.aggregated.v1.schema.json",
       "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+      "topic": "ecom.invoices.storage.v1",
+      "eventType": "invoices.storage.object_uploaded.v1",
+      "producer": "invoice-storage",
+      "aggregateType": "Invoice",
+      "schemaFile": "schemas/events/invoices.storage.object_uploaded.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
     }
   ]
 }
