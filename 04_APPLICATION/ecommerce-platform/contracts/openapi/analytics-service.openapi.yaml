@@ -1,0 +1,357 @@
+openapi: 3.1.0
+info:
+  title: Analytics Service API
+  version: 1.0.0
+  description: API contract for Analytics Service API. RFC 9457 errors use application/problem+json with code and correlationId. OAuth2 scopes are enforced by the service; gateway checks are not trusted as the only control.
+servers:
+- url: http://localhost:8080
+  description: Local service URL
+security:
+- oauth2: []
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      responses:
+        '200':
+          description: Liveness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /health/ready:
+    get:
+      operationId: healthReady
+      security: []
+      responses:
+        '200':
+          description: Readiness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /actuator/info:
+    get:
+      operationId: actuatorInfo
+      security: []
+      responses:
+        '200':
+          description: Info
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/analytics/sales-summary:
+    get:
+      operationId: getSalesSummary
+      summary: getSalesSummary
+      responses:
+        '200':
+          description: Sales summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesSummaryResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - analytics.read
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: currency
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Z]{3}$
+  /v1/analytics/order-rate:
+    get:
+      operationId: getOrderRate
+      summary: getOrderRate
+      responses:
+        '200':
+          description: Order rate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRateResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - analytics.read
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+  /v1/analytics/failures:
+    get:
+      operationId: getFailures
+      summary: getFailures
+      responses:
+        '200':
+          description: Failures
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FailuresResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - analytics.read
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/auth
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            analytics.read: analytics.read
+        clientCredentials:
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            analytics.read: analytics.read
+  schemas:
+    ProblemDetail:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - correlationId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+      additionalProperties: true
+    SalesSummaryResponse:
+      type: object
+      required:
+      - from
+      - to
+      - currency
+      - totalOrderCount
+      - totalGrossMinor
+      - days
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        currency:
+          type: string
+        totalOrderCount:
+          type: integer
+        totalGrossMinor:
+          type: integer
+        days:
+          type: array
+          items:
+            type: object
+            required:
+            - day
+            - currency
+            - orderCount
+            - grossMinor
+            - updatedAt
+            properties:
+              day:
+                type: string
+                format: date
+              currency:
+                type: string
+              orderCount:
+                type: integer
+              grossMinor:
+                type: integer
+              updatedAt:
+                type: string
+                format: date-time
+    OrderRateResponse:
+      type: object
+      required:
+      - from
+      - to
+      - totalOrderCount
+      - buckets
+      properties:
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        totalOrderCount:
+          type: integer
+        buckets:
+          type: array
+          items:
+            type: object
+            required:
+            - minute
+            - orderCount
+            properties:
+              minute:
+                type: string
+                format: date-time
+              orderCount:
+                type: integer
+    FailuresResponse:
+      type: object
+      required:
+      - from
+      - to
+      - totalFailures
+      - signals
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        source:
+          type:
+          - string
+          - 'null'
+        totalFailures:
+          type: integer
+        signals:
+          type: array
+          items:
+            type: object
+            required:
+            - day
+            - source
+            - reasonCode
+            - failureCount
+            properties:
+              day:
+                type: string
+                format: date
+              source:
+                type: string
+              reasonCode:
+                type: string
+              failureCount:
+                type: integer

@@ -34,7 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "ecommerce.outbox.kafka.scheduling-enabled=false")
 @TestPropertySource(properties = "ecommerce.payments.webhook-secret=test-webhook-secret")
 class PaymentServiceIntegrationTests {
     private static final String WEBHOOK_SECRET = "test-webhook-secret";

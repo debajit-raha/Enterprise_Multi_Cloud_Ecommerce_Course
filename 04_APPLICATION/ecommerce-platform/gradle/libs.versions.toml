@@ -7,6 +7,7 @@ postgresql = "42.7.15"
 flyway = "13.14.0"
 testcontainers = "2.0.5"
 awsSdk = "2.61.0"
+kafka = "4.4.0"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
@@ -26,6 +27,7 @@ testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgr
 aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsSdk" }
 aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
 aws-sdk-dynamodb = { module = "software.amazon.awssdk:dynamodb" }
+kafka-clients = { module = "org.apache.kafka:kafka-clients", version.ref = "kafka" }
 
 [plugins]
 springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }

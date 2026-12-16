@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.ecommerce.example/ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+  "title": "analytics.sales.aggregated.v1 envelope",
+  "description": "Versioned event envelope and payload contract. additive optional fields only within v1; breaking change requires new major topic/version with dual-publish/consume window.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "occurredAt",
+    "producer",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "schemaSubject",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "analytics.sales.aggregated.v1"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "analytics-service"
+    },
+    "aggregateType": {
+      "const": "SalesProjection"
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaSubject": {
+      "const": "ecom.analytics.v1-analytics.sales.aggregated.v1-value"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "windowStart",
+        "windowEnd",
+        "currency",
+        "orderCount",
+        "grossMinor"
+      ],
+      "properties": {
+        "windowStart": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "windowEnd": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "orderCount": {
+          "type": "integer"
+        },
+        "grossMinor": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

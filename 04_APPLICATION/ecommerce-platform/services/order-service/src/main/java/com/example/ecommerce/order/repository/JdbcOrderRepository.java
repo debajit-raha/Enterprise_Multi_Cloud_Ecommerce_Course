@@ -83,6 +83,30 @@ public class JdbcOrderRepository implements OrderRepository {
         insertOutbox(event);
     }
 
+    @Override
+    public void updateConfirmation(Order order, OutboxEvent event) {
+        updateStatus(order, event);
+    }
+
+    @Override
+    public void updateFailure(Order order, OutboxEvent event) {
+        updateStatus(order, event);
+    }
+
+    private void updateStatus(Order order, OutboxEvent event) {
+        int updated = jdbcTemplate.update("""
+                        UPDATE orders
+                        SET status = ?, updated_at = ?, version = ?
+                        WHERE id = ? AND version = ?
+                        """,
+                order.status().name(), toOffsetDateTime(order.updatedAt()),
+                order.version(), order.id(), order.version() - 1);
+        if (updated != 1) {
+            throw new IllegalStateException("Concurrent modification detected for order " + order.id());
+        }
+        insertOutbox(event);
+    }
+
     private Optional<Order> findOne(String sql, Object... args) {
         List<OrderHeader> headers = jdbcTemplate.query(sql, (rs, rowNum) -> mapHeader(rs), args);
         if (headers.isEmpty()) {

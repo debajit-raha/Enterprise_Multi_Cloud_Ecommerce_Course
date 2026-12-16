@@ -1,0 +1,186 @@
+{
+  "compatibility": "BACKWARD_TRANSITIVE",
+  "subjectNaming": "<topic>-<eventType>-value",
+  "subjects": [
+    {
+      "subject": "ecom.catalog.v1-catalog.product.created.v1-value",
+      "topic": "ecom.catalog.v1",
+      "eventType": "catalog.product.created.v1",
+      "producer": "catalog-service",
+      "aggregateType": "Product",
+      "schemaFile": "schemas/events/catalog.product.created.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+      "topic": "ecom.catalog.v1",
+      "eventType": "catalog.product.updated.v1",
+      "producer": "catalog-service",
+      "aggregateType": "Product",
+      "schemaFile": "schemas/events/catalog.product.updated.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+      "topic": "ecom.catalog.v1",
+      "eventType": "catalog.product.archived.v1",
+      "producer": "catalog-service",
+      "aggregateType": "Product",
+      "schemaFile": "schemas/events/catalog.product.archived.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+      "topic": "ecom.inventory.v1",
+      "eventType": "inventory.stock.reserved.v1",
+      "producer": "inventory-service",
+      "aggregateType": "Inventory",
+      "schemaFile": "schemas/events/inventory.stock.reserved.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+      "topic": "ecom.inventory.v1",
+      "eventType": "inventory.stock.released.v1",
+      "producer": "inventory-service",
+      "aggregateType": "Inventory",
+      "schemaFile": "schemas/events/inventory.stock.released.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+      "topic": "ecom.inventory.v1",
+      "eventType": "inventory.stock.adjusted.v1",
+      "producer": "inventory-service",
+      "aggregateType": "Inventory",
+      "schemaFile": "schemas/events/inventory.stock.adjusted.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+      "topic": "ecom.orders.v1",
+      "eventType": "orders.order.placed.v1",
+      "producer": "order-service",
+      "aggregateType": "Order",
+      "schemaFile": "schemas/events/orders.order.placed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+      "topic": "ecom.orders.v1",
+      "eventType": "orders.order.confirmed.v1",
+      "producer": "order-service",
+      "aggregateType": "Order",
+      "schemaFile": "schemas/events/orders.order.confirmed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+      "topic": "ecom.orders.v1",
+      "eventType": "orders.order.cancelled.v1",
+      "producer": "order-service",
+      "aggregateType": "Order",
+      "schemaFile": "schemas/events/orders.order.cancelled.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+      "topic": "ecom.orders.v1",
+      "eventType": "orders.order.failed.v1",
+      "producer": "order-service",
+      "aggregateType": "Order",
+      "schemaFile": "schemas/events/orders.order.failed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+      "topic": "ecom.payments.v1",
+      "eventType": "payments.payment.authorized.v1",
+      "producer": "payment-service",
+      "aggregateType": "Payment",
+      "schemaFile": "schemas/events/payments.payment.authorized.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+      "topic": "ecom.payments.v1",
+      "eventType": "payments.payment.captured.v1",
+      "producer": "payment-service",
+      "aggregateType": "Payment",
+      "schemaFile": "schemas/events/payments.payment.captured.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+      "topic": "ecom.payments.v1",
+      "eventType": "payments.payment.failed.v1",
+      "producer": "payment-service",
+      "aggregateType": "Payment",
+      "schemaFile": "schemas/events/payments.payment.failed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+      "topic": "ecom.payments.v1",
+      "eventType": "payments.payment.refunded.v1",
+      "producer": "payment-service",
+      "aggregateType": "Payment",
+      "schemaFile": "schemas/events/payments.payment.refunded.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+      "topic": "ecom.invoices.v1",
+      "eventType": "invoices.invoice.upload_requested.v1",
+      "producer": "invoice-service",
+      "aggregateType": "Invoice",
+      "schemaFile": "schemas/events/invoices.invoice.upload_requested.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+      "topic": "ecom.invoices.v1",
+      "eventType": "invoices.invoice.processed.v1",
+      "producer": "invoice-service",
+      "aggregateType": "Invoice",
+      "schemaFile": "schemas/events/invoices.invoice.processed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+      "topic": "ecom.invoices.v1",
+      "eventType": "invoices.invoice.failed.v1",
+      "producer": "invoice-service",
+      "aggregateType": "Invoice",
+      "schemaFile": "schemas/events/invoices.invoice.failed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+      "topic": "ecom.notifications.v1",
+      "eventType": "notifications.notification.sent.v1",
+      "producer": "notification-service",
+      "aggregateType": "Notification",
+      "schemaFile": "schemas/events/notifications.notification.sent.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+      "topic": "ecom.notifications.v1",
+      "eventType": "notifications.notification.failed.v1",
+      "producer": "notification-service",
+      "aggregateType": "Notification",
+      "schemaFile": "schemas/events/notifications.notification.failed.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    },
+    {
+      "subject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+      "topic": "ecom.analytics.v1",
+      "eventType": "analytics.sales.aggregated.v1",
+      "producer": "analytics-service",
+      "aggregateType": "SalesProjection",
+      "schemaFile": "schemas/events/analytics.sales.aggregated.v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE"
+    }
+  ]
+}

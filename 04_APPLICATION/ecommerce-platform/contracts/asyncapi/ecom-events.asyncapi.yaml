@@ -1,0 +1,196 @@
+asyncapi: 2.6.0
+info:
+  title: E-commerce Event Contracts
+  version: 1.0.0
+  description: Event contracts for Kafka topics. JSON Schema v1 with BACKWARD_TRANSITIVE compatibility; consumers must be idempotent by eventId and tolerate duplicate/late/out-of-order events across aggregates. No card data or raw email/phone in events.
+defaultContentType: application/json
+servers:
+  local-kafka:
+    url: localhost:19092
+    protocol: kafka
+    description: Local KRaft Apache Kafka 4.4.0 from contracts/compose.yaml
+channels:
+  ecom.catalog.v1:
+    description: Topic ecom.catalog.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_catalog_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/catalog.product.created.v1'
+        - $ref: '#/components/messages/catalog.product.updated.v1'
+        - $ref: '#/components/messages/catalog.product.archived.v1'
+  ecom.inventory.v1:
+    description: Topic ecom.inventory.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_inventory_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/inventory.stock.reserved.v1'
+        - $ref: '#/components/messages/inventory.stock.released.v1'
+        - $ref: '#/components/messages/inventory.stock.adjusted.v1'
+  ecom.orders.v1:
+    description: Topic ecom.orders.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_orders_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/orders.order.placed.v1'
+        - $ref: '#/components/messages/orders.order.confirmed.v1'
+        - $ref: '#/components/messages/orders.order.cancelled.v1'
+        - $ref: '#/components/messages/orders.order.failed.v1'
+  ecom.payments.v1:
+    description: Topic ecom.payments.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_payments_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/payments.payment.authorized.v1'
+        - $ref: '#/components/messages/payments.payment.captured.v1'
+        - $ref: '#/components/messages/payments.payment.failed.v1'
+        - $ref: '#/components/messages/payments.payment.refunded.v1'
+  ecom.invoices.v1:
+    description: Topic ecom.invoices.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_invoices_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/invoices.invoice.upload_requested.v1'
+        - $ref: '#/components/messages/invoices.invoice.processed.v1'
+        - $ref: '#/components/messages/invoices.invoice.failed.v1'
+  ecom.notifications.v1:
+    description: Topic ecom.notifications.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_notifications_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/notifications.notification.sent.v1'
+        - $ref: '#/components/messages/notifications.notification.failed.v1'
+  ecom.analytics.v1:
+    description: Topic ecom.analytics.v1; key by aggregate id; ordering only per partition key.
+    subscribe:
+      operationId: consume_ecom_analytics_v1
+      message:
+        oneOf:
+        - $ref: '#/components/messages/analytics.sales.aggregated.v1'
+components:
+  messages:
+    catalog.product.created.v1:
+      name: catalog.product.created.v1
+      title: catalog.product.created.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/catalog.product.created.v1.schema.json
+    catalog.product.updated.v1:
+      name: catalog.product.updated.v1
+      title: catalog.product.updated.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/catalog.product.updated.v1.schema.json
+    catalog.product.archived.v1:
+      name: catalog.product.archived.v1
+      title: catalog.product.archived.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/catalog.product.archived.v1.schema.json
+    inventory.stock.reserved.v1:
+      name: inventory.stock.reserved.v1
+      title: inventory.stock.reserved.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/inventory.stock.reserved.v1.schema.json
+    inventory.stock.released.v1:
+      name: inventory.stock.released.v1
+      title: inventory.stock.released.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/inventory.stock.released.v1.schema.json
+    inventory.stock.adjusted.v1:
+      name: inventory.stock.adjusted.v1
+      title: inventory.stock.adjusted.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/inventory.stock.adjusted.v1.schema.json
+    orders.order.placed.v1:
+      name: orders.order.placed.v1
+      title: orders.order.placed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/orders.order.placed.v1.schema.json
+    orders.order.confirmed.v1:
+      name: orders.order.confirmed.v1
+      title: orders.order.confirmed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/orders.order.confirmed.v1.schema.json
+    orders.order.cancelled.v1:
+      name: orders.order.cancelled.v1
+      title: orders.order.cancelled.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/orders.order.cancelled.v1.schema.json
+    orders.order.failed.v1:
+      name: orders.order.failed.v1
+      title: orders.order.failed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/orders.order.failed.v1.schema.json
+    payments.payment.authorized.v1:
+      name: payments.payment.authorized.v1
+      title: payments.payment.authorized.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/payments.payment.authorized.v1.schema.json
+    payments.payment.captured.v1:
+      name: payments.payment.captured.v1
+      title: payments.payment.captured.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/payments.payment.captured.v1.schema.json
+    payments.payment.failed.v1:
+      name: payments.payment.failed.v1
+      title: payments.payment.failed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/payments.payment.failed.v1.schema.json
+    payments.payment.refunded.v1:
+      name: payments.payment.refunded.v1
+      title: payments.payment.refunded.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/payments.payment.refunded.v1.schema.json
+    invoices.invoice.upload_requested.v1:
+      name: invoices.invoice.upload_requested.v1
+      title: invoices.invoice.upload_requested.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/invoices.invoice.upload_requested.v1.schema.json
+    invoices.invoice.processed.v1:
+      name: invoices.invoice.processed.v1
+      title: invoices.invoice.processed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/invoices.invoice.processed.v1.schema.json
+    invoices.invoice.failed.v1:
+      name: invoices.invoice.failed.v1
+      title: invoices.invoice.failed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/invoices.invoice.failed.v1.schema.json
+    notifications.notification.sent.v1:
+      name: notifications.notification.sent.v1
+      title: notifications.notification.sent.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/notifications.notification.sent.v1.schema.json
+    notifications.notification.failed.v1:
+      name: notifications.notification.failed.v1
+      title: notifications.notification.failed.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/notifications.notification.failed.v1.schema.json
+    analytics.sales.aggregated.v1:
+      name: analytics.sales.aggregated.v1
+      title: analytics.sales.aggregated.v1
+      contentType: application/json
+      payload:
+        $ref: ../schemas/events/analytics.sales.aggregated.v1.schema.json

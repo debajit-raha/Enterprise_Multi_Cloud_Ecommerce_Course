@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.ecommerce.example/ecom.orders.v1-orders.order.failed.v1-value",
+  "title": "orders.order.failed.v1 envelope",
+  "description": "Versioned event envelope and payload contract. additive optional fields only within v1; breaking change requires new major topic/version with dual-publish/consume window.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "occurredAt",
+    "producer",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "schemaSubject",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "orders.order.failed.v1"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "order-service"
+    },
+    "aggregateType": {
+      "const": "Order"
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaSubject": {
+      "const": "ecom.orders.v1-orders.order.failed.v1-value"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "orderId",
+        "customerRef",
+        "status",
+        "reasonCode",
+        "failedStep",
+        "failedAt"
+      ],
+      "properties": {
+        "orderId": {
+          "type": "string"
+        },
+        "customerRef": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "reasonCode": {
+          "type": "string"
+        },
+        "failedStep": {
+          "type": "string"
+        },
+        "failedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

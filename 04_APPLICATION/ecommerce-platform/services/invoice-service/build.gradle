@@ -15,6 +15,7 @@ dependencies {
     implementation libs.postgresql.jdbc
     implementation libs.flyway.core
     implementation libs.flyway.database.postgresql
+    implementation libs.kafka.clients
     implementation platform(libs.aws.sdk.bom)
     implementation libs.aws.sdk.s3
 

@@ -15,3 +15,9 @@ jobs:
         run: ./scripts/verify-wrappers.sh
       - name: Build and test all services
         run: ./scripts/build-all.sh
+      - name: Validate API/event contracts
+        run: |
+          python3 -m venv .venv-contracts
+          . .venv-contracts/bin/activate
+          python -m pip install --disable-pip-version-check -r contracts/requirements.txt
+          ./scripts/verify-contracts.sh --with-schema-registry

@@ -1,6 +1,7 @@
 package com.example.ecommerce.order.api;
 
 import com.example.ecommerce.order.domain.Order;
+import com.example.ecommerce.order.saga.CheckoutSagaOrchestrator;
 import com.example.ecommerce.order.security.OrderActor;
 import com.example.ecommerce.order.service.OrderService;
 import jakarta.validation.Valid;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/orders")
 public class OrderController {
     private final OrderService orderService;
+    private final CheckoutSagaOrchestrator checkoutSagaOrchestrator;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, CheckoutSagaOrchestrator checkoutSagaOrchestrator) {
         this.orderService = orderService;
+        this.checkoutSagaOrchestrator = checkoutSagaOrchestrator;
     }
 
     @PostMapping
@@ -31,7 +34,8 @@ public class OrderController {
             @Valid @RequestBody CreateOrderRequest request,
             JwtAuthenticationToken authentication) {
         Order order = orderService.createOrder(request, idempotencyKey, OrderActor.from(authentication));
-        return OrderResponse.from(order);
+        Order result = checkoutSagaOrchestrator.orchestrateIfEnabled(order);
+        return OrderResponse.from(result);
     }
 
     @GetMapping("/{orderId}")

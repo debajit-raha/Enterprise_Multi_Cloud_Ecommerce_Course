@@ -4,6 +4,7 @@ import com.example.ecommerce.order.domain.IdempotencyConflictException;
 import com.example.ecommerce.order.domain.OrderAccessDeniedException;
 import com.example.ecommerce.order.domain.OrderNotFoundException;
 import com.example.ecommerce.order.domain.OrderStateConflictException;
+import com.example.ecommerce.order.saga.CheckoutConflictException;
 import com.example.ecommerce.order.web.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,15 @@ public class ProblemDetailsExceptionHandler {
     ProblemDetail handleStateConflict(OrderStateConflictException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Order state conflict", "ORDER_STATE_CONFLICT",
                 ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(CheckoutConflictException.class)
+    ProblemDetail handleCheckoutConflict(CheckoutConflictException ex, HttpServletRequest request) {
+        ProblemDetail detail = problem(HttpStatus.CONFLICT, "Checkout failed", "CHECKOUT_FAILED",
+                ex.getMessage(), request);
+        detail.setProperty("reasonCode", ex.reasonCode());
+        detail.setProperty("failedStep", ex.failedStep());
+        return detail;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

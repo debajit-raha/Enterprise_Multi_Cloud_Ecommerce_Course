@@ -1,0 +1,409 @@
+openapi: 3.1.0
+info:
+  title: Invoice Service API
+  version: 1.0.0
+  description: API contract for Invoice Service API. RFC 9457 errors use application/problem+json with code and correlationId. OAuth2 scopes are enforced by the service; gateway checks are not trusted as the only control.
+servers:
+- url: http://localhost:8080
+  description: Local service URL
+security:
+- oauth2: []
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      responses:
+        '200':
+          description: Liveness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /health/ready:
+    get:
+      operationId: healthReady
+      security: []
+      responses:
+        '200':
+          description: Readiness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /actuator/info:
+    get:
+      operationId: actuatorInfo
+      security: []
+      responses:
+        '200':
+          description: Info
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/invoices/upload-requests:
+    post:
+      operationId: createUploadRequest
+      summary: createUploadRequest
+      responses:
+        '201':
+          description: Upload request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadRequestResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: RFC 9457 error 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - invoices.write
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Required idempotency key
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+  /v1/invoices/{invoiceId}/complete:
+    post:
+      operationId: completeInvoice
+      summary: completeInvoice
+      responses:
+        '200':
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: RFC 9457 error 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - invoices.write
+      parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Required idempotency key
+        schema:
+          type: string
+  /v1/invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      summary: Get invoice metadata (own or read.all)
+      security:
+      - oauth2:
+        - invoices.read.own
+      - oauth2:
+        - invoices.read.all
+      parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /v1/invoices/{invoiceId}/download-url:
+    get:
+      operationId: getInvoiceDownloadUrl
+      summary: Create short-lived download URL (own or read.all)
+      security:
+      - oauth2:
+        - invoices.read.own
+      - oauth2:
+        - invoices.read.all
+      parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Download URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadUrlResponse'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: RFC 9457 error 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/auth
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            invoices.write: invoices.write
+            invoices.read.own: invoices.read.own
+            invoices.read.all: invoices.read.all
+        clientCredentials:
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            invoices.write: invoices.write
+            invoices.read.own: invoices.read.own
+            invoices.read.all: invoices.read.all
+  schemas:
+    ProblemDetail:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - correlationId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+      additionalProperties: true
+    UploadRequest:
+      type: object
+      required:
+      - orderId
+      - fileName
+      - contentType
+      - sizeBytes
+      - sha256
+      properties:
+        orderId:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          minimum: 1
+        sha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+    UploadRequestResponse:
+      type: object
+      required:
+      - invoiceId
+      - orderId
+      - status
+      - objectKey
+      - uploadUrl
+      - contentType
+      - sizeBytes
+      - sha256
+      - expiresAt
+      - createdAt
+      properties:
+        invoiceId:
+          type: string
+        orderId:
+          type: string
+        status:
+          type: string
+        objectKey:
+          type: string
+        uploadUrl:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+        sha256:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    InvoiceResponse:
+      type: object
+      required:
+      - invoiceId
+      - orderId
+      - status
+      - fileName
+      - contentType
+      - sizeBytes
+      - sha256
+      - objectKey
+      - createdAt
+      - updatedAt
+      - version
+      properties:
+        invoiceId:
+          type: string
+        orderId:
+          type: string
+        status:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+        sha256:
+          type: string
+        objectKey:
+          type: string
+        failureReason:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+    DownloadUrlResponse:
+      type: object
+      required:
+      - invoiceId
+      - downloadUrl
+      - expiresAt
+      properties:
+        invoiceId:
+          type: string
+        downloadUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time

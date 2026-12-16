@@ -5,7 +5,7 @@
 > **Service/scope:** Cross-service contracts foundation (`contracts/`, root `scripts/verify-contracts.sh`, `.github/workflows/ci.yml`)
 > **Slice:** CONTRACTS FOUNDATION slice — complete OpenAPI 3.1 API contracts for all eight services, AsyncAPI 2.6 event contract document, 20 JSON Schema event contracts, subject naming/`BACKWARD_TRANSITIVE` catalogue, pinned real local Kafka + Schema Registry compose integration, offline validation script and real compatibility proof; no service business code changed.
 > **Document status:** REFERENCE CREATED — validated in temporary copy
-> **Applied in actual repository:** NO — actual repository has references `01`–`17` applied and `18` decision guide created; reference `19` is pending apply
+> **Applied in actual repository:** YES — applied and validated in actual repository on 2026-12-16 (`./scripts/verify-contracts.sh` passed offline validation; `./scripts/verify-contracts.sh --with-schema-registry` passed real Kafka 4.4.0/Schema Registry 8.4.1 registration, additive accepted, breaking rejected HTTP 409 and `_schemas` check; compose cleaned)
 > **Predecessor references:** `18-DECISION_GUIDE_PERSISTENCE_IDENTITY_AWS_PQC_FULL_REFERENCE.md` (decision guide) and `17-ANALYTICS-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md` (latest applied security slice)
 > **Successor in follow-up queue:** `20-CATALOG-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md`
 > **Purpose:** create a single source of truth in Git for all HTTP/event contracts before any outbox publisher or consumer is implemented. Validate exact contracts offline and against a real local Kafka + Schema Registry stack, including real `BACKWARD_TRANSITIVE` compatibility enforcement. This is a new numbered reference; `01`–`18` remain immutable.

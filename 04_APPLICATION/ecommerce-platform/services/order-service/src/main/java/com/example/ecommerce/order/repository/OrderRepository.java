@@ -15,4 +15,8 @@ public interface OrderRepository {
     void insert(Order order, OutboxEvent event);
 
     void updateCancellation(Order order, OutboxEvent event);
+
+    void updateConfirmation(Order order, OutboxEvent event);
+
+    void updateFailure(Order order, OutboxEvent event);
 }

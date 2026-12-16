@@ -36,6 +36,29 @@ public class OrderEventFactory {
         return build(order, "orders.order.cancelled.v1", "ecom.orders.v1-orders.order.cancelled.v1-value", payload);
     }
 
+    public OutboxEvent orderConfirmed(Order order, String paymentId) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("orderId", order.id());
+        payload.put("paymentId", paymentId);
+        payload.put("customerRef", order.customerRef());
+        payload.put("status", order.status().name());
+        payload.put("confirmedAt", order.updatedAt().toString());
+        return build(order, "orders.order.confirmed.v1",
+                "ecom.orders.v1-orders.order.confirmed.v1-value", payload);
+    }
+
+    public OutboxEvent orderFailed(Order order, String reasonCode, String failedStep) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("orderId", order.id());
+        payload.put("customerRef", order.customerRef());
+        payload.put("status", order.status().name());
+        payload.put("reasonCode", reasonCode);
+        payload.put("failedStep", failedStep);
+        payload.put("failedAt", order.updatedAt().toString());
+        return build(order, "orders.order.failed.v1",
+                "ecom.orders.v1-orders.order.failed.v1-value", payload);
+    }
+
     private Map<String, Object> basePayload(Order order) {
         List<Map<String, Object>> lines = new ArrayList<>();
         for (OrderLine line : order.lines()) {

@@ -13,6 +13,7 @@ dependencies {
     implementation libs.spring.security.oauth2.resource.server
     implementation platform(libs.aws.sdk.bom)
     implementation libs.aws.sdk.dynamodb
+    implementation libs.kafka.clients
 
     testImplementation platform(libs.testcontainers.bom)
     testImplementation libs.testcontainers.core

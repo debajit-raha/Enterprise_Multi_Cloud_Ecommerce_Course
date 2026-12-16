@@ -15,6 +15,7 @@ dependencies {
     implementation libs.postgresql.jdbc
     implementation libs.flyway.core
     implementation libs.flyway.database.postgresql
+    implementation libs.kafka.clients
 
     testImplementation platform(libs.testcontainers.bom)
     testImplementation libs.testcontainers.postgresql

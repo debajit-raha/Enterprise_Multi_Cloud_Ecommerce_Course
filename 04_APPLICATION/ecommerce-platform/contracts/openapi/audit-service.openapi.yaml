@@ -1,0 +1,254 @@
+openapi: 3.1.0
+info:
+  title: Audit Service API
+  version: 1.0.0
+  description: API contract for Audit Service API. RFC 9457 errors use application/problem+json with code and correlationId. OAuth2 scopes are enforced by the service; gateway checks are not trusted as the only control.
+servers:
+- url: http://localhost:8080
+  description: Local service URL
+security:
+- oauth2: []
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      responses:
+        '200':
+          description: Liveness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /health/ready:
+    get:
+      operationId: healthReady
+      security: []
+      responses:
+        '200':
+          description: Readiness UP
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '503':
+          description: DOWN
+  /actuator/info:
+    get:
+      operationId: actuatorInfo
+      security: []
+      responses:
+        '200':
+          description: Info
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/audit/records:
+    get:
+      operationId: listAuditRecords
+      summary: listAuditRecords
+      responses:
+        '200':
+          description: Audit page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPageResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - audit.read
+      parameters:
+      - name: aggregateId
+        in: query
+        schema:
+          type: string
+      - name: eventType
+        in: query
+        schema:
+          type: string
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - name: cursor
+        in: query
+        schema:
+          type: string
+  /v1/audit/records/{recordId}:
+    get:
+      operationId: getAuditRecord
+      summary: getAuditRecord
+      responses:
+        '200':
+          description: Audit record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRecordResponse'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - oauth2:
+        - audit.read
+      parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/auth
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            audit.read: audit.read
+        clientCredentials:
+          tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
+          scopes:
+            audit.read: audit.read
+  schemas:
+    ProblemDetail:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - correlationId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+      additionalProperties: true
+    AuditRecordResponse:
+      type: object
+      required:
+      - recordId
+      - eventId
+      - eventType
+      - eventVersion
+      - occurredAt
+      - producer
+      - aggregateType
+      - aggregateId
+      - schemaSubject
+      - payload
+      - recordedAt
+      properties:
+        recordId:
+          type: string
+        eventId:
+          type: string
+        eventType:
+          type: string
+        producer:
+          type: string
+        aggregateType:
+          type: string
+        aggregateId:
+          type: string
+        correlationId:
+          type: string
+        schemaSubject:
+          type: string
+        eventVersion:
+          type: integer
+        occurredAt:
+          type: string
+          format: date-time
+        recordedAt:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+    AuditPageResponse:
+      type: object
+      required:
+      - records
+      - nextCursor
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditRecordResponse'
+        nextCursor:
+          type:
+          - string
+          - 'null'

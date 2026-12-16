@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.ecommerce.example/ecom.inventory.v1-inventory.stock.reserved.v1-value",
+  "title": "inventory.stock.reserved.v1 envelope",
+  "description": "Versioned event envelope and payload contract. additive optional fields only within v1; breaking change requires new major topic/version with dual-publish/consume window.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "occurredAt",
+    "producer",
+    "aggregateType",
+    "aggregateId",
+    "correlationId",
+    "schemaSubject",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "inventory.stock.reserved.v1"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "inventory-service"
+    },
+    "aggregateType": {
+      "const": "Inventory"
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaSubject": {
+      "const": "ecom.inventory.v1-inventory.stock.reserved.v1-value"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "reservationId",
+        "orderId",
+        "sku",
+        "quantity",
+        "status"
+      ],
+      "properties": {
+        "reservationId": {
+          "type": "string"
+        },
+        "orderId": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

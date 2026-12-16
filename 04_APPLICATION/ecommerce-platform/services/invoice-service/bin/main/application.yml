@@ -66,3 +66,12 @@ ecommerce:
         - application/pdf
         - image/png
         - image/jpeg
+  outbox:
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      client-id: ${KAFKA_OUTBOX_CLIENT_ID:invoice-service-outbox-relay}
+      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
+      initial-delay-ms: ${OUTBOX_INITIAL_DELAY_MS:2000}
+      max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
+      batch-size: ${OUTBOX_BATCH_SIZE:50}
+      send-timeout-ms: ${OUTBOX_SEND_TIMEOUT_MS:10000}

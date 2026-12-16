@@ -53,3 +53,23 @@ ecommerce:
   security:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/notifications-proof}
     audience: ${OAUTH_AUDIENCE:notification-service}
+  outbox:
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      client-id: ${KAFKA_OUTBOX_CLIENT_ID:notification-service-outbox-relay}
+      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
+      initial-delay-ms: ${OUTBOX_INITIAL_DELAY_MS:2000}
+      max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
+      batch-size: ${OUTBOX_BATCH_SIZE:50}
+      send-timeout-ms: ${OUTBOX_SEND_TIMEOUT_MS:10000}
+  notification:
+    consumer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      client-id: ${KAFKA_CONSUMER_CLIENT_ID:notification-service-consumer}
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:notification-service-ingest}
+      topics: ${CONSUMER_TOPICS:ecom.orders.v1,ecom.payments.v1,ecom.invoices.v1}
+      poll-interval-ms: ${CONSUMER_POLL_INTERVAL_MS:1000}
+      initial-delay-ms: ${CONSUMER_INITIAL_DELAY_MS:1000}
+      max-poll-records: ${CONSUMER_MAX_POLL_RECORDS:50}
+      dlq-topic: ${CONSUMER_DLQ_TOPIC:ecom.notification.dlq.v1}
+      send-timeout-ms: ${CONSUMER_SEND_TIMEOUT_MS:10000}
