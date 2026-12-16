@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars for local experiments only (ignored by reference 50 script temp copies).
+environment     = "dev"
+service         = "catalog"
+greeting_prefix = "hello"
