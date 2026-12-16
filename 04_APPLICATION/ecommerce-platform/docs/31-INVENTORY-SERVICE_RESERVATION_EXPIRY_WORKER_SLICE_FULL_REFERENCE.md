@@ -9,6 +9,58 @@
 > **Predecessor references:** `30-ORDER-SERVICE_HISTORY_AND_LIST_API_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `32-PAYMENT-SERVICE_PROVIDER_SANDBOX_ADAPTER_AND_WEBHOOK_RECONCILIATION_FULL_REFERENCE.md`
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 31)
+
+**Analogy in plain words:** A library loans books with a due-date slip; when due time passes, a helper goes shelf by shelf, locks each overdue slip so two helpers do not grab the same one, marks it released, and drops a release notice in the out-tray. Wall counters show how many were cleaned.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Due-date slips | **expires_at on HELD reservations** | Identifies stale holds that should return stock. | Stock stuck in HELD forever. |
+| Helper with shelf lock | **ReservationExpiryWorker with per-row transaction + FOR UPDATE SKIP LOCKED** | Multiple workers safely claim different expired rows. | Two workers release same row/double-release races. |
+| Return stamp + mail note | **Release reservation + outbox event in same transaction** | Stock availability and release event stay consistent. | Released stock without downstream event. |
+| Wall counters | **Micrometer counters for expiry worker** | Observes how many reservations expired/released. | Blind operations/cannot alert. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply worker/config/properties/scheduling and repository queries, tests. | Adds safe automated expiry worker. | Build passes. |
+| 2 | Run ReservationExpiryIntegrationTests against real PostgreSQL concurrent workers. | Proves each expired reservation released once, outbox written, no race. | Expiry integration test PASSED. |
+| 3 | Test properties disable scheduling when not under test. | Avoids background worker interference. | Tests deterministic. |
+| 4 | Check availability restored and reservation terminal state. | Verifies business effect. | Reserved quantity decremented; reservation RELEASED. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/inventory-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Worker polls due HELD reservations with row lock"]:::step
+    S2["2. Per-row transaction marks RELEASED + outbox event"]:::data
+    S3["3. Bounded batch/oldest-first; skip locked rows"]:::security
+    S4["4. Counters record processed/released/failed"]:::verify
+    S5["5. Real Postgres concurrent test proves safe expiry"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** `ReservationExpiryProperties`/config/scheduling, `ReservationExpiryWorker`, repository expired-row lock query, expiry application config, real Postgres concurrency integration test, Micrometer counters (`inventory.reservation.expired`, `inventory.reservation.expiry.failures`).

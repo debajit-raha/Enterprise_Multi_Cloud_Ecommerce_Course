@@ -13,6 +13,58 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later slice (for example `12-INVENTORY-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`); never overwrite this document or edit applied files for an unrelated feature slice.
 > **Production deployment gate:** no deployment is allowed unless all applicable feature gates pass — unit/integration/contract/smoke/edge-case/chaos/black-box/complete HTTP flow tests with real local dependencies (PostgreSQL 18.7 and Keycloak 26.8.2 Testcontainers) — and a deployment report is generated showing PASS for every required check. A failed or skipped gate must produce a FAILED deployment report and block deployment. No production cloud claim is made from local database/Keycloak results; real AWS/cloud behavior and production identity-provider federation require an approved cloud lab with account/region/budget.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 11)
+
+**Analogy in plain words:** A hotel clerk must not hand room keys to a guest who knows another guest’s room number. The wristband proves who you are (issuer/audience/scope); the room label (customerRef) must match the name on the wristband.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Wristband check | **OAuth2 resource server JWT validation** | Reject missing/invalid/wrong-audience tokens with 401. | Anyone could call order APIs. |
+| Your own room only | **Ownership via customer_id claim + read.own/read.all** | Customers see/cancel only their orders; admin read.all reads all. | IDOR: customer reads another customer order. |
+| Name on form matches badge | **customerRef in body equals token customer identity** | Stops spoofing orders under another customer. | Fake orders for other users. |
+| Security error etiquette | **401 UNAUTHENTICATED / 403 FORBIDDEN Problem Details** | Consistent, non-leaky errors with correlation ID. | Token internals/stack traces leak. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply order SecurityConfig/error handlers/actor + test updates. | Makes order API a stateless OAuth2 resource server. | Build passes. |
+| 2 | Run order tests with real Keycloak 26.8.2 + PostgreSQL 18.7. | Proves audience/scope/ownership and cross-customer IDOR rejection. | Order tests PASSED. |
+| 3 | Test customer A token reading/cancelling customer B order. | Verifies IDOR control. | 403 FORBIDDEN Problem Details. |
+| 4 | Test wrong audience and missing scope. | Confirms authentication vs authorization split. | Wrong audience 401; missing scope 403. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/order-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Validate JWT issuer/audience/signature"]:::security
+    S2["2. Require orders.write/read scopes"]:::security
+    S3["3. Compare token customer claim with order owner/body"]:::security
+    S4["4. Allow read.all for admin role only"]:::verify
+    S5["5. Real Keycloak tests prove 401/403/IDOR blocks"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this is a follow-up slice on an applied service
 
 `order-service` first slice was applied and validated from reference `02`. Per the immutability rule,

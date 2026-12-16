@@ -5,11 +5,14 @@ import com.example.ecommerce.order.domain.OrderStatus;
 import com.example.ecommerce.order.outbox.OrderEventFactory;
 import com.example.ecommerce.order.outbox.OutboxEvent;
 import com.example.ecommerce.order.repository.OrderRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -18,16 +21,19 @@ public class CheckoutSagaStateService {
     private final OrderRepository orderRepository;
     private final OrderEventFactory eventFactory;
     private final Clock clock;
+    private final MeterRegistry meterRegistry;
 
     public CheckoutSagaStateService(
             CheckoutSagaRepository sagaRepository,
             OrderRepository orderRepository,
             OrderEventFactory eventFactory,
-            Clock clock) {
+            Clock clock,
+            MeterRegistry meterRegistry) {
         this.sagaRepository = sagaRepository;
         this.orderRepository = orderRepository;
         this.eventFactory = eventFactory;
         this.clock = clock;
+        this.meterRegistry = meterRegistry;
     }
 
     @Transactional
@@ -159,7 +165,19 @@ public class CheckoutSagaStateService {
                 saga.orderId(), status, reservationId, paymentId, failureReason, failedStep,
                 lastError, saga.createdAt(), clock.instant(), saga.version() + 1);
         sagaRepository.update(updated, saga.version());
+        recordTerminalMetric(status);
         return updated;
+    }
+
+    private void recordTerminalMetric(CheckoutSagaStatus status) {
+        if (status == CheckoutSagaStatus.COMPLETED || status == CheckoutSagaStatus.COMPENSATING
+                || status == CheckoutSagaStatus.COMPENSATED || status == CheckoutSagaStatus.FAILED) {
+            Counter.builder("ecommerce.checkout.saga")
+                    .description("Checkout saga terminal/compensation transitions")
+                    .tag("outcome", status.name().toLowerCase(Locale.ROOT))
+                    .register(meterRegistry)
+                    .increment();
+        }
     }
 
     private static String truncate(String value) {

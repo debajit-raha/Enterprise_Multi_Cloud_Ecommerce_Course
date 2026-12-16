@@ -9,6 +9,41 @@
 > **Predecessor references:** `42-PQC_CRYPTO_INVENTORY_HYBRID_TLS_AND_SIGNING_LAB_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `44` (`44-AWS_ACCOUNT_ORGANIZATION_IDENTITY_BILLING_CONSOLE_SETUP_FULL_REFERENCE.md`)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 43)
+
+**Analogy in plain words:** The key safe (Vault) stores configuration notes (KV v2) and hands out temporary visitor badges to the database (dynamic DB credentials with lease). Departments have keys only to their own safe shelves (policies). When the badge is revoked/expired, it stops opening the door immediately; new visit gets a new badge. App asks key safe for DB door address and temporary badge instead of writing a permanent password on its sleeve.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Key safe shelves + note versions | **Vault KV v2 secret/data/order-service/config and payment-service/config + versioned reads** | Stores config and demo secrets with version history. | Hardcoded config/secrets in code or no versioning. |
+| Department keys | **HCL least-privilege policies (order vs payment paths) + short-lived child tokens** | Each service reads only its own paths; cross-service access 403. | Any token reads every secret. |
+| Temporary visitor badges | **Database secrets engine PostgreSQL dynamic roles, lease TTL, lease revocation/rotation, token self-revoke** | Creates short-lived DB users, enforces read-only grants, revokes immediately and rotates. | Standing DB passwords that leak/never expire. |
+| App asks key safe at startup | **EnvironmentPostProcessor reads KV db-url + dynamic creds and injects spring.datasource.* with no DB_* env** | Real order-service starts with Vault-issued DB URL and dynamic user; no token in log; secret-scan CI gate. | Secrets committed/logged or manual DB env management. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Run verify-vault.sh (script does all of the above and asserts results). | Executes real Vault/Postgres policy/lease/injection flow with cleanup. | OK: 9 Vault secrets/dynamic-credentials check groups passed; OK: reference 43 local Vault + PostgreSQL lab and secret-scan gate passed. |
+| 2 | Manual from-zero steps are provided in this doc if not using script. | Allows reproducing stepwise; note manual recipe not separately line-executed, script is the executed evidence. | Each step has expected output/checkpoint. |
+| 3 | Run secret scan validator. | Prevents tokens/private keys/tfstate in repo. | OK: secret scan passed ... |
+| 4 | Do not claim cloud Vault/production IAM auth; dev mode in-memory/local. | Keeps limitations honest. | CLOUD_VAULT_LAB.md says not applied/verified. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd 04_APPLICATION/ecommerce-platform && ./scripts/verify-vault.sh
+python3 scripts/verify_secrets_scan.py --root "$PWD"
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+
+**Visual diagram:** see the numbered Mermaid diagram(s) already in this document (rendered with the high-contrast theme).
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** Real local Vault 2.2.2 dev server lab (pinned digest), KV v2 mount with versioning, HCL policies with cross-service deny, database secrets engine PostgreSQL plugin with short-TTL dynamic roles, child token least privilege, dynamic credential use/read-only enforcement, lease lookup/revoke immediate invalidation, rotated credentials distinct, token self-revocation, real order-service startup with **no DB_URL/DB_USERNAME/DB_PASSWORD env** reading datasource URL from Vault KV v2 and dynamic DB credentials injected via Spring Boot `EnvironmentPostProcessor`, no Vault token in service logs (Vault container uses `--log-driver none` so dev root token is not persisted), secret-scan CI gate with canary self-test, cloud Vault lab document.
@@ -21,27 +56,97 @@
 Vault dev server (pinned 2.2.2) starts in-memory on localhost only, behind a runtime-generated ephemeral root token that is never echoed or written to the repo, with Docker logging disabled so the dev root token banner is not retained. PostgreSQL 18.7 is seeded with a read-only group role and an app-owner group role. The verifier writes KV v2 secrets (including a v2 update and v1 version read), loads HCL policies, enables the database secrets engine, configures PostgreSQL dynamic roles with 60s/120s TTLs, issues least-privilege child tokens, and proves allow/deny, DB read-only access, lease revoke death, credential rotation and token self-revocation. It then starts the real `order-service.jar` with only Vault env/system properties (no DB env vars): the shared `VaultSecretEnvironmentPostProcessor` reads `db-url` from KV v2 and order-service dynamic DB credentials from Vault, injects `spring.datasource.url/username/password` at highest property precedence before Flyway/Hikari, and the service becomes ready with a Vault-generated PostgreSQL username visible in `pg_stat_activity`. The secret-scan gate runs with a temp canary self-test and scans for private keys, high-entropy tokens and Terraform state files.
 
 ```text
-ephemeral root token (runtime only, never printed/committed)
-  -> Vault 2.2.2 dev server (127.0.0.1:18200, --log-driver none)
-       |- KV v2 secret/data/order-service/config   (db-url + example-key v1 -> v2)
-       |- KV v2 secret/data/payment-service/config
-       |- policies/order-service.hcl + payment-service.hcl
-       |- database/config/order-postgres -> PostgreSQL 18.7 (network vault_lab)
-       |- database/roles/order-service-read (ecom_readonly, ttl 60s)
-       |- database/roles/order-service-app  (ecom_orders_owner, ttl 120s)
-child tokens (ttl 5m, no root policy)
-  |- order token   -> own KV 200, payment KV 403, DB creds 200, read-only SQL OK, write denied
-  |                   lease lookup OK -> revoke -> same creds auth fails; new creds differ
-  |- payment token -> own KV 200, order KV 403, database/creds 403
-order-service startup (NO DB_URL/DB_USERNAME/DB_PASSWORD env)
-  EnvironmentPostProcessor -> VaultClient (JDK HttpClient)
-    KV db-url -> spring.datasource.url
-    database/creds/order-service-app -> spring.datasource.username/password (dynamic)
-  Flyway/Hikari -> PostgreSQL orders DB -> health/ready UP
-  logs asserted free of root/child tokens; pg_stat_activity shows v-* Vault dynamic user
-secret-scan gate: canary self-test (private key + fake hptoken + tfstate) + real tree scan
-cloud Vault lab: documented Terraform-owned/not applied; no cloud resources
+Readable flow (numbered, no box-drawing characters)
+
+STEP 1  Start local dependencies
+        PostgreSQL 18.7 on 127.0.0.1:15435 + docker network (admin ecom/ecom for lab only)
+        Vault 2.2.2 dev server on 127.0.0.1:18200 with --log-driver none
+        ROOT_TOKEN is generated at runtime (openssl rand -hex 24) and never printed
+
+STEP 2  Seed PostgreSQL
+        DBs: vault_lab, orders
+        Roles: ecom_readonly, ecom_orders_owner
+        Table: vault_lab.lab_items(id=1 -> 'vault-dynamic-secret-readable')
+
+STEP 3  Configure Vault (using ephemeral ROOT_TOKEN)
+        KV v2: secret/data/order-service/config  -> db-url + example-key (v1 then v2)
+        KV v2: secret/data/payment-service/config -> example-key
+        Policies: order-service.hcl, payment-service.hcl
+        Database engine: order-postgres -> postgres:5432/vault_lab
+        Dynamic roles:
+          order-service-read -> ecom_readonly, TTL 60s
+          order-service-app  -> ecom_orders_owner, TTL 120s
+
+STEP 4  Issue short-lived child tokens (TTL 5m, no root policy)
+        order token   -> read order KV, read DB creds
+        payment token -> read payment KV only
+
+STEP 5  Prove policy isolation + dynamic credentials
+        order token reads order KV (200), payment KV (403)
+        payment token reads payment KV (200), order KV (403), DB creds (403)
+        order token gets dynamic DB user/password/lease_id
+        psql as dynamic user: SELECT lab_items OK; CREATE TABLE denied
+        Vault sys/leases/revoke -> same dynamic user login fails immediately
+        new dynamic credentials differ from revoked ones
+        child token revoke-self -> next Vault read returns 403
+
+STEP 6  Prove real app secret injection
+        Start order-service.jar with NO DB_URL / DB_USERNAME / DB_PASSWORD env
+        Enabled via -Decommerce.secrets.vault.enabled=true
+        Vault KV db-url -> spring.datasource.url
+        database/creds/order-service-app -> spring.datasource.username/password
+        Flyway runs 4 migrations; /health/ready returns UP
+        pg_stat_activity shows v-* Vault dynamic DB username
+        order-service log contains no Vault root/child tokens
+
+STEP 7  Run secret-scan gate
+        canary self-test detects fake private key + Vault token + tfstate
+        real tree scan passes (no private keys/high-entropy tokens/tfstate)
+
+STEP 8  Cleanup
+        stop order-service, remove containers + network + temp files
+        cloud Vault lab remains Terraform-owned and NOT applied
+```### Mermaid version of the flow (renders in Mermaid-enabled Markdown viewers)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":55,"rankSpacing":65,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+S1["1. Start Vault 2.2.2 dev server + PostgreSQL 18.7"]:::step
+    S2["2. Seed databases vault_lab and orders + read-only/app-owner roles"]:::data
+    S3["3. Configure KV v2 secrets, HCL policies, database engine and dynamic roles"]:::data
+    S4["4. Issue short-lived order and payment child tokens"]:::security
+    S5["5. Policy checks: own KV works; cross-service KV and DB creds denied"]:::verify
+    S6["6. Dynamic DB user reads allowed table; write denied"]:::security
+    S7["7. Revoke lease -> old credentials fail; request new -> different credentials"]:::warn
+    S8["8. Start order-service with NO DB_* env; Vault injects URL + dynamic user"]:::verify
+    S9["9. Flyway + health ready; no token in log; secret-scan gate passes"]:::verify
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
 ```
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"actorBkg":"#E3F2FD","actorTextColor":"#0D47A1","actorBorder":"#1565C0","signalColor":"#37474F","signalTextColor":"#1B5E20","labelBoxBkgColor":"#FFF3E0","labelBoxBorderColor":"#E65100","labelTextColor":"#BF360C","noteBkgColor":"#E8F5E9","noteTextColor":"#1B5E20","noteBorderColor":"#2E7D32"} }%%
+sequenceDiagram
+    autonumber
+    participant App as order-service
+    participant Vault as Vault 2.2.2
+    participant DB as PostgreSQL 18.7
+    App->>Vault: Read KV path secret/data/order-service/config
+    Vault-->>App: db-url (and versioned example-key)
+    App->>Vault: Request database/creds/order-service-app
+    Vault->>DB: CREATE dynamic role user with TTL 120s
+    Vault-->>App: username + password + lease_id
+    App->>DB: Connect Hikari + run Flyway migrations
+    Note over App,DB: Service ready without DB_URL/DB_USERNAME/DB_PASSWORD env
+    Note over App: Log contains no Vault token/password
+    Vault->>DB: Revoke lease (expiry or explicit revoke)
+    Note over DB: Same dynamic credentials now fail authentication
+```
+
 
 ## File tree (status-marked)
 
@@ -1009,6 +1114,145 @@ jobs:
         run: python3 ./scripts/verify_secrets_scan.py --root "$PWD"
 ````
 
+
+## Self-sufficient from-zero manual recipe (copy-paste, without using verify-vault.sh)
+
+Prerequisites: Docker running; JDK 21; `openssl`; `curl`; `jq`; optional `python3`; repository root
+path `/Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0`.
+These commands reproduce the verified lab; the automated script executes the same API calls and assertions.
+
+1. Build the real order-service jar and enter the app directory:
+
+```bash
+cd /Users/debajitraha/Documents/python/FAANG_PREP_LATEST/AWS/project-gradle/Enterprise_Multi_Cloud_Ecommerce_Course_Workspace_v2.0/04_APPLICATION/ecommerce-platform
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH="$JAVA_HOME/bin:$PATH"
+(cd services/order-service && ./gradlew --no-daemon --console=plain bootJar)
+export APP_ROOT="$PWD"
+```
+
+2. Start a local network, PostgreSQL 18.7 (host port 15435), and seed roles/table. Admin
+   `ecom/ecom` is only for this disposable local container:
+
+```bash
+docker network rm ecom-vault-manual-net >/dev/null 2>&1 || true
+docker network create ecom-vault-manual-net >/dev/null
+docker rm -f ecom-vault-manual-pg >/dev/null 2>&1 || true
+docker run -d --name ecom-vault-manual-pg --network ecom-vault-manual-net --network-alias postgres \
+  -p 127.0.0.1:15435:5432 -e POSTGRES_USER=ecom -e POSTGRES_PASSWORD=ecom -e POSTGRES_DB=ecom postgres:18.7 >/dev/null
+for i in $(seq 1 60); do docker exec ecom-vault-manual-pg pg_isready -U ecom >/dev/null 2>&1 && break; sleep 1; done
+docker exec -i -e PGPASSWORD=ecom ecom-vault-manual-pg psql -U ecom -d ecom -v ON_ERROR_STOP=1 <<'SQL'
+CREATE DATABASE vault_lab;
+CREATE DATABASE orders;
+CREATE ROLE ecom_readonly NOLOGIN;
+CREATE ROLE ecom_orders_owner NOLOGIN;
+GRANT CONNECT ON DATABASE vault_lab TO ecom_readonly;
+GRANT USAGE ON SCHEMA public TO ecom_readonly;
+GRANT ALL ON DATABASE orders TO ecom_orders_owner;
+GRANT ALL ON SCHEMA public TO ecom_orders_owner;
+SQL
+docker exec -i -e PGPASSWORD=ecom ecom-vault-manual-pg psql -U ecom -d vault_lab -v ON_ERROR_STOP=1 <<'SQL'
+CREATE TABLE lab_items (id INT PRIMARY KEY, name TEXT NOT NULL);
+INSERT INTO lab_items VALUES (1, 'vault-dynamic-secret-readable');
+GRANT SELECT ON lab_items TO ecom_readonly;
+SQL
+docker exec -i -e PGPASSWORD=ecom ecom-vault-manual-pg psql -U ecom -d orders -v ON_ERROR_STOP=1 -c "ALTER SCHEMA public OWNER TO ecom_orders_owner;" >/dev/null
+```
+
+3. Start Vault 2.2.2 dev server (pinned digest) with an ephemeral root token and no Docker log storage:
+
+```bash
+export ROOT_TOKEN="$(openssl rand -hex 24)"
+docker rm -f ecom-vault-manual >/dev/null 2>&1 || true
+docker run -d --name ecom-vault-manual --network ecom-vault-manual-net --log-driver none \
+  -p 127.0.0.1:18200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$ROOT_TOKEN" \
+  -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 \
+  hashicorp/vault@sha256:dfa48c2fa2b0099ccb47681ec5c4804bf5aec9d6879ecfee07ad4b92a5427ad6 server -dev >/dev/null
+for i in $(seq 1 60); do curl -fsS http://127.0.0.1:18200/v1/sys/health >/dev/null 2>&1 && break; sleep 1; done
+export VAULT="http://127.0.0.1:18200"
+```
+
+4. Write KV v2 secrets, policies, database engine, roles, and child tokens (no secret values are printed):
+
+```bash
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/secret/data/order-service/config" \
+  -d '{"data":{"db-url":"jdbc:postgresql://127.0.0.1:15435/orders","example-key":"kv-lab-secret-order-v1"}}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/secret/data/order-service/config" \
+  -d '{"data":{"db-url":"jdbc:postgresql://127.0.0.1:15435/orders","example-key":"kv-lab-secret-order-v2"}}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/secret/data/payment-service/config" \
+  -d '{"data":{"example-key":"kv-lab-secret-payment"}}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X PUT "$VAULT/v1/sys/policies/acl/order-service" \
+  --data "$(jq -Rs '{policy: .}' platform/vault/policies/order-service.hcl)" >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X PUT "$VAULT/v1/sys/policies/acl/payment-service" \
+  --data "$(jq -Rs '{policy: .}' platform/vault/policies/payment-service.hcl)" >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/sys/mounts/database" -d '{"type":"database"}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/database/config/order-postgres" -d '{
+  "plugin_name":"postgresql-database-plugin","allowed_roles":["order-service-app","order-service-read"],
+  "connection_url":"postgresql://{{username}}:{{password}}@postgres:5432/vault_lab?sslmode=disable",
+  "username":"ecom","password":"ecom"}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/database/roles/order-service-read" -d '{
+  "db_name":"order-postgres",
+  "creation_statements":["CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '\''{{password}}'\'' VALID UNTIL '\''{{expiration}}'\'' IN ROLE ecom_readonly;"],
+  "default_ttl":"60s","max_ttl":"120s"}' >/dev/null
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/database/roles/order-service-app" -d '{
+  "db_name":"order-postgres",
+  "creation_statements":["CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '\''{{password}}'\'' VALID UNTIL '\''{{expiration}}'\'' IN ROLE ecom_orders_owner;"],
+  "default_ttl":"120s","max_ttl":"300s"}' >/dev/null
+export ORDER_TOKEN="$(curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/auth/token/create" \
+  -d '{"policies":["order-service"],"ttl":"5m","display_name":"order-service-manual"}' | jq -r .auth.client_token)"
+export PAYMENT_TOKEN="$(curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X POST "$VAULT/v1/auth/token/create" \
+  -d '{"policies":["payment-service"],"ttl":"5m","display_name":"payment-service-manual"}' | jq -r .auth.client_token)"
+```
+
+5. Prove policy isolation and dynamic credential revocation:
+
+```bash
+# order reads its own KV; payment KV must return HTTP 403
+curl -fsS -H "X-Vault-Token: $ORDER_TOKEN" "$VAULT/v1/secret/data/order-service/config" | jq -r .data.data."example-key"
+curl -s -o /dev/null -w '%{http_code}\n' -H "X-Vault-Token: $ORDER_TOKEN" "$VAULT/v1/secret/data/payment-service/config"   # expect 403
+curl -s -o /dev/null -w '%{http_code}\n' -H "X-Vault-Token: $PAYMENT_TOKEN" "$VAULT/v1/database/creds/order-service-read" # expect 403
+
+CREDS="$(curl -fsS -H "X-Vault-Token: $ORDER_TOKEN" "$VAULT/v1/database/creds/order-service-read")"
+DYN_USER="$(echo "$CREDS" | jq -r .data.username)"
+DYN_PASS="$(echo "$CREDS" | jq -r .data.password)"
+DYN_LEASE="$(echo "$CREDS" | jq -r .lease_id)"
+docker exec -e "PGPASSWORD=$DYN_PASS" ecom-vault-manual-pg psql -h 127.0.0.1 -U "$DYN_USER" -d vault_lab -t -A -c "SELECT name FROM lab_items WHERE id=1"
+curl -fsS -H "X-Vault-Token: $ROOT_TOKEN" -X PUT "$VAULT/v1/sys/leases/revoke" -d "{\"lease_id\":\"$DYN_LEASE\"}" >/dev/null
+# after revoke, same credentials must fail authentication (expected non-zero exit)
+docker exec -e "PGPASSWORD=$DYN_PASS" ecom-vault-manual-pg psql -h 127.0.0.1 -U "$DYN_USER" -d vault_lab -t -A -c "SELECT 1" || true
+```
+
+6. Start the real order-service with Vault-injected DB URL + dynamic credentials (no DB_* env):
+
+```bash
+cd "$APP_ROOT"
+env -u DB_URL -u DB_USERNAME -u DB_PASSWORD \
+  SERVER_PORT=18192 VAULT_TOKEN="$ORDER_TOKEN" KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:1 \
+  OAUTH_ISSUER_URI=http://127.0.0.1:1/realms/orders-proof OAUTH_AUDIENCE=order-service \
+  OUTBOX_INITIAL_DELAY_MS=3600000 CHECKOUT_SAGA_ENABLED=false \
+  java -Decommerce.secrets.vault.enabled=true -Decommerce.secrets.vault.addr="$VAULT" \
+    -Decommerce.secrets.vault.kv-path=secret/data/order-service/config \
+    -Decommerce.secrets.vault.kv-db-url-key=db-url \
+    -Decommerce.secrets.vault.db-role=order-service-app \
+    -jar services/order-service/build/libs/order-service.jar >/tmp/order-vault-manual.log 2>&1 &
+ORDER_PID=$!
+for i in $(seq 1 60); do curl -fsS http://127.0.0.1:18192/health/ready >/dev/null 2>&1 && break; sleep 1; done
+curl -fsS http://127.0.0.1:18192/health/ready
+grep -F "$ROOT_TOKEN" /tmp/order-vault-manual.log && echo 'LEAK' || echo 'OK: no Vault token in service log'
+```
+
+7. Cleanup (always run; this also removes local lab credentials/lease data):
+
+```bash
+kill "$ORDER_PID" 2>/dev/null || true
+docker rm -f ecom-vault-manual ecom-vault-manual-pg >/dev/null 2>&1 || true
+docker network rm ecom-vault-manual-net >/dev/null 2>&1 || true
+rm -f /tmp/order-vault-manual.log
+```
+
+**Note:** the copy-paste commands above are a readable manual expansion of the verified
+`verify-vault.sh`/`verify_vault.py` flow. They were not executed line-by-line separately after
+building this section; the automated script is the executed, reproducible validation evidence.
 
 ## Production impact, choices, pros/cons and warnings
 

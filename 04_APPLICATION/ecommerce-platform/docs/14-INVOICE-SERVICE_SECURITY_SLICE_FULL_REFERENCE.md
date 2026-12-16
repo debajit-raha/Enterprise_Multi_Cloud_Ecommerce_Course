@@ -13,6 +13,58 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later slice (for example `15-AUDIT-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`); never overwrite this document or edit applied files for an unrelated feature slice.
 > **Production deployment gate:** no deployment is allowed unless all applicable feature gates pass — unit/integration/contract/smoke/edge-case/chaos/black-box/complete HTTP flow tests with real local dependencies (PostgreSQL 18.7, MinIO and Keycloak 26.8.2 Testcontainers) — and a deployment report is generated showing PASS for every required check. A failed or skipped gate must produce a FAILED deployment report and block deployment. No production cloud claim is made from local database/MinIO/Keycloak results; real S3/cloud behavior and production identity-provider federation require an approved cloud lab with account/region/budget.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 14)
+
+**Analogy in plain words:** The records room has two keys: one to file/complete your own invoices, one to read all invoices for auditors. The clerk checks owner label on each folder so you cannot read another folder by guessing its ID; the drop-box ticket (presigned URL) is guarded too.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Two kinds of keys | **invoices.write, invoices.read.own, invoices.read.all scopes** | Owners modify/read own; auditor reads all. | Unauthorized upload/list/download. |
+| Name on folder matches you | **ownerRef checked on get/list/complete/download** | Blocks cross-customer IDOR even with valid ID. | Customer A reads B invoice. |
+| Replay ticket isolation | **idempotency key request hash + owner check** | Same key cannot leak another owner invoice. | Idempotency replay cross-tenant leak. |
+| Safe errors | **401/403 Problem Details without storage secrets/URLs** | No sensitive URL/token leakage. | Presigned URL/secret exposure. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply invoice SecurityConfig/actor/error handlers/test updates. | Implements ownership and scope controls. | Build passes. |
+| 2 | Run invoice tests with real Keycloak + PostgreSQL + MinIO. | Proves 401/403, IDOR rejection, replay isolation. | Invoice tests PASSED. |
+| 3 | User B tries GET/complete/download User A invoice. | Verifies ownership. | 403 FORBIDDEN. |
+| 4 | User without invoices.write tries upload request. | Verifies scope. | 403 FORBIDDEN. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/invoice-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Validate JWT audience/issuer"]:::security
+    S2["2. Require write/read.own/read.all scope by route"]:::security
+    S3["3. Check invoice ownerRef against token customer"]:::security
+    S4["4. Guard upload/complete/download/presigned URL"]:::data
+    S5["5. Real Keycloak+Postgres+MinIO tests prove IDOR blocks"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this is a follow-up slice on an applied service
 
 `invoice-service` first slice was applied and validated from reference `05`. Per the immutability

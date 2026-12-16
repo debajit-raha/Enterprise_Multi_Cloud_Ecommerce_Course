@@ -13,6 +13,59 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later contract change (do not silently rewrite this document). If a contract evolves, add a new numbered contract revision/update reference and update `SERVICE_REFERENCE_MAP.md`.
 > **Production deployment gate:** no deployment allowed unless all mandatory feature gates pass and a deployment report shows PASS for every required category. Local Kafka/Schema Registry validation is a pre-deployment prerequisite, not a cloud deployment result.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 19)
+
+**Analogy in plain words:** Restaurants agree on a menu (OpenAPI) and a standard order-ticket format (AsyncAPI/JSON Schema) before opening. The town translation office (Schema Registry) checks new menu versions are backward-compatible so old kitchens can still read tickets.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Restaurant menu | **OpenAPI 3.1 contract per service** | Defines endpoints/requests/responses/errors/security for humans/tools. | APIs drift from docs/clients. |
+| Standard order ticket | **AsyncAPI channels + versioned JSON Schema envelopes** | All events share envelope/required fields and versioned payloads. | Consumers break on inconsistent events. |
+| Translation office compatibility check | **Schema Registry BACKWARD_TRANSITIVE subjects** | New schema must remain compatible with older consumers. | Breaking schema change silently breaks services. |
+| Contract CI gate | **offline validator + real registry test** | Rejects malformed/missing schemas and breaking changes before deploy. | Contract drift reaches production. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Run offline validation after any contract change. | Catches syntax/ref/scope/subject mistakes without Docker. | 8 OpenAPI / 21 JSON schemas / 8 AsyncAPI validated (current count). |
+| 2 | Run Schema Registry compatibility test with pinned real Kafka/Schema Registry. | Proves registry accepts compatible evolution and rejects breaking change. | Compatible accepted; breaking HTTP 409; compose cleaned. |
+| 3 | Update service producers/consumers to include required envelope fields. | Ensures runtime events match committed schemas. | Event tests/audit envelope validation pass. |
+| 4 | Never edit applied schema incompatibly within v1. | Preserves consumer compatibility. | Breaking change requires new major topic/version plan. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+04_APPLICATION/ecommerce-platform/scripts/verify-contracts.sh
+04_APPLICATION/ecommerce-platform/scripts/verify-contracts.sh --with-schema-registry
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Edit OpenAPI/AsyncAPI/JSON Schema + subjects in contracts/"]:::step
+    S2["2. Offline validator checks structure, refs, topics, forbidden PII"]:::security
+    S3["3. Real Kafka + Schema Registry registers schemas"]:::data
+    S4["4. Additive change accepted; breaking change rejected 409"]:::warn
+    S5["5. Services/outbox tests assert contract envelope"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this slice comes before outbox relays (`20`–`25`)
 
 Outbox publishers and Kafka consumers must not invent event shapes independently. This slice freezes HTTP API contracts for all eight services, event envelope/payload JSON Schemas for every blueprint event, subject naming `<topic>-<eventType>-value`, compatibility mode `BACKWARD_TRANSITIVE`, a real local Kafka + Schema Registry test proving registration and rejection of breaking changes, and a CI gate so future breaking changes fail before deployment.

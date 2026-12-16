@@ -1,0 +1,95 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyLeaveAndCloseAccount",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:LeaveOrganization",
+        "organizations:RemoveAccountFromOrganization",
+        "account:CloseAccount"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyDisableSecurityAndBillingControls",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "config:DeleteConfigurationRecorder",
+        "config:StopConfigurationRecorder",
+        "config:DeleteDeliveryChannel",
+        "guardduty:DeleteDetector",
+        "guardduty:DisassociateFromAdministratorAccount",
+        "securityhub:DisableSecurityHub",
+        "securityhub:DeleteHub",
+        "budgets:DeleteBudget",
+        "budgets:DeleteBudgetAction"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyRootUserActionsInMemberAccounts",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "StringLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:root"
+        }
+      }
+    },
+    {
+      "Sid": "DenyLongLivedIamUsersAndAccessKeys",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateUser",
+        "iam:CreateAccessKey",
+        "iam:CreateLoginProfile",
+        "iam:UpdateLoginProfile"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyUnapprovedRegions",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "organizations:*",
+        "sts:*",
+        "budgets:*",
+        "ce:*",
+        "support:*",
+        "cloudfront:*",
+        "route53:*",
+        "route53domains:*",
+        "waf:*",
+        "wafv2:*",
+        "globalaccelerator:*",
+        "health:*",
+        "artifact:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "REPLACE_WITH_APPROVED_REGION"
+        }
+      }
+    },
+    {
+      "Sid": "DenyUnapprovedExpensiveServices",
+      "Effect": "Deny",
+      "Action": [
+        "sagemaker:*",
+        "redshift:*",
+        "emr:*",
+        "eks:*",
+        "lightsail:*",
+        "directconnect:*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

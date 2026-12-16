@@ -9,6 +9,59 @@
 > **Predecessor references:** `38` (see `SERVICE_REFERENCE_MAP.md`)
 > **Successor in follow-up queue:** `40` (Reference **40** (`40-SECURITY_BFF_COOKIE_SESSION_REFRESH_ROTATION_FULL_REFERENCE.md`) — browser BFF Authorization Code + PKCE, HttpOnly/Secure/SameSite cookies, CSRF, server-side token storage, refresh rotation/reuse detection/timeouts/logout revocation with real Keycloak tests.)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 39)
+
+**Analogy in plain words:** Every shop has three witnesses: wall electricity meter (metrics), CCTV trail following a parcel through rooms (traces via traceparent), and a diary with name tags/redacted secrets (structured JSON logs). A control room (OTel Collector/Prometheus/Grafana/Tempo) watches them; alarm board rings when targets down/errors/latency spike.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Electricity meter | **Micrometer metrics + /actuator/prometheus scraped by Prometheus** | Measures request counts/latency/errors and service tags. | No visibility into performance/failures. |
+| CCTV parcel trail | **W3C traceparent filter/HTTP header + OTLP tracing + Kafka traceparent header** | Correlates one request across services in traces/logs. | Impossible to follow a request across services. |
+| Name-tagged diary | **Shared ECS JSON logs with traceId/spanId/correlationId + SensitiveDataScrubber** | Structured searchable logs with defensive scrubbing. | Unsearchable logs or secret/PII leaks. |
+| Control room + alarm board | **Pinned OTel Collector/Tempo/Prometheus/Grafana, 5 dashboards as code, 3 alert rules, ELK configs** | Provides dashboards, tracing, alerting and log pipeline templates. | No dashboards/alerts or unverified observability claims. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply shared observability sources via build-logic, per-service config/SecurityConfig/outbox header changes, dashboards/configs/test. | Wires metrics/traces/logs/trace headers and local stack configs. | Build passes; all services inherit observability. |
+| 2 | Run verify-observability.sh with pinned real Collector/Tempo/Prometheus/Grafana/Postgres/order-service jar. | Proves real OTLP trace receipt, Prometheus up+metric, dashboards/rules, ECS trace/correlation fields. | OK: reference 39 local observability stack verification passed. |
+| 3 | Run order ObservabilityIntegrationTests. | Proves traceparent response/new span, Prometheus metric with service tag, scrubber redaction. | ObservabilityIntegrationTests 2 tests PASSED. |
+| 4 | Check no tokens/PII/card data in logs/spans and /actuator/prometheus restricted outside local. | Security/privacy guard. | Tests/scrubber assert redaction; production restriction documented. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd 04_APPLICATION/ecommerce-platform && ./scripts/verify-observability.sh
+cd services/order-service && ./gradlew --no-daemon --console=plain clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. App accepts/generates traceparent, sets MDC IDs and JSON logs"]:::step
+    S2["2. OTel SDK exports spans OTLP; Prometheus scrapes metrics"]:::data
+    S3["3. Collector forwards traces to Tempo/debug; Prometheus stores metrics"]:::data
+    S4["4. Grafana loads dashboards; Prometheus loads alert rules"]:::verify
+    S5["5. Verification script checks trace id, up=1, metric, dashboards, logs"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** Shared observability Java library compiled into every service via build-logic: W3C traceparent filter/response header, MDC trace/span/correlation, ECS JSON log layout with redaction, Spring Boot OTel tracing/OTLP export, Micrometer Prometheus endpoint exposed with service tag, traceparent Kafka header on all outbox publishers; pinned-digest local stack configs (collector/tempo/prometheus/grafana + opt-in ELK), 5 dashboards JSON, 3 alert rules, real stack verification script and order-service integration test.

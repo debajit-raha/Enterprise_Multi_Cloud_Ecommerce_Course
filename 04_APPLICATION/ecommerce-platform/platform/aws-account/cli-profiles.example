@@ -1,0 +1,34 @@
+# Example ~/.aws/config for AWS CLI v2 SSO profiles.
+# Replace placeholders with approved values. Do not put access keys/tokens here.
+[profile course-billing]
+sso_session = ecom-course
+sso_account_id = 111122223333
+sso_role_name = BillingReadOnly
+region = us-east-1
+output = json
+
+[profile course-readonly]
+sso_session = ecom-course
+sso_account_id = 111122223333
+sso_role_name = ReadOnlyAccess
+region = us-east-1
+output = json
+
+[profile course-dev]
+sso_session = ecom-course
+sso_account_id = 111122223333
+sso_role_name = CourseDeveloper
+region = us-east-1
+output = json
+
+[profile course-management]
+sso_session = ecom-course
+sso_account_id = 444455556666
+sso_role_name = OrganizationAdmin
+region = us-east-1
+output = json
+
+[sso-session ecom-course]
+sso_start_url = https://REPLACE_WITH_IDENTITY_CENTER_START_URL.awsapps.com/start
+sso_region = us-east-1
+sso_registration_scopes = sso:account:access

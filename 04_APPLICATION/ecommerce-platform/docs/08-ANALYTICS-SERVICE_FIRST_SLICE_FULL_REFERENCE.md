@@ -56,6 +56,58 @@ Also validated at repository root for all eight services:
 ./scripts/build-all.sh         -> BUILD SUCCESSFUL for all 8 services
 ```
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 08)
+
+**Analogy in plain words:** Three shop clerks write summary numbers on whiteboards (sales per day, orders per minute, failure reasons). The manager reads the whiteboards through a glass window and never writes on them. A separate cook (Flink, future slice) will be the only writer.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Whiteboards | **sales_daily, order_rate, failure_signals read-model tables** | Pre-aggregated data for fast dashboard queries. | Heavy live queries over transactional DBs. |
+| Glass read-only window | **GET-only analytics API** | Manager can query aggregates but cannot mutate read models. | Reports corrupted via API. |
+| Separate cook | **Flink jobs deferred to later slice; tests seed tables via JDBC** | Keeps projection pipeline boundary explicit. | False claim that Flink is implemented. |
+| Currency/date/range rules | **validated filters (ISO dates, 3-letter currency, bounded ranges)** | Predictable bounds protect DB and users. | Invalid/unbounded queries. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply analytics files and V1 read-model migration. | Creates tables and read-only query service. | Build passes; tables exist. |
+| 2 | Run AnalyticsServiceIntegrationTests with real PostgreSQL 18.7. | Proves aggregations, validation, no-write boundary and health contracts. | 3 analytics tests PASSED. |
+| 3 | Seed sample rows and query sales/order-rate/failures. | Shows real HTTP output matches table data. | Totals/days/buckets match seeded rows. |
+| 4 | Verify Flink boundary is documented, not pretended. | Prevents misrepresenting seeded data as Flink output. | Readme/tests state Flink deferred. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/analytics-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Validate query parameters (ISO date/currency/range)"]:::security
+    S2["2. Repository queries read-model tables"]:::data
+    S3["3. Aggregate response totals/buckets/signals"]:::step
+    S4["4. Empty ranges return zero totals cleanly"]:::verify
+    S5["5. Write endpoints rejected; health checks pass"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Important implementation notes (validated)
 
 1. **No new shared version catalog entries are needed** for analytics-service. It uses the same

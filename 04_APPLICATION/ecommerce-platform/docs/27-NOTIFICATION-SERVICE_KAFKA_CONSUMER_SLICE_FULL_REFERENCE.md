@@ -10,6 +10,58 @@
 > **Successor in follow-up queue:** `28`–`65` in exact order per roadmap in `SERVICE_REFERENCE_MAP.md`. Next planned flow after 20–27 outbox+consumer is the next numbered service/saga/testing/observability/security/Terraform slices tracked in the map; do not skip dependency slices.
 > **Immutability rule:** this document and all earlier numbered `.md` files are immutable after apply. Any later contract/behavior change must be a new numbered reference and a new map log entry.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 27)
+
+**Analogy in plain words:** The post office receives orders/payments/invoices from the mailroom, turns relevant letters into notification attempts once, and sends poison letters to its own DLQ tray so one bad letter does not jam the belt.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Mailroom belt | **Kafka consumer for orders/payments/invoices topics** | Turns business events into notification attempts asynchronously. | Notifications never triggered. |
+| One notice per letter ID | **NotificationService.ingest eventId dedup** | Duplicate Kafka delivery is ignored. | Duplicate customer notices. |
+| Unsupported/poison tray | **ignored unsupported types + DLQ for bad JSON/validation** | Unsupported ignored; poison goes DLQ; transient errors rewind retry. | Stuck consumer or DLQ flooding. |
+| Pseudonymous notice | **template mapping + synthetic contact lookup; no raw email in events/API** | Only supported templates produce safe attempts. | PII leak. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply notification consumer config/poller/DLQ + test updates. | Connects Kafka events to notification ingestion. | Build passes. |
+| 2 | Run NotificationConsumerIntegrationTests with real Kafka 4.4.0 + PostgreSQL 18.7. | Proves duplicate ignored, attempt/outbox created, poison DLQ. | Consumer test PASSED. |
+| 3 | Check test asserts eventId dedup and DLQ headers. | Confirms at-least-once consumption safe. | Duplicate event no second attempt; DLQ has error header. |
+| 4 | Ensure scheduler isolation in tests is configured. | Avoids schedulers colliding in test JVM. | Test properties disable extra schedulers. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/notification-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Poll orders/payments/invoices topics"]:::step
+    S2["2. Map supported event type to template"]:::data
+    S3["3. Ingest once per eventId; ignore unsupported"]:::security
+    S4["4. Poison record to DLQ; transient error retries"]:::warn
+    S5["5. Real Kafka+Postgres test asserts notification/outbox/DLQ"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification (required distinction)
 
 - **IMPLEMENTED IN THIS SLICE:** - Added real Kafka consumer with manual offset commit and group `notification-service-ingest` default.

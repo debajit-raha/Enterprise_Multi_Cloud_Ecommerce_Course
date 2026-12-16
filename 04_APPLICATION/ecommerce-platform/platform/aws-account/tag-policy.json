@@ -1,0 +1,32 @@
+{
+  "tags": {
+    "env": {
+      "tag_key": { "@@assign": "env" },
+      "tag_value": { "@@assign": ["aws-dev", "aws-cdk-lab", "local"] }
+    },
+    "owner": {
+      "tag_key": { "@@assign": "owner" },
+      "tag_value": { "@@assign": ["course-platform"] }
+    },
+    "purpose": {
+      "tag_key": { "@@assign": "purpose" },
+      "tag_value": { "@@assign": ["ecommerce-lab", "terraform-state", "shared-logging"] }
+    },
+    "expiry": {
+      "tag_key": { "@@assign": "expiry" },
+      "tag_value": { "@@assign": ["REPLACE_WITH_YYYY-MM-DD", "persistent"] }
+    },
+    "iac-owner": {
+      "tag_key": { "@@assign": "iac-owner" },
+      "tag_value": { "@@assign": ["terraform", "cdk", "none"] }
+    },
+    "data-class": {
+      "tag_key": { "@@assign": "data-class" },
+      "tag_value": { "@@assign": ["synthetic", "internal", "confidential"] }
+    },
+    "cost-center": {
+      "tag_key": { "@@assign": "cost-center" },
+      "tag_value": { "@@assign": ["ecom-course"] }
+    }
+  }
+}

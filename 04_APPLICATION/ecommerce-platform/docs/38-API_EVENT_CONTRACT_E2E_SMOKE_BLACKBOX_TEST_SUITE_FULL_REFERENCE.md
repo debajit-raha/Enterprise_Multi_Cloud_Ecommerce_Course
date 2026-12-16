@@ -9,6 +9,59 @@
 > **Predecessor references:** `37` (see `SERVICE_REFERENCE_MAP.md`)
 > **Successor in follow-up queue:** `39` (Reference **39** (`39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md`) — OpenTelemetry metrics/traces/structured logs, W3C traceparent HTTP/Kafka, Prometheus/Grafana, ELK/redaction, dashboards/alerts, real local observability stack test.)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 38)
+
+**Analogy in plain words:** One whole-school rehearsal day: real teachers (services) and real rooms/tools (Postgres, Kafka, Keycloak, MinIO, DynamoDB Local), no cardboard stand-ins. Every class does real HTTP flows, checks badges, tries forbidden doors (security/IDOR), repeats requests (idempotency), and final checklist validates event envelopes before cleanup.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Real school rehearsal | **8 real Spring Boot bootJars + pinned real local dependencies** | Tests full cross-service workflows over real HTTP/Kafka/DB/storage. | Mock-only tests miss wiring/security/event integration bugs. |
+| ID badge checks/forbidden doors | **Keycloak realm/audiences/scopes/users/service clients; 401/403/IDOR/replay negatives** | Verifies security boundaries across all services. | Security gaps appear only in production. |
+| Live phone call between offices | **invoice-service to order-service internal reference via client credentials** | Verifies real cross-service live call works. | Invoice order-reference path untested end-to-end. |
+| Final event checklist | **Outbox published + audit consumed 12 event types + schema validation** | Ensures events flow and match contracts. | Silent event/contract drift and missing audit records. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Run E2E script with jars already built or let it build bootJars. | Orchestrates full-stack black-box run and cleanup. | OK: reference 38 full-stack E2E passed across all eight services. |
+| 2 | Read PASS groups printed by Python verifier. | Confirms all flows/negatives/contract checks executed. | OK: 32 E2E check groups passed across all eight services. |
+| 3 | Check audit envelope validation and outbox publish waits. | Proves Kafka relays/consumers/contracts align. | 12 event types validated; outbox unpublished count reaches 0. |
+| 4 | Verify cleanup/residual containers. | Avoids leftover containers/ports. | docker ps shows no ecom-e2e-* containers. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd 04_APPLICATION/ecommerce-platform && ./scripts/verify-e2e.sh
+E2E_SKIP_BUILD=1 ./scripts/verify-e2e.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Start pinned infrastructure containers + seed DBs/roles"]:::step
+    S2["2. Start all 8 services and configure Keycloak"]:::security
+    S3["3. Run catalog, inventory, order saga, payment, invoice, notification flows"]:::data
+    S4["4. Assert audit has 12 event types and envelopes match contracts"]:::verify
+    S5["5. Run analytics/contracts, then trap cleanup containers/processes"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** `scripts/verify-e2e.sh` orchestration (pinned images, DB creation, seed contacts/analytics read models, 8 jars, health waits, cleanup) and `scripts/e2e/verify_e2e.py` 32 check groups: Keycloak realm with per-service audiences/scopes/users/3 service clients; health/actuator; 401/401-wrong-audience/403-missing-scope on all service boundaries; catalog create/replay/conflict/get/by-sku; inventory adjust/replay/get; order checkout CONFIRMED saga + replay + history/list + IDOR 403 + state conflict 409 + insufficient stock compensation; payment CAPTURED query; invoice live invoice→order reference call accept/reject/owner mismatch + MinIO presigned upload/process/download-url + quarantine magic-byte failure + IDOR; outbox published relay wait; audit consumer ingestion of 12 event types; notification consumer SENT ORDER_CONFIRMED with no raw email; audit read-only HTTP denial; event envelope validation vs committed contracts; analytics read-only queries/validation; contract validator.

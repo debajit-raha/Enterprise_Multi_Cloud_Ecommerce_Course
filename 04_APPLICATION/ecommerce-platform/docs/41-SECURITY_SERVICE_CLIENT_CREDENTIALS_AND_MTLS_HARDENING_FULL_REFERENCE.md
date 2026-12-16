@@ -9,6 +9,59 @@
 > **Predecessor references:** `40` (see `SERVICE_REFERENCE_MAP.md`)
 > **Successor in follow-up queue:** `42` (Reference **42** (`42-PQC_CRYPTO_INVENTORY_HYBRID_TLS_AND_SIGNING_LAB_FULL_REFERENCE.md`) — per-leg cryptographic inventory/labels, verified hybrid PQ TLS and hybrid signature lab with downgrade/negative tests, migration runbook, no unverified quantum-safe claim.)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 41)
+
+**Analogy in plain words:** Employees get badges that open only their own doors (exact scope + audience), and backstage door logs who entered. Badges can be replaced (secret rotation) and old badge immediately stops working. For strongest door check both guard and visitor show ID cards (mTLS lab), but lab is a test booth not yet installed on every real door.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Employee badge with limited doors | **OAuth2 client_credentials tokens with exact scope + single service audience** | order to inventory/payment and invoice to order use least-privilege identities. | One service calls everything/impersonates another. |
+| Backstage entry log | **internal endpoint deny matrix + order_internal_actions actor audit row** | Users/other-scope services denied; service actor/outcome recorded. | Unauthorized internal access without accountability. |
+| Badge reissue | **Keycloak client secret rotation old 401/new 200; secrets via env not Git/logs** | Rotates secrets with verified effect. | Old leaked secret keeps working. |
+| Both show ID cards | **OpenSSL/Python mTLS TLS1.3 lab with CA/client cert positives and no-cert/rogue-CA/server-EKU negatives** | Proves real mTLS behavior in isolated lab. | mTLS claimed without evidence or misconfigured trust. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Run verify-client-credentials.sh with real Keycloak/PostgreSQL/order-service jar. | Proves least privilege, deny matrix, audit actor, secret rotation. | OK: 5 client-credentials/mTLS hardening check groups passed. |
+| 2 | Run verify-mtls-lab.sh with generated CA/server/client/rogue certs. | Proves mTLS TLS1.3 positive and rejections. | OK: reference 41 local mTLS lab passed. |
+| 3 | Check no cloud/mesh claims; Consul/production mTLS deferred. | Keeps scope honest. | Lab only documented. |
+| 4 | Inspect cleanup/residual containers/temp certs. | Avoids leftovers. | No ecom-ccauth containers; temp cert dir removed. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd 04_APPLICATION/ecommerce-platform && ./scripts/verify-client-credentials.sh
+./scripts/verify-mtls-lab.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Configure Keycloak clients/least-privilege scopes/audiences"]:::security
+    S2["2. Verify tokens have only own scope/audience"]:::verify
+    S3["3. Test internal reference/compensate deny matrix + audit row"]:::security
+    S4["4. Rotate client secret old/new token behavior"]:::data
+    S5["5. Run local mTLS lab positive/negative certificate checks"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** `verify-client-credentials.sh` + verifier: real Keycloak realm with four service clients (order-inventory-client inventory.write/aud inventory-service; order-payment-client payments.write/aud payment-service; invoice-service orders.internal.reference/aud order-service; saga-recovery-worker orders.internal.compensate/aud order-service); least-privilege JWT assertions; internal reference deny matrix; compensate deny matrix + authorized recovery reaches service logic; order_internal_actions actor_ref/outcome/actor_subject check; Keycloak client secret rotation; real local mTLS lab with generated CA/server/client/rogue certs and TLS1.3 server requiring client auth.

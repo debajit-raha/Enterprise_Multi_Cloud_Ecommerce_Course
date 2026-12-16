@@ -10,6 +10,59 @@
 > **Successor in follow-up queue:** `29-ORDER-SERVICE_INTERNAL_REFERENCE_AND_COMPENSATION_ENDPOINTS_FULL_REFERENCE.md`
 > **Immutability rule:** after apply, create a new numbered `.md` for any later behavior change; update only map tracking/evidence.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 28)
+
+**Analogy in plain words:** A trip planner books a table (reserve inventory) then a taxi (authorize payment); if taxi is declined, the planner cancels the table (release reservation). It uses a trip notebook (saga table) with stable booking refs (idempotency) and explicit compensation.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Trip planner | **CheckoutSagaOrchestrator in order-service** | Coordinates order, inventory reserve, payment authorize, inventory commit/payment capture. | Orders confirmed without stock/payment or orphan holds. |
+| Trip notebook + booking refs | **checkout_sagas table + stable Idempotency-Key per step** | Tracks saga state/ids so retries/recovery are safe. | Double reservations/charges after crashes. |
+| Backup plan | **Compensation release/refund + FAILED/COMPENSATING states** | Releases stock and refunds if later step fails; controlled recovery. | Leaked stock holds or customer money. |
+| Bounded retry + circuit breaker | **Retry/backoff and circuit breaker on downstream HTTP calls** | Avoids endless calls during outage and handles transient blips. | Cascading failure/hammering a sick service. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply order saga migration/config/orchestrator/client/token provider/tests. | Implements real synchronous checkout orchestration. | Build passes; saga migration exists. |
+| 2 | Run order tests with real Keycloak/Postgres/Inventory/Payment containers. | Proves success, decline compensation and insufficient-stock flows. | Order/saga tests PASSED. |
+| 3 | Run real full-HTTP verify-checkout-saga.sh script. | Confirms success CONFIRMED, declined compensation, insufficient stock with cleanup. | OK: real HTTP checkout saga success, payment-declined compensation and insufficient-stock flows passed. |
+| 4 | Inspect outbox/idempotency DB rows. | Proves no duplicate order/reservation/payment on replay. | Exactly one order/reservation/payment; outbox matches state. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd 04_APPLICATION/ecommerce-platform && ./scripts/verify-checkout-saga.sh
+SAGA_SKIP_BUILD=1 ./scripts/verify-checkout-saga.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Create order PENDING_PAYMENT"]:::step
+    S2["2. Reserve inventory HELD via OAuth2 client credentials"]:::data
+    S3["3. Authorize+capture payment via client credentials"]:::data
+    S4["4. Commit reservation; mark order CONFIRMED; outbox confirmed"]:::verify
+    S5["5. On decline/stock failure compensate release/refund + FAILED outbox"]:::warn
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification (required distinction)
 
 - **IMPLEMENTED IN THIS SLICE:** synchronous checkout saga in `order-service`, migration V2 saga table, real HTTP adapters to inventory/payment with OAuth2 client credentials, stable idempotency keys, bounded retry/backoff, simple circuit breaker, compensation (release reservation/refund captured payment when applicable), order confirmed/failed outbox events, 409 ProblemDetails mapping, full real HTTP flow verification scripts and CI gate.

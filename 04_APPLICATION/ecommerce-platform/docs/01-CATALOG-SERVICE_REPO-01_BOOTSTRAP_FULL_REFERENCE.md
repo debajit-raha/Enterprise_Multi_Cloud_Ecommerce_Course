@@ -12,6 +12,60 @@
 > **File status marking used by this reference:** UPDATED shared files: `README.md`, `docs/REPOSITORY_STRUCTURE.md`, `scripts/README.md`, `.gitignore`; NEW shared files: `build-logic/`, `config/checkstyle/`, `gradle/libs.versions.toml`, scripts, CI, `.editorconfig`, `.dockerignore`; service files under `services/catalog-service/` NO for bootstrap; wrapper copied/generated; lockfiles generated.
 > **Immutability rule:** Once this slice is applied and validated in the actual repository, do not edit its existing service files for later slices. Create a new numbered reference document for the next slice and record it in `SERVICE_REFERENCE_MAP.md`.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 01)
+
+**Analogy in plain words:** A toy-shop family builds one shared workshop rulebook and key set before opening shops: same toolbox shelves, same part-number catalogue, same security checklist. Without one rulebook, each shop would buy different tools and nobody could repair the other shop.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Shared workshop rulebook | **Gradle build-logic convention plugins** | Put compiler/Checkstyle/JaCoCo/Boot rules in one place so every service is built the same way. | Each service drifts; one passes locally and fails CI. |
+| Single parts catalogue | **gradle/libs.versions.toml version catalog** | One list of dependency versions prevents mismatches between services. | Different services silently pull different versions. |
+| Building key set | **Gradle wrapper (gradlew + checksum + properties)** | Pins Gradle 9.9.4 and verifies the download checksum so builds are repeatable. | Wrong/insecure Gradle version or unrepeatable builds. |
+| First shopfront with heartbeat lamp | **catalog-service skeleton + health/ready/info** | Starts a minimal Boot service with liveness/readiness and correlation IDs. | No early proof that build, run, test and CI work end-to-end. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Create root files, build-logic, config/checkstyle, scripts and catalog-service files exactly as listed. | Without the shared foundation every later slice invents its own build/rules. | Non-empty settings.gradle/build.gradle/version catalog; test file under src/test/java. |
+| 2 | Copy wrapper files from the workspace proof (or generate Gradle wrapper) and keep gradle-wrapper.properties checksum. | Wrapper binary cannot be pasted as text; checksum makes the downloaded Gradle trustworthy. | bash scripts/verify-wrappers.sh prints OK for catalog-service. |
+| 3 | Export a real JDK 21 (use /usr/libexec/java_home -v 21), run ./gradlew --write-locks clean build. | Generates lockfiles and proves compile/tests/Checkstyle/JaCoCo. | BUILD SUCCESSFUL and 3 CatalogServiceApplicationTests PASSED. |
+| 4 | Run root scripts/build-all.sh and curl /health/live, /health/ready, /actuator/info. | Proves root automation and health/correlation contract before adding features. | Endpoints return 200; supplied X-Correlation-Id echoed. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+bash scripts/verify-wrappers.sh
+cd services/catalog-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+cd ../.. && ./scripts/build-all.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Shared rulebook: build-logic"]:::step
+    S2["2. Version catalog: one dependency list"]:::data
+    S3["3. Gradle wrapper pinned + checksum"]:::security
+    S4["4. catalog-service skeleton + tests"]:::step
+    S5["5. Verify build, health, CI and wrappers"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## File status and purpose index (complete mapping)
 
 Status legend: `NEW` created by this reference; `UPDATED` existing file modified by this reference; `COPIED` binary/script copied; `GENERATED` produced by Gradle; `REFERENCE CHECK` unchanged.

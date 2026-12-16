@@ -12,6 +12,59 @@
 > **File status marking used by this reference:** All `services/inventory-service/` files are NEW for this slice. `gradle/libs.versions.toml` is REFERENCE CHECK (uses entries added by order-service reference). Wrapper scripts/jar are COPIED; wrapper properties NEW; lock files GENERATED.
 > **Immutability rule:** Once this slice is applied and validated in the actual repository, do not edit its existing service files for later slices. Create a new numbered reference document for the next slice and record it in `SERVICE_REFERENCE_MAP.md`.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 03)
+
+**Analogy in plain words:** The warehouse keeps one stock card per SKU. Reserving stock puts a temporary HELD sticker on items; commit makes it permanent; release puts items back. A receipt number stops retries from reserving twice.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Stock card per SKU | **stock_items table + atomic SQL updates** | Track on-hand/reserved/available with version and DB constraints. | Overselling or negative stock. |
+| Temporary HELD sticker | **reservation HELD with expires_at** | Reserve now, commit/release later; expiry stored for future worker. | Unclear stock ownership; stuck holds. |
+| Concurrent counter lock | **transaction + row locks/optimistic checks** | Two customers cannot both take the last unit. | Race conditions oversell stock. |
+| Receipt number for reserve/release/commit | **Idempotency-Key + operation records** | Retries return same reservation and do not double-adjust. | Duplicate reservations or double releases. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply inventory files/migration and verify catalog has testcontainers-postgresql. | Creates stock/reservation tables and service API. | Build passes; Flyway creates tables. |
+| 2 | Run InventoryServiceIntegrationTests using real postgres:18.7. | Proves adjust/reserve/commit/release lifecycle, idempotency and no-oversell concurrency. | 5 inventory tests PASSED including concurrentReservationsDoNotOversell. |
+| 3 | Exercise manual smoke flow: adjust, reserve, commit/release. | Confirms HTTP responses and stock math outside JUnit. | availableQuantity changes correctly; duplicate key same response. |
+| 4 | Run root build/test. | Ensures shared conventions remain green. | All services succeed. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/inventory-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+cd ../.. && ./scripts/test-all.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. POST adjustment creates/updates stock item"]:::step
+    S2["2. POST reservation with Idempotency-Key holds stock"]:::data
+    S3["3. Commit/release with state transition checks"]:::security
+    S4["4. Concurrent tests prove no oversell"]:::verify
+    S5["5. Inspect stock levels and outbox rows"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## File status and purpose index (complete mapping)
 
 Status legend: `NEW` created by this reference; `UPDATED` existing file modified by this reference; `COPIED` binary/script copied; `GENERATED` produced by Gradle; `REFERENCE CHECK` unchanged.

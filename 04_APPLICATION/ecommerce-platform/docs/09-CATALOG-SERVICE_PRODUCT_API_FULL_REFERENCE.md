@@ -13,6 +13,59 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later slice (for example `10-CATALOG-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`); never overwrite this document or edit applied files for an unrelated feature slice.
 > **Production deployment gate:** no deployment is allowed unless all applicable feature gates pass — unit/integration/contract/smoke/edge-case/chaos/black-box/complete HTTP flow tests with real local dependencies — and a deployment report is generated showing PASS for every required check. A failed or skipped gate must produce a FAILED deployment report and block deployment. No production cloud claim is made from local DynamoDB Local results; real AWS DynamoDB behavior requires an approved cloud lab with account/region/budget.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 09)
+
+**Analogy in plain words:** The library keeps one card-catalog drawer (DynamoDB single table) with product cards and cross-reference cards (GSIs). A clerk stamps version numbers to prevent overwrites and puts a new-product note in the outbox tray.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Card catalog drawer | **DynamoDB single-table design + GSIs** | Fast lookups by productId/SKU/category/status with DynamoDB Local. | Slow/awkward SQL emulation or multiple tables. |
+| Version stamp on card | **optimistic version + If-Match archive** | Prevents lost updates; archive requires matching version header. | Concurrent edits overwrite silently. |
+| Unique SKU + receipt ID | **conditional writes + Idempotency-Key items** | One SKU only; retries return same product. | Duplicate SKUs and products. |
+| Outbox note in tray | **transactional outbox item with product mutation** | Future relay can publish catalog events without losing them. | Events lost or inconsistent with writes. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply updated libs/build/yml/README and new catalog Java/test files. | Adds AWS SDK v2 DynamoDB repository, API and outbox. | Build passes; dependencies resolved. |
+| 2 | Run ProductServiceIntegrationTests with real DynamoDB Local pinned digest. | Proves CRUD, idempotency, concurrency, versioning, archive and outbox. | Catalog tests PASSED. |
+| 3 | Start local DynamoDB Local and bootRun; run documented curl flow. | Confirms HTTP API outside test harness. | POST 201; GET/list/PATCH/DELETE behave as documented. |
+| 4 | Remember security/Kafka relay are NOT in this slice. | Keeps scope honest. | Auth in reference 10; Kafka relay in reference 20. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/catalog-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+docker run --rm -d --name ecom-catalog-dynamodb -p 127.0.0.1:18000:8000 amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86 -jar DynamoDBLocal.jar -inMemory -sharedDb
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Create product with Idempotency-Key + conditional SKU unique item"]:::step
+    S2["2. Read product/by-SKU/list using GSIs and cursor"]:::data
+    S3["3. Update/PATCH enforce version; archive with If-Match"]:::security
+    S4["4. Outbox item persisted in same DynamoDB transaction"]:::data
+    S5["5. Verify tests with real DynamoDB Local digest"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this is a follow-up slice on an applied service
 
 `catalog-service` already exists in the actual repository from reference `01` (bootstrap only). Per the

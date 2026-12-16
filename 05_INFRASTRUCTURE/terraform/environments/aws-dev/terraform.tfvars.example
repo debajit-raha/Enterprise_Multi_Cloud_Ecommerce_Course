@@ -1,0 +1,68 @@
+# Copy to terraform.tfvars (ignored by Git) after human approval of account, region, budget, expiry.
+aws_account_id = "111122223333"
+aws_region     = "us-east-1"
+owner          = "course-platform"
+expiry         = "2026-12-31"
+cost_center    = "ecom-course"
+data_class     = "synthetic"
+
+# Cost controls: keep NAT/interface endpoints off until cost approval; private tasks need one enabled
+enable_nat_gateway         = false
+single_nat_gateway         = true
+enable_interface_endpoints = false
+
+# Edge ingress CIDRs: replace with approved CIDR ranges; tighten from 0.0.0.0/0 for non-demo.
+alb_https_ingress_cidrs = ["0.0.0.0/0"]
+
+# Optional sizing / demo overrides (verify RDS engine version/quota/price before apply)
+# rds_engine_version           = "16"
+# rds_instance_class           = "db.t4g.micro"
+# rds_allocated_storage        = 20
+# rds_multi_az                 = false
+# rds_backup_retention_period  = 1
+# rds_skip_final_snapshot      = true
+# rds_deletion_protection      = false
+
+# ---------------------------------------------------------------------------
+# Reference 46 runtime/ingress/edge/observability (ALL cost-bearing flags OFF)
+# Enable only after reference 44 approval, image pushes, Kafka/Keycloak ready.
+# ---------------------------------------------------------------------------
+enable_runtime           = false
+enable_internal_alb      = false
+enable_public_alb        = false
+enable_edge_full_profile = false
+enable_cloudfront        = true
+
+# Required when enable_runtime = true (no localhost placeholders in ECS):
+# kafka_bootstrap_servers = "REPLACE_WITH_APPROVED_KAFKA_OR_CONFLUENT_BOOTSTRAP"
+# oauth_issuer_uri        = "https://REPLACE_WITH_KEYCLOAK_HOST/realms/ecommerce"
+# keycloak_issuer_uri     = "https://REPLACE_WITH_KEYCLOAK_HOST/realms/ecommerce"
+# keycloak_audience       = "ecommerce-api"
+
+# Image selection: push unique immutable tags or full digest overrides.
+# runtime_default_image_tag = "v1"
+# runtime_image_tags = {
+#   catalog      = "v1"
+#   order        = "v1"
+#   inventory    = "v1"
+#   payment      = "v1"
+#   invoice      = "v1"
+#   audit        = "v1"
+#   notification = "v1"
+#   analytics    = "v1"
+# }
+
+# Public ALB minimal profile (needs approved ACM cert) or full edge profile:
+# public_alb_certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/REPLACE"
+# api_throttle_rate_limit    = 50
+# api_throttle_burst_limit   = 100
+# waf_rate_limit             = 2000
+# waf_evaluation_window_sec  = 300
+# critical_route_prefix      = "/v1/payments"
+# critical_waf_rate_limit    = 200
+
+# Optional observability/OTel/Vault/Consul references (no secret values here):
+# alarm_email = "REPLACE_WITH_APPROVED_ALERT_EMAIL"
+# otel_exporter_otlp_traces_endpoint = "https://REPLACE_WITH_APPROVED_OTEL_COLLECTOR/v1/traces"
+# vault_addr      = "https://REPLACE_WITH_APPROVED_VAULT_ADDR"
+# consul_http_addr = "http://REPLACE_WITH_APPROVED_CONSUL_ADDR"

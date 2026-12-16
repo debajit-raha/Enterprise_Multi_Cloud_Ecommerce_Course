@@ -66,6 +66,59 @@ Also validated at repository root for all five services:
 ./scripts/build-all.sh         -> BUILD SUCCESSFUL for all five services
 ```
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 05)
+
+**Analogy in plain words:** For an invoice upload, the clerk hands you a one-time drop-box ticket (presigned URL). You put a sealed parcel (file) in the box; the clerk checks size, SHA-256 fingerprint, magic bytes and scans it; suspicious parcels go to the quarantine room instead of the records shelf.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| One-time drop-box ticket | **S3 presigned PUT/GET URL with TTL** | Client uploads/downloads directly to object storage without sharing storage credentials. | Large files through service memory or leaked object-store keys. |
+| Sealed parcel checks | **size + SHA-256 + magic bytes + content type validation** | Files must match declared metadata and real file format before processing. | Corrupt/malicious disguised uploads accepted. |
+| Quarantine room | **QUARANTINED status + quarantine object key** | Suspicious/failed files are moved away from processed documents. | Bad files mixed with valid invoices. |
+| Upload request, metadata and ticket state | **invoice tables + idempotency key + ownership metadata** | Track invoice lifecycle and prevent duplicate upload tickets. | Duplicate/lost invoice records. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply invoice files, migration, MinIO config and tests. | Creates upload-ticket workflow and object storage adapter. | Build passes; MinIO bucket ensure works in tests. |
+| 2 | Run InvoiceServiceIntegrationTests with real MinIO digest + PostgreSQL 18.7. | Proves upload/complete/download/quarantine/idempotency. | Invoice tests PASSED (FileValidationTest + 3 integration tests). |
+| 3 | Start local MinIO + PostgreSQL and run upload smoke flow. | Confirms presigned URL works outside JUnit. | Upload request 201; PUT 200; complete PROCESSED. |
+| 4 | Try invalid magic/checksum upload and observe quarantine. | Demonstrates validation/quarantine branch. | Invoice status QUARANTINED with failure reason. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/invoice-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+cd ../.. && ./scripts/test-all.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. POST /v1/invoices/upload-requests returns invoice + presigned URL"]:::step
+    S2["2. Client PUTs file directly to MinIO/S3"]:::data
+    S3["3. POST /{id}/complete validates size/hash/magic"]:::security
+    S4["4. Process document or move to quarantine"]:::warn
+    S5["5. Download URL/list metadata verified"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Important implementation notes (validated)
 
 1. **Shared catalog additions for invoice-service:** `awsSdk = "2.61.0"`, `aws-sdk-bom`,

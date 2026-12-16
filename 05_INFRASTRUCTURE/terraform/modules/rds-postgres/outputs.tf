@@ -1,0 +1,12 @@
+output "db_instance_id" { value = aws_db_instance.postgres.identifier }
+output "db_instance_arn" { value = aws_db_instance.postgres.arn }
+output "db_endpoint" { value = aws_db_instance.postgres.address }
+output "db_port" { value = aws_db_instance.postgres.port }
+output "db_name" { value = aws_db_instance.postgres.db_name }
+output "master_user_secret_arn" { value = try(aws_db_instance.postgres.master_user_secret[0].secret_arn, "") }
+output "publicly_accessible" { value = aws_db_instance.postgres.publicly_accessible }
+output "storage_encrypted" { value = aws_db_instance.postgres.storage_encrypted }
+output "deletion_protection" { value = aws_db_instance.postgres.deletion_protection }
+output "skip_final_snapshot" { value = aws_db_instance.postgres.skip_final_snapshot }
+output "backup_retention_period" { value = aws_db_instance.postgres.backup_retention_period }
+output "multi_az" { value = aws_db_instance.postgres.multi_az }

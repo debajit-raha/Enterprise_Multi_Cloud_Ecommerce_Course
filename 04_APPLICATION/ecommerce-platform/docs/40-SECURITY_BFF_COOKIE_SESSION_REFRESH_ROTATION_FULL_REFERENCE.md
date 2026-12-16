@@ -9,6 +9,58 @@
 > **Predecessor references:** `39` (see `SERVICE_REFERENCE_MAP.md`)
 > **Successor in follow-up queue:** `41` (Reference **41** (`41-SECURITY_SERVICE_CLIENT_CREDENTIALS_AND_MTLS_HARDENING_FULL_REFERENCE.md`) — per-service client credentials least privilege, secret rotation, internal endpoint deny matrix/audit actor evidence and real local mTLS lab.)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 40)
+
+**Analogy in plain words:** A hotel front desk (BFF) keeps your room key server-side; you only carry a numbered coat-check tag cookie. Tag is HttpOnly/SameSite/Secure, and state-changing requests need a CSRF token. Every renewal rotates the key; old key replay cancels session. Desk closes session after idle/absolute time and shreds key on logout.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Front desk keeps the key | **Server-side BFF session store holds access/refresh tokens; browser gets opaque session cookie** | Tokens never exposed to JavaScript/localStorage. | XSS token theft. |
+| Coat-check tag cookie | **HttpOnly + SameSite=Lax + Secure default + Path=/bff cookie** | Browser cannot read cookie via JS; cross-site limited. | Session hijack/CSRF exposure. |
+| Separate claim ticket | **CSRF token required in X-CSRF-Token for refresh/logout** | Prevents cross-site state changes using cookies. | CSRF attacks refresh/logout. |
+| Key rotation + lost-key cancel | **Authorization Code+PKCE, refresh rotation, previous-token reuse invalid_grant to 401 invalidation, idle/absolute timeout, logout revoke** | Limits replay and stale session lifetime. | Stolen refresh token reusable forever. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply new bff-service project files/config/java/test and wrapper/lockfile. | Adds real BFF Authorization Code + PKCE session layer. | Build passes; bff-service is 9th Gradle project. |
+| 2 | Run BffSecurityIntegrationTests against real Keycloak 26.8.2. | Proves real login form PKCE flow, cookie flags, no tokens in JSON, CSRF deny, rotation/reuse, timeouts, logout revocation. | 3 BFF tests PASSED. |
+| 3 | Inspect Set-Cookie headers and session response. | Verifies security attributes/no token leakage. | HttpOnly/SameSite=Lax/Path=/bff; Secure builder asserted; no tokens in body. |
+| 4 | Note in-memory SessionStore is single-instance; shared store needed for production scale. | Prevents production overclaim. | Documented limitation. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/bff-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. /bff/login creates state/nonce/PKCE verifier and redirects to Keycloak"]:::security
+    S2["2. Keycloak login redirects code/state to /bff/callback"]:::step
+    S3["3. BFF exchanges code+verifier, stores tokens server-side, sets HttpOnly cookie"]:::data
+    S4["4. /bff/refresh requires CSRF, rotates token; reuse/revocation invalidates session"]:::security
+    S5["5. /bff/logout revokes token, clears cookie; idle/absolute timeout tested"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** New `bff-service` Gradle project (built by root build-all as 9th Gradle project): /bff/login PKCE redirect + state cookie, /bff/callback code+verifier exchange + UserInfo subject + HttpOnly SameSite cookie, /bff/session metadata (no tokens), /bff/refresh with CSRF + rotation + invalid_grant invalidation, /bff/logout with CSRF + Keycloak revoke + Max-Age=0 clear, idle/absolute expiry, CSRF constant-time checks, JSON errors with no provider body.

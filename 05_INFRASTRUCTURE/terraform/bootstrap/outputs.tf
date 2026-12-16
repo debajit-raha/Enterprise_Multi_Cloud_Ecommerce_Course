@@ -1,0 +1,9 @@
+output "state_bucket_name" { value = aws_s3_bucket.state.bucket }
+output "state_bucket_arn" { value = aws_s3_bucket.state.arn }
+output "state_kms_key_arn" { value = aws_kms_key.state.arn }
+output "state_kms_alias" { value = aws_kms_alias.state.name }
+output "backend_bucket" { value = aws_s3_bucket.state.bucket }
+output "backend_region" { value = var.aws_region }
+output "backend_kms_key_id" { value = aws_kms_key.state.arn }
+output "backend_use_lockfile" { value = true }
+output "state_bucket_versioning_enabled" { value = true }

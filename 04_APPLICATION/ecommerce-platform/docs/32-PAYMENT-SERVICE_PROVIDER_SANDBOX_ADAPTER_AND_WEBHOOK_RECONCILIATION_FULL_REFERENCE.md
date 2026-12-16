@@ -9,6 +9,58 @@
 > **Predecessor references:** `31-INVENTORY-SERVICE_RESERVATION_EXPIRY_WORKER_SLICE_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `33-INVOICE-SERVICE_STORAGE_EVENT_CONSUMER_AND_MALWARE_SCAN_SLICE_FULL_REFERENCE.md`
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 32)
+
+**Analogy in plain words:** The cashier can switch between a toy card reader (synthetic) and a sandbox card terminal (sandbox API-key adapter) behind one counter plug (PaymentProvider port). Provider receipts have different wax-seal rules. If receipt says one amount/order but ledger says another, cashier raises a mismatch ticket (409).
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| One counter plug, two card readers | **PaymentProviderRouter + SandboxPaymentProvider adapter** | Keeps provider-specific API details behind ACL/port and selectable mode. | Provider SDK leaks into domain code. |
+| Provider-specific receipt seal | **WebhookVerifier provider rules (timestamp tolerance, HMAC, header format)** | Verifies authentic provider callbacks and rejects stale/replayed ones. | Forged/replayed webhook changes payment. |
+| Receipt vs ledger check | **WebhookReconciliationService transactional reconcile + outbox** | Matches provider event to payment state/amount/order before update. | Mismatch silently corrupts payment state. |
+| Mismatch ticket | **409 response + reconciliation_outcome persistence** | Stops bad update and records why for investigation. | Money discrepancies lost. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply provider config/router/Sandbox adapter/webhook verifier/reconciliation/migration/tests. | Adds sandbox provider ACL and safer reconciliation. | Build passes; V2 migration applies. |
+| 2 | Run payment sandbox webhook/reconciliation test with real PostgreSQL/Keycloak. | Proves provider-specific signature rules, dedup, mismatch 409, transactional outbox/state. | Payment tests PASSED including new sandbox test. |
+| 3 | Run root build/test. | Confirms no regression in synthetic behavior. | All services succeed. |
+| 4 | Do not claim real Stripe/network provider integration yet; see 32A. | Keeps scope honest. | Read 32A for approved real-sandbox recipe. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/payment-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Payment service selects provider by mode (synthetic/sandbox)"]:::step
+    S2["2. Authorize/capture/refund through provider port"]:::data
+    S3["3. Webhook signature/timestamp verified per provider"]:::security
+    S4["4. Reconcile amount/order/state transactionally; mismatch 409"]:::warn
+    S5["5. Tests with real Postgres/Keycloak/sandbox adapter prove outcomes"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** local deterministic `SandboxPaymentProvider` adapter behind `PaymentProvider` ACL, `PaymentProviderRouter @Primary` for `synthetic`/`sandbox`, timestamp/signature/replay verification, `WebhookReconciliationService` business reconciliation + outbox events + `webhook_events.reconciliation_outcome`, 409 mismatch handling, config env secrets/tolerance, contract update, real integration tests.

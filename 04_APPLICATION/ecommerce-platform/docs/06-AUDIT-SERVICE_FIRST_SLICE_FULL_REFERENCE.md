@@ -60,6 +60,58 @@ Also validated at repository root for all six services:
 ./scripts/build-all.sh         -> BUILD SUCCESSFUL for all six services
 ```
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 06)
+
+**Analogy in plain words:** An audit ledger is a bound hospital record book: you may write a new line, but you cannot erase or rewrite old lines. Each incoming event has a unique letter ID so the same letter is not entered twice. Readers use a bookmark cursor.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Bound append-only ledger | **audit_records table + DB trigger blocking update/delete** | Historical records stay immutable for accountability. | History can be silently altered. |
+| Unique letter ID | **event_id unique + idempotent ingest** | Duplicate Kafka redelivery returns existing record id. | Double-counted events in audit. |
+| Reading bookmark | **keyset cursor pagination + date/event filters** | Large ledgers are read efficiently without offset drift. | Slow/inconsistent paging. |
+| No write window at front desk | **read-only HTTP API; ingestion internal only** | Clients cannot forge audit entries over HTTP. | Anyone could inject fake audit records. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply audit-service files, V1 migration and tests. | Creates append-only audit store and read API. | Build passes; DB-level update/delete protection installed. |
+| 2 | Run AuditServiceIntegrationTests with real PostgreSQL 18.7. | Proves idempotent ingestion, filters/cursor, append-only proof and no write API. | Audit tests PASSED. |
+| 3 | Smoke GET /v1/audit/records with local service/DB. | Shows read path and validation behavior. | 200 page JSON; bad cursor 400 Problem Details. |
+| 4 | Attempt POST/PUT/DELETE on HTTP API. | Confirms no write endpoint exists. | 405/rejection; ingestion only internal. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/audit-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Internal consumer calls AuditService.ingest(envelope)"]:::step
+    S2["2. Validate envelope and store immutable record"]:::data
+    S3["3. Duplicate eventId returns existing record"]:::security
+    S4["4. Query API filters/paginates records"]:::verify
+    S5["5. DB trigger proves update/delete denied"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Important implementation notes (validated)
 
 1. **No new shared version catalog entries are needed** for audit-service. It uses the same

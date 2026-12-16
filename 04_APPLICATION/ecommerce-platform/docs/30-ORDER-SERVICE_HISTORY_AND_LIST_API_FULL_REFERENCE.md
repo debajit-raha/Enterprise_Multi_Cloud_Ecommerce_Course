@@ -9,6 +9,58 @@
 > **Predecessor references:** `29-ORDER-SERVICE_INTERNAL_REFERENCE_AND_COMPENSATION_ENDPOINTS_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `31-INVENTORY-SERVICE_RESERVATION_EXPIRY_WORKER_SLICE_FULL_REFERENCE.md`
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 30)
+
+**Analogy in plain words:** The order book gets a diary (order_status_history) that appends a line at every status change, and an index-card box for browsing orders. Index cards use a last-seen bookmark (keyset cursor) rather than counting from the front.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Order diary | **order_status_history table append-only transitions** | Every status change recorded with reason/actor/time. | History gaps; impossible to audit journey. |
+| Index-card browsing | **GET /v1/orders filters + keyset cursor pagination** | Stable, efficient listing by status/customer/date range. | Slow offset pagination/duplicates. |
+| Own vs all cards | **orders.read.own vs orders.read.all ownership** | Customers see own orders; admin sees all; filters validated. | IDOR/data leak or broken admin listing. |
+| History endpoint | **GET /v1/orders/{id}/history with ownership check** | Shows full transition timeline for authorized viewer. | Lost/unauthorized visibility. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply V4 migration/backfill, domain/controller/repository/service changes, OpenAPI, tests. | Adds history and listing APIs with ownership/filter validation. | Build passes; migration V4 applied in test. |
+| 2 | Run order list/history integration test with real Keycloak + PostgreSQL. | Proves own/all visibility, filters, cursor and history transitions. | orderListSupportsOwnershipFiltersCursorAndHistoryTransitions PASSED. |
+| 3 | Check invalid filter/cursor returns 400 Problem Details. | Confirms validation behavior. | 400 INVALID_REQUEST/MISSING_PARAMETER. |
+| 4 | Check cross-customer access blocked. | Confirms IDOR control. | 403 FORBIDDEN. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/order-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Create/cancel/saga changes append status history row"]:::step
+    S2["2. GET /v1/orders filters + keyset cursor"]:::data
+    S3["3. Ownership enforced; read.all optional"]:::security
+    S4["4. GET history returns ordered transitions"]:::verify
+    S5["5. Real Keycloak/Postgres test proves filters/cursor/IDOR"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** order list with keyset cursor/filter/ownership, history endpoint with ownership, append-only `order_status_history` migration + history writes from create/cancel/confirm/fail, OpenAPI changes, real integration tests.

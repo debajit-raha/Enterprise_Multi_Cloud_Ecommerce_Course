@@ -112,6 +112,13 @@ fi
 grep -qi "X-Correlation-Id: corr-obs-local-1" "$WORK_DIR/headers.txt"
 echo "OK: HTTP W3C traceparent accepted, server span returned, X-Correlation-Id echoed"
 
+# Trigger a protected endpoint without a token so shared AuthFailureMetricsFilter counts 401/403.
+AUTH_STATUS="$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:$ORDER_PORT/v1/orders" || true)"
+if [[ "$AUTH_STATUS" != "401" && "$AUTH_STATUS" != "403" ]]; then
+  echo "Expected 401/403 from protected endpoint without token, got $AUTH_STATUS" >&2; exit 1
+fi
+echo "OK: protected endpoint without token returned $AUTH_STATUS (auth failure metric path)"
+
 # Wait for the OTLP batch exporter/debug exporter to emit the trace id.
 for ((i=1; i<=30; i++)); do
   docker logs ecom-obs-collector >"$WORK_DIR/collector.log" 2>&1 || true
@@ -141,20 +148,41 @@ done
 echo "$METRIC" | grep -q '"value":'
 echo "OK: Prometheus stored Micrometer http_server_requests_seconds_count with service tag"
 
+# Reference 48 derived metrics: auth failures, Flyway gauges, outbox gauges.
+for QUERY in \
+  'ecommerce_auth_failures_total{service="order-service"}' \
+  'ecommerce_flyway_migrations_applied{service="order-service"}' \
+  'ecommerce_outbox_pending_events{service="order-service"}' \
+  'jvm_memory_used_bytes{service="order-service"}' \
+  'hikaricp_connections_active{service="order-service"}'; do
+  FOUND=""
+  for ((i=1; i<=30; i++)); do
+    RES="$(curl -fsS --get --data-urlencode "query=$QUERY" "http://127.0.0.1:19090/api/v1/query")"
+    if echo "$RES" | grep -q '"value":'; then FOUND=1; break; fi
+    sleep 1
+  done
+  if [[ -z "$FOUND" ]]; then echo "Missing expected Prometheus metric query: $QUERY -> $RES" >&2; exit 1; fi
+  echo "OK: Prometheus stored reference-48 metric query $QUERY"
+done
+
 curl -fsS -u admin:admin "http://127.0.0.1:13000/api/search?type=dash-db&query=Ecommerce" >"$WORK_DIR/dashboards.json"
 python3 - "$WORK_DIR/dashboards.json" <<'PY'
 import json, sys
 items = json.load(open(sys.argv[1]))
-assert len(items) >= 5, items
-print(f"OK: Grafana provisioned {len(items)} dashboards as code")
+assert len(items) >= 13, items
+titles = {item.get("title") for item in items}
+assert "Ecommerce — Order Service" in titles, titles
+print(f"OK: Grafana provisioned {len(items)} dashboards as code including 8 per-service dashboards")
 PY
 curl -fsS "http://127.0.0.1:19090/api/v1/rules" >"$WORK_DIR/rules.json"
 python3 - "$WORK_DIR/rules.json" <<'PY'
 import json, sys
 doc = json.load(open(sys.argv[1]))
 groups = doc.get("data", {}).get("groups", [])
-assert groups and len(groups[0].get("rules", [])) >= 3, doc
-print("OK: Prometheus loaded alert rules as code")
+assert groups and len(groups[0].get("rules", [])) >= 24, doc
+names = {rule.get("name") for rule in groups[0].get("rules", [])}
+assert {"SloAvailabilityErrorBudgetBurnFast", "HikariConnectionsPending", "CheckoutSagaFailureDetected", "KeycloakAuthFailureRateHigh"}.issubset(names), names
+print("OK: Prometheus loaded 24 alert rules as code including SLO burn-rate and service alerts")
 PY
 
 grep -q "\"traceId\":\"$TRACE_ID\"" "$WORK_DIR/order.log"
@@ -173,6 +201,7 @@ yaml.safe_load((root / "elk/filebeat.yml").read_text())
 for dash in (root / "grafana/dashboards").glob("*.json"):
     json.loads(dash.read_text())
 assert "X-Amz-Signature" in (root / "elk/logstash.conf").read_text()
-print("OK: ELK logstash/filebeat configs and 5 Grafana dashboard JSON files validated")
+assert "ecommerce-logs-*" in (root / "elk/kibana-saved-objects.ndjson").read_text()
+print("OK: ELK logstash/filebeat/Kibana saved objects and 13 Grafana dashboard JSON files validated")
 PY
 echo "OK: reference 39 local observability stack verification passed"

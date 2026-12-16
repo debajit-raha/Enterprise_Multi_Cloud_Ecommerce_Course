@@ -13,6 +13,58 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later slice (for example `13-PAYMENT-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`); never overwrite this document or edit applied files for an unrelated feature slice.
 > **Production deployment gate:** no deployment is allowed unless all applicable feature gates pass — unit/integration/contract/smoke/edge-case/chaos/black-box/complete HTTP flow tests with real local dependencies (PostgreSQL 18.7 and Keycloak 26.8.2 Testcontainers) — and a deployment report is generated showing PASS for every required check. A failed or skipped gate must produce a FAILED deployment report and block deployment. No production cloud claim is made from local database/Keycloak results; real AWS/cloud behavior and production identity-provider federation require an approved cloud lab with account/region/budget.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 12)
+
+**Analogy in plain words:** The warehouse guard checks the badge says inventory.write and the name stamp on the adjustment form matches the badge’s actor_ref; a visitor cannot sign as someone else.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Warehouse badge scopes | **inventory.read / inventory.write authorities** | Reads and mutations require distinct scopes. | Read-only users mutate stock. |
+| Actor stamp cannot be faked | **actor_ref claim equals body actorRef** | Prevents recording adjustments under another actor name. | Audit attribution spoofing. |
+| Deny-by-default routes | **anyRequest denyAll + explicit matchers** | Only approved endpoints accessible. | Unexpected endpoints exposed. |
+| Problem Details security responses | **401/403 handlers with correlation ID** | Consistent denial format without secret leakage. | Unclear/unsafe errors. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply inventory SecurityConfig/actor/errors + tests. | Protects warehouse API with scopes/actor integrity. | Build passes. |
+| 2 | Run inventory tests with real Keycloak + PostgreSQL 18.7. | Proves 401/403, scope separation and actor spoof rejection. | Inventory tests PASSED. |
+| 3 | Try adjustment with actorRef different from token claim. | Verifies actor integrity. | 403 FORBIDDEN. |
+| 4 | Try mutate with read-only/wrong audience token. | Verifies scope/audience controls. | 403/401 as expected. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/inventory-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Validate JWT issuer/audience/scope"]:::security
+    S2["2. Require inventory.read for GET, inventory.write for mutations"]:::security
+    S3["3. Verify actor_ref claim matches requested actorRef"]:::security
+    S4["4. Return 401/403 Problem Details on denial"]:::warn
+    S5["5. Real Keycloak tests prove all cases"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this is a follow-up slice on an applied service
 
 `inventory-service` first slice was applied and validated from reference `03`. Per the immutability

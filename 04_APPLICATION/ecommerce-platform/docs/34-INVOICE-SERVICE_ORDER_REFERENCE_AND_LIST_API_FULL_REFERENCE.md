@@ -9,6 +9,59 @@
 > **Predecessor references:** `33-INVOICE-SERVICE_STORAGE_EVENT_CONSUMER_AND_MALWARE_SCAN_SLICE_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `35-AUDIT-SERVICE_PARTITION_MAINTENANCE_AND_ARCHIVE_SLICE_FULL_REFERENCE.md`
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 34)
+
+**Analogy in plain words:** Before accepting an invoice, the clerk phones the order desk through an employee-only line (OAuth2 client credentials to order internal reference endpoint) to confirm order exists/belongs to customer. Records room gets index-card list with filters/bookmark cursor; only owner or auditor can see folders.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Employee-only phone check | **OrderReferenceClient with OAuth2 client-credentials token to order internal endpoint** | Invoice creation only proceeds for valid order owned by caller. | Invoice tied to fake/other-customer order. |
+| Order status/owner check | **required status CONFIRMED + validate owner** | Rejects cancelled/failed/foreign-owner orders as ORDER_REFERENCE_INVALID (409). | Invoices for incomplete/foreign orders. |
+| Index-card list with bookmark | **GET /v1/invoices filters orderId/status/from/to + keyset cursor** | Stable efficient invoice discovery. | Slow/duplicate listing. |
+| Owner/auditor glass | **invoices.read.own vs read.all + ownership checks** | Owner sees own; auditor sees all; IDOR blocked. | Cross-customer invoice leak. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply order-reference config/client/exception mapping, repository list query, controller/service, OpenAPI, tests. | Connects invoice validation to real order service and adds list API. | Build passes; contracts validator passes. |
+| 2 | Run invoice tests with real Keycloak + PostgreSQL + MinIO. | Proves validation rejection/acceptance, list filters/cursor and IDOR controls. | Invoice tests PASSED. |
+| 3 | In full E2E, live invoice to order internal call is exercised. | Confirms real cross-service client-credentials call works end-to-end. | E2E invoice live order-ref accept/reject/owner-mismatch check PASSED. |
+| 4 | Do not disable reference validation in production. | Protects invoice integrity. | INVOICE_ORDER_REFERENCE_ENABLED default true. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+04_APPLICATION/ecommerce-platform/scripts/verify-contracts.sh
+cd services/invoice-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Validate upload request + JWT owner"]:::security
+    S2["2. Invoice validates order via live order-service internal reference"]:::data
+    S3["3. On invalid order/owner/status return 409 ORDER_REFERENCE_INVALID"]:::warn
+    S4["4. List invoices with filters/cursor and ownership"]:::verify
+    S5["5. Real Keycloak/Postgres/MinIO tests prove list/ownership/order-ref"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** order-reference client with OAuth2 client-credentials/token cache/HTTP validation/409 mapping, feature switch/env config, invoice list keyset/filter/ownership API, OpenAPI update, real tests for list/ownership/cursor/filters, existing endpoint regression.

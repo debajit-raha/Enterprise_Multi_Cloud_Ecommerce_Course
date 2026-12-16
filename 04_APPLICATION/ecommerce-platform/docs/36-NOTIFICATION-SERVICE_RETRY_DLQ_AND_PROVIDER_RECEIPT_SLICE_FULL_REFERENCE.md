@@ -9,6 +9,59 @@
 > **Predecessor references:** `35-AUDIT-SERVICE_PARTITION_MAINTENANCE_AND_ARCHIVE_SLICE_FULL_REFERENCE.md`
 > **Successor in follow-up queue:** `37-ANALYTICS-SERVICE_FLINK_PROJECTION_JOBS_SLICE_FULL_REFERENCE.md`
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 36)
+
+**Analogy in plain words:** The post office has a retry desk: failed notices wait until backoff time, retry up to max attempts, then go to Dead Letter tray. A sandbox postman gives deterministic delivery/bounce. Provider sends a sealed delivery receipt (signed webhook); clerk checks seal/timestamp, dedups event ID, and marks DELIVERED/BOUNCED with matching outbox events.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Retry desk with waiting times | **NotificationRetryWorker due retries with attempts/next_attempt_at/backoff** | Retries transient failures without tight loops. | Lost failed notices or endless rapid retry. |
+| Dead Letter tray | **DEAD_LETTERED status + notification_dlq table** | Stops retrying permanently failing notices and preserves evidence. | Infinite retries/queue clog. |
+| Sandbox postman | **NotificationDeliveryRouter + SandboxEmailDelivery deterministic adapter** | Bounce-* fails, others delivered; no real email provider. | External email dependency/flaky tests. |
+| Sealed delivery receipt | **POST /v1/notifications/receipts/{provider} HMAC/timestamp/tolerance + dedup + state/outbox reconcile** | Provider callback updates delivery status safely, PII-safe response. | Forged/replayed receipts or state/outbox mismatch. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply V3 retry/DLQ/receipt migration, provider/retry config, delivery router/sandbox, worker, receipt service/controller, OpenAPI/validator, tests. | Adds retry/backoff/DLQ and signed receipt reconciliation. | Build passes; contracts validator passes. |
+| 2 | Run NotificationRetryReceiptIntegrationTests with real PostgreSQL 18.7. | Proves retry success outbox, bounce DEAD_LETTERED+DLQ, duplicate receipt ignored, BOUNCED failed outbox, bad signature 401, unknown 404, no raw email. | Notification tests PASSED (8 total). |
+| 3 | Check receipt endpoint uses signature/timestamp verification and no JWT. | Matches provider webhook boundary. | Bad/stale signature 401; valid signed receipt 200. |
+| 4 | Run E2E full-stack if available. | Confirms notification SENT ORDER_CONFIRMED event. | E2E notification check PASSED. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/notification-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+04_APPLICATION/ecommerce-platform/scripts/verify-e2e.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. FAILED notice becomes due for retry"]:::step
+    S2["2. Worker locks due row SKIP LOCKED, redelivers via sandbox router"]:::data
+    S3["3. Success to SENT + outbox sent; failure to next attempt or DEAD_LETTERED + DLQ"]:::warn
+    S4["4. Signed receipt verified, deduped, state/outbox reconciled"]:::security
+    S5["5. Real PostgreSQL test proves retry/DLQ/receipt paths and no raw email"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** provider mode/router + SandboxEmailDelivery adapter, retry scheduler worker with row lock SKIP LOCKED, attempts/backoff/DLQ table/status DEAD_LETTERED, signed receipt webhook endpoint with HMAC/timestamp/dedup and reconciled sent/failed outbox events, OpenAPI/validator update, real PostgreSQL test.

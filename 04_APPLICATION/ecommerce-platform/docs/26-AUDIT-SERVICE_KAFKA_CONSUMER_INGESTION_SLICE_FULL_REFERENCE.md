@@ -10,6 +10,58 @@
 > **Successor in follow-up queue:** `27-NOTIFICATION-SERVICE_KAFKA_CONSUMER_SLICE_FULL_REFERENCE.md` then `28`–`65` in exact order.
 > **Immutability rule:** this document and all earlier numbered `.md` files are immutable after apply. Any later contract/behavior change must be a new numbered reference and a new map log entry.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 26)
+
+**Analogy in plain words:** The mailroom sorting clerk opens every letter from all business topics, copies it into the bound audit ledger once using unique eventId, and puts malformed poison letters in the Dead Letter Queue tray instead of stopping the sorting line.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Mailroom sorting clerk | **Kafka consumer subscribed to all business topics** | Audit gets every business event from one consumer. | Missing audit records across topics. |
+| Unique letter ID | **eventId dedup via AuditService.ingest** | Duplicate Kafka redelivery produces DUPLICATE_IGNORED. | Double-counted audit records. |
+| Poison-letter tray | **DLQ producer + manual offset commit** | Unparseable records go to DLQ and offset committed; transient failures retry. | One bad record blocks partition forever. |
+| Bound ledger | **append-only audit records written inside service** | Stores normalized event envelope safely. | Audit history lost or mutable. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply audit consumer config/poller/DLQ wiring and test. | Wires all business topics into idempotent audit ingestion. | Build passes. |
+| 2 | Run AuditConsumerIntegrationTests with real Kafka 4.4.0 + PostgreSQL 18.7. | Proves valid ingestion, duplicate ignored, poison lands in DLQ; offsets committed. | Consumer test PASSED. |
+| 3 | Send same valid event twice plus bad JSON record in test. | Verifies idempotency and DLQ behavior. | One audit record; DLQ record has dlq-error header. |
+| 4 | Check no HTTP write endpoint exposed for audit. | Keeps ingestion internal. | Only read API routes exist. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/audit-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Kafka consumer polls business topics"]:::step
+    S2["2. Parse envelope and call AuditService.ingest"]:::data
+    S3["3. Commit offset after ingest or DLQ handoff"]:::security
+    S4["4. Malformed record copied to DLQ with headers"]:::warn
+    S5["5. Test real Kafka sends valid/duplicate/poison"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification (required distinction)
 
 - **IMPLEMENTED IN THIS SLICE:** - Added real Kafka consumer with manual offset commit and group `audit-service-ingest` default.

@@ -62,6 +62,58 @@ Also validated at repository root for all seven services:
 ./scripts/build-all.sh         -> BUILD SUCCESSFUL for all 7 services
 ```
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 07)
+
+**Analogy in plain words:** The post office uses a synthetic address book (no real PII). Incoming events become notices in the out-tray; missing/disabled/bouncing addresses produce FAILED notices instead of leaking email, and sent notices drop an event in the mailroom outbox.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Synthetic address book | **notification_contacts table seeded with fake emails** | Never use real customer PII in local demo. | Privacy leaks/real emails sent accidentally. |
+| Notice templates | **deterministic event-type templates** | Same event type always uses deterministic template. | Inconsistent/missing messages. |
+| Deterministic toy postman | **SyntheticEmailDelivery adapter** | bounce-* addresses fail; others succeed deterministically. | External email dependency breaks tests. |
+| No address printed on public list | **pseudonymous targetRef + PII-safe response assertion** | Read API/events avoid raw email leakage. | PII exposure in API/logs/events. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply notification files, V1/V2 migrations and tests. | Creates contacts, attempts, outbox and deterministic delivery adapter. | Build passes; migrations seed synthetic contacts. |
+| 2 | Run NotificationServiceIntegrationTests with real PostgreSQL 18.7. | Proves sent/failed outcomes, idempotency and PII-safe responses. | Notification tests PASSED. |
+| 3 | Ingest unsupported/duplicate event in test. | Confirms ignored unsupported and duplicate idempotency. | IGNORED_UNSUPPORTED_EVENT / DUPLICATE_IGNORED returned. |
+| 4 | Query GET /v1/notifications and inspect response. | Verifies no raw email appears. | List returns pseudonymous fields; no @example.invalid. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/notification-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Internal ingest receives supported event envelope"]:::step
+    S2["2. Check contact exists/enabled and render template"]:::data
+    S3["3. Deliver via synthetic adapter or record failure"]:::warn
+    S4["4. Write attempt + outbox sent/failed event"]:::data
+    S5["5. Verify read API, dedup and no raw email leak"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Important implementation notes (validated)
 
 1. **No new shared version catalog entries are required** for notification-service. It uses the

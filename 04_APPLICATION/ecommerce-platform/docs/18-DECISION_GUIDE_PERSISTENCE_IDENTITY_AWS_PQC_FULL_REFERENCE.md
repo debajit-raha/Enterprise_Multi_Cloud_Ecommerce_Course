@@ -11,6 +11,59 @@
 > **Immutability rule:** Once a numbered reference or decision guide is created, do not silently rewrite it later. If a decision changes, create a new numbered `.md` and link it from `SERVICE_REFERENCE_MAP.md`.
 > **Production deployment gate:** no real cloud deployment is allowed until all mandatory verification gates pass and a deployment report is produced. A failed or skipped gate must mark the report FAILED and block deployment.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 18)
+
+**Analogy in plain words:** Choosing how to run a shop: use a clear notebook instead of a magic box (SQL/JdbcTemplate vs JPA), give staff badges and visitor tags (OAuth2/OIDC, BFF vs headers), build a guarded campus (AWS account/IAM/VPC/backups), and fit doors with a second future-proof lock side-by-side with today’s lock (PQC per-leg migration).
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Clear notebook vs magic auto-writer | **Spring JDBC/JdbcTemplate explicit SQL vs JPA/Hibernate** | Explicit SQL keeps data ownership/transactions obvious for this course; ORM can hide queries and lazy writes. | Surprising writes/performance/ownership confusion. |
+| Visitor badge vs coat-check tag | **OAuth2/OIDC resource servers; BFF deferred** | Stateless services validate JWT; browser BFF keeps tokens server-side with cookies/CSRF. | Tokens in browser localStorage or insecure sessions. |
+| Guarded campus | **AWS account/IAM/VPC/Terraform/backups** | Separate accounts/OUs, least privilege, private data, cost controls, teardown. | Public databases, shared prod account, runaway bills. |
+| Two locks on the same door | **Per-leg PQC inventory/hybrid TLS/hybrid signatures** | Keep classical + PQ together until every leg is verified; never claim end-to-end quantum safety from one lab. | False security claims or broken legacy clients. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Read decision stories slowly and map each analogy to the technical table. | Builds mental model before choosing tools. | Can explain why SQL/JdbcTemplate and OAuth2 were chosen. |
+| 2 | Compare options (SQL vs JPA, headers vs BFF cookies, etc.) with pros/cons. | Avoids cargo-culting technology. | Decision trade-offs written in notes. |
+| 3 | Use roadmap 19-65 in order; do not skip security/contracts/cloud approvals. | Prevents building on missing prerequisites. | Map pointer advances only after applied validation. |
+| 4 | Mark unknown cloud/PQC claims as unverified until tested with approval. | Keeps honesty and safety. | No cloud/PQ capability claimed without evidence. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+grep -n "Decision\|decision\|analogy\|PQC\|BFF" 04_APPLICATION/ecommerce-platform/docs/18-DECISION_GUIDE_PERSISTENCE_IDENTITY_AWS_PQC_FULL_REFERENCE.md | head
+python3 04_APPLICATION/ecommerce-platform/platform/pqc/validate_crypto_inventory.py
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Choose persistence by data shape/ownership"]:::step
+    S2["2. Choose identity boundary by client type"]:::security
+    S3["3. Choose cloud architecture with approval/cost/teardown"]:::data
+    S4["4. Label crypto per leg; migrate only after verification"]:::security
+    S5["5. Document decisions and roadmap in order"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## How to read this document
 
 This guide uses tiny stories first. Then it maps the story to real software. Then it shows when to use the option and what it costs. Acronyms are explained in simple words when they first appear.

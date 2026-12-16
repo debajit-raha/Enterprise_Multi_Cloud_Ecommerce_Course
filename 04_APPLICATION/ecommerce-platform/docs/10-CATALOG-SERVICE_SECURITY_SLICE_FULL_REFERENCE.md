@@ -13,6 +13,58 @@
 > **Immutability rule:** Once applied and validated in the actual repository, create a new numbered `.md` for any later slice (for example `11-ORDER-SERVICE_SECURITY_SLICE_FULL_REFERENCE.md`); never overwrite this document or edit applied files for an unrelated feature slice.
 > **Production deployment gate:** no deployment is allowed unless all applicable feature gates pass — unit/integration/contract/smoke/edge-case/chaos/black-box/complete HTTP flow tests with real local dependencies — and a deployment report is generated showing PASS for every required check. A failed or skipped gate must produce a FAILED deployment report and block deployment. No production cloud claim is made from local DynamoDB Local/Keycloak results; real AWS DynamoDB and production identity-provider federation require an approved cloud lab with account/region/budget.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 10)
+
+**Analogy in plain words:** At the club door, the bouncer checks three things: is the wristband real (signature/issuer), is it issued for this club (audience), and does it have the right color for the room (scope). Missing/bad wristband = 401; real wristband without right color = 403.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Wristband authenticity | **OAuth2 resource server validates JWT signature/issuer via Keycloak JWKS** | Only tokens from trusted realm accepted. | Forged/wrong-realm tokens accepted. |
+| Club name on wristband | **audience validator (catalog-service)** | Token must be intended for this service. | Token for another service replayed here. |
+| Room color permissions | **catalog.read vs catalog.write scopes** | Read/write separate; deny-by-default. | Any user can mutate products. |
+| Polite denial slip | **RFC 9457 401/403 Problem Details with correlation ID** | Clear error shape without leaking tokens. | Confusing/leaky error pages. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply updated libs/build/yml/README, SecurityConfig and auth error handlers/tests. | Wires JWT validation and scope-based authorization. | Build passes. |
+| 2 | Run catalog tests with real Keycloak pinned digest + DynamoDB Local. | Proves invalid/missing/wrong-audience 401, missing-scope 403, health public. | All catalog tests incl. security PASSED. |
+| 3 | Start Keycloak/DynamoDB Local and run authenticated HTTP smoke. | Shows real token flow via password grant/synthetic user. | No token 401; valid token succeeds; scopes enforced. |
+| 4 | Check protected routes reject unknown paths and never return stack traces. | Prevents public endpoints/leaks. | Only health/info public; errors are Problem Details. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/catalog-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Request reaches resource server with/without bearer token"]:::step
+    S2["2. JWT signature + issuer + audience validated"]:::security
+    S3["3. Scope matcher allows catalog.read/write only"]:::security
+    S4["4. 401 unauthenticated vs 403 forbidden Problem Details"]:::warn
+    S5["5. Integration tests with real Keycloak prove deny cases"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Why this is a follow-up slice on an applied service
 
 `catalog-service` product API/DynamoDB/outbox was applied and validated from reference `09`. Per the

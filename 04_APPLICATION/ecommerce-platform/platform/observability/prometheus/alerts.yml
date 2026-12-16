@@ -9,7 +9,7 @@ groups:
           owner: platform-oncall
         annotations:
           summary: "Service scrape target is down ({{ $labels.job }})"
-          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
           false_positive_risk: "Local stack intentionally stopped or network partition."
       - alert: HttpServerErrorRateHigh
         expr: sum by (service) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum by (service) (rate(http_server_requests_seconds_count[5m])), 0.001) > 0.005
@@ -19,7 +19,7 @@ groups:
           owner: service-team
         annotations:
           summary: "HTTP 5xx ratio above 0.5% for {{ $labels.service }}"
-          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
           false_positive_risk: "Low traffic windows; clamped denominator reduces noisy evaluation."
       - alert: HttpLatencyP95High
         expr: histogram_quantile(0.95, sum by (le, service) (rate(http_server_requests_seconds_bucket[5m]))) > 2
@@ -29,5 +29,218 @@ groups:
           owner: service-team
         annotations:
           summary: "HTTP p95 latency above 2s for {{ $labels.service }}"
-          runbook: "docs/39-OBSERVABILITY_OTEL_METRICS_TRACES_LOGS_SLICE_FULL_REFERENCE.md#runbook"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
           false_positive_risk: "Cold JVM startup or dependency outage."
+      - alert: SloAvailabilityErrorBudgetBurnFast
+        expr: (sum by (service) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum by (service) (rate(http_server_requests_seconds_count[5m])), 0.001)) > (14.4 * 0.001)
+        for: 2m
+        labels:
+          severity: critical
+          owner: service-team
+          slo: availability-99.9
+        annotations:
+          summary: "Fast error-budget burn for {{ $labels.service }} (5m ratio > 1.44%)"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Short traffic spike or dependency outage; confirm with 1h window and logs/traces."
+      - alert: SloAvailabilityErrorBudgetBurnSlow
+        expr: (sum by (service) (rate(http_server_requests_seconds_count{status=~"5.."}[30m])) / clamp_min(sum by (service) (rate(http_server_requests_seconds_count[30m])), 0.001)) > (6 * 0.001)
+        for: 15m
+        labels:
+          severity: warning
+          owner: service-team
+          slo: availability-99.9
+        annotations:
+          summary: "Slow error-budget burn for {{ $labels.service }} (30m ratio > 0.6%)"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Sustained low-level failures; verify dependency and release correlation."
+      - alert: SloLatencyP95Burn
+        expr: histogram_quantile(0.95, sum by (le, service) (rate(http_server_requests_seconds_bucket[30m]))) > 1.5
+        for: 15m
+        labels:
+          severity: warning
+          owner: service-team
+          slo: latency-p95-1.5s
+        annotations:
+          summary: "Sustained p95 latency above 1.5s for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Load test or cold cache; check GC/Hikari/dependency panels."
+      - alert: JvmHeapUsageHigh
+        expr: (sum by (service) (jvm_memory_used_bytes{area="heap"}) / clamp_min(sum by (service) (jvm_memory_max_bytes{area="heap"}), 1)) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "JVM heap usage above 90% for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "JVM heap max may be undefined (-1) in some collectors; confirm metric presence."
+      - alert: JvmGcPauseHigh
+        expr: sum by (service) (rate(jvm_gc_pause_seconds_sum[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "GC pause time above 0.5s/s for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Full GC burst; confirm with heap and latency panels."
+      - alert: HikariConnectionsPending
+        expr: hikaricp_connections_pending > 0
+        for: 2m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "HikariCP has pending connection requests for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Burst traffic; check DB saturation and max pool size."
+      - alert: HikariConnectionTimeouts
+        expr: increase(hikaricp_connections_timeout_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          owner: service-team
+        annotations:
+          summary: "HikariCP connection timeouts observed for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "None expected in healthy steady state; investigate DB/network/pool."
+      - alert: OutboxLagHigh
+        expr: ecommerce_outbox_lag_seconds > 60
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "Outbox oldest unpublished event older than 60s for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Kafka outage/relay paused; verify Kafka and relay logs."
+      - alert: OutboxPendingHigh
+        expr: ecommerce_outbox_pending_events > 1000
+        for: 10m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "Outbox backlog above 1000 rows for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "High write burst or paused relay; check lag and Kafka."
+      - alert: KafkaConsumerLagHigh
+        expr: max by (service, consumer_group) (kafka_consumergroup_lag) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          owner: service-team
+        annotations:
+          summary: "Kafka consumer lag above 1000 for {{ $labels.service }}/{{ $labels.consumer_group }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires Kafka exporter metric; verify topic backlog and consumer scaling."
+      - alert: KafkaDlqMessageDetected
+        expr: increase(ecommerce_kafka_dlq_messages_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          owner: service-team
+        annotations:
+          summary: "DLQ message detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires DLQ metric contract/exporter; inspect poison payload safely (no PII/secrets)."
+      - alert: CheckoutSagaFailureDetected
+        expr: sum by (outcome) (increase(ecommerce_checkout_saga_total{outcome=~"failed|compensated|compensating"}[10m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: order-team
+        annotations:
+          summary: "Checkout saga failure/compensation ({{ $labels.outcome }}) detected"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Expected declined-payment/out-of-stock compensations; separate business outcome from infrastructure fault."
+      - alert: KeycloakAuthFailureRateHigh
+        expr: sum by (service) (rate(ecommerce_auth_failures_total{status=~"401|403"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          owner: security-oncall
+        annotations:
+          summary: "401/403 rate above 0.1 req/s for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Scanner/auth client misconfiguration; confirm with security logs/exposure review (never log tokens)."
+      - alert: FlywayPendingMigrations
+        expr: ecommerce_flyway_migrations_pending > 0
+        for: 5m
+        labels:
+          severity: critical
+          owner: service-team
+        annotations:
+          summary: "Pending Flyway migrations for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Pending usually means failed/misordered migration; check startup logs and schema history."
+      - alert: DynamoDbThrottleDetected
+        expr: increase(ecommerce_dynamodb_throttles_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: catalog-team
+        annotations:
+          summary: "DynamoDB throttling detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires CloudWatch/exporter metric; inspect hot partition/on-demand limits."
+      - alert: InvoiceQuarantineDetected
+        expr: increase(ecommerce_invoice_quarantine_total[10m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: invoice-team
+        annotations:
+          summary: "Invoice malware/quarantine event detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires storage-event/invoice metric contract; inspect synthetic EICAR lab only."
+      - alert: InvoiceStorageFailureDetected
+        expr: increase(ecommerce_invoice_storage_event_failures_total[10m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: invoice-team
+        annotations:
+          summary: "Invoice storage-event failure detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires invoice storage metric contract; inspect MinIO/S3 and consumer logs."
+      - alert: AuditArchiveFailureDetected
+        expr: increase(audit_archive_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: audit-team
+        annotations:
+          summary: "Audit archive verification failure detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "MinIO/S3 outage or checksum mismatch; verify object storage and archive run metadata."
+      - alert: NotificationDeliveryFailureDetected
+        expr: increase(ecommerce_notification_delivery_failures_total[10m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: notification-team
+        annotations:
+          summary: "Notification delivery failure detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires notification delivery metric contract; inspect retry/DLQ ledger."
+      - alert: FlinkCheckpointFailureDetected
+        expr: increase(ecommerce_flink_checkpoint_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: analytics-team
+        annotations:
+          summary: "Flink checkpoint failure detected for {{ $labels.service }}"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "Requires Flink metric exporter contract; inspect checkpoint storage and job logs."
+      - alert: InventoryExpiryWorkerFailureDetected
+        expr: increase(inventory_reservation_expiry_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: inventory-team
+        annotations:
+          summary: "Inventory reservation expiry worker failure detected"
+          runbook: "docs/48-OBSERVABILITY_METRICS_VISUALIZATION_GRAFANA_PROMETHEUS_ELK_PER_SERVICE_DASHBOARD_FULL_REFERENCE.md#runbook"
+          false_positive_risk: "DB/lock timeout; check PostgreSQL and SKIP LOCKED worker logs."

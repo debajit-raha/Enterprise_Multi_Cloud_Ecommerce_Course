@@ -9,6 +9,59 @@
 > **Predecessor references:** `36` (see `SERVICE_REFERENCE_MAP.md`)
 > **Successor in follow-up queue:** `38` (Reference **38** (`38-API_EVENT_CONTRACT_E2E_SMOKE_BLACKBOX_TEST_SUITE_FULL_REFERENCE.md`) — full real HTTP/event E2E black-box suite across all eight business services including live invoice→order internal call. Do not skip ahead; apply in strict order.)
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 37)
+
+**Analogy in plain words:** Three cooks (Flink jobs) read order/payment/invoice slips from the kitchen pass (Kafka) and update three whiteboards (read-model tables). They use slip event time, not wall clock, and keep a checkpoint/savepoint recipe card so if kitchen closes they resume without double-writing (UPSERT).
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Kitchen pass slips | **KafkaSource for orders/payments/invoices topics** | Streams real business events into Flink jobs. | No streaming projections or fake SQL-only claims. |
+| Slip event time + waiting window | **event-time watermarks + tumbling windows (1 day sales/failures, 1 min order rate)** | Groups events by when they happened, tolerating bounded lateness. | Wrong windows when events arrive late/out of order. |
+| Recipe card / savepoint | **checkpoint/savepoint storage + Flink MiniCluster restore test** | Recovers in-flight window state after job cancel/restart. | Lost/double-counted windows after failure. |
+| Whiteboard UPSERT | **ON CONFLICT UPSERT JDBC sink** | Deterministic overwrite keeps read models consistent across replay. | Duplicate rows or missing aggregates. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply analytics Flink dependencies/catalog, build jvmArgs, config/classes/sink/parser/window/job main/tests. | Builds three real Flink projection jobs and cluster entry point. | Build succeeds; Flink classes compile. |
+| 2 | Run FlinkProjectionJobsIntegrationTests with real Kafka 4.4.0, PostgreSQL 18.7 and Flink 2.3.1 MiniCluster. | Proves event-time sales/order-rate/failure outputs, UPSERT, checkpoint creation and savepoint restore state. | 2 Flink tests PASSED. |
+| 3 | Inspect DB rows for expected window totals in test output. | Confirms exact aggregates and no double-count. | sales USD count=2 gross=3500; failures PAYMENT=2; etc. |
+| 4 | Do not claim cloud/managed Flink deployment; local lab only. | Keeps deploy boundary honest. | Standalone cluster/KDA not run; limitations documented. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/analytics-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+cd services/analytics-service && ./gradlew --no-daemon --console=plain test --tests "*FlinkProjectionJobsIntegrationTests"
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Flink reads Kafka events, parses to ProjectionEvent POJO"]:::step
+    S2["2. Assign event-time timestamps + watermarks"]:::data
+    S3["3. Keyed tumbling window sums counts/amounts/reasons"]:::step
+    S4["4. JDBC UPSERT writes read-model tables"]:::data
+    S5["5. Checkpoint/savepoint restore test verifies in-flight window state"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## Clear classification
 
 - **IMPLEMENTED IN THIS SLICE:** Flink 2.3.1 jobs (sales-daily-v1, order-rate-v1, failure-signals-v1), event-time windows/watermarks, checkpoint config with filesystem checkpoint/savepoint storage, idempotent JDBC UPSERT sink, KafkaSource 5.1.0-2.3, real Kafka/Postgres/Flink MiniCluster tests including savepoint restore.

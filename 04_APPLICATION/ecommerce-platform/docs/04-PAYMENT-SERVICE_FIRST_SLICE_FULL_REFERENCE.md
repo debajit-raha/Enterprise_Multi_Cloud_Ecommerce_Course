@@ -12,6 +12,59 @@
 > **File status marking used by this reference:** All `services/payment-service/` files are NEW for this slice. `gradle/libs.versions.toml` is REFERENCE CHECK (no payment-specific additions beyond existing entries). Wrapper scripts/jar are COPIED; wrapper properties NEW; lock files GENERATED.
 > **Immutability rule:** Once this slice is applied and validated in the actual repository, do not edit its existing service files for later slices. Create a new numbered reference document for the next slice and record it in `SERVICE_REFERENCE_MAP.md`.
 
+## Start here — real-life analogy, why it matters, and numbered visual map (reference 04)
+
+**Analogy in plain words:** A cashier uses a toy card machine (synthetic provider) locally: approved token becomes authorized; decline token fails. The provider receipt seal (HMAC webhook signature) must match exactly or the cashier rejects it, and each receipt number is processed once.
+
+### Real-life analogy mapped to technical concepts
+
+| Real-life thing | Technical concept here | What we are doing / why it helps | What goes wrong if skipped |
+|---|---|---|---|
+| Toy card machine | **SyntheticPaymentProvider behind PaymentProvider port** | Deterministic local authorization/decline without real network/provider secrets. | Flaky tests or need real money/credentials. |
+| Tamper-proof wax seal | **HMAC-SHA256 webhook signature + timestamp** | Only real provider can produce a valid signature; replay/tampering rejected. | Forged webhooks or replay attacks mutate payments. |
+| Receipt number registry | **webhook event dedup table by provider event ID** | Duplicate provider callbacks are ignored safely. | Double capture/refund from repeated webhooks. |
+| Cash drawer ledger + out-tray | **payments/refunds tables + outbox row** | Persist state and event atomically; capture/refund transitions enforced. | Money state and events disagree. |
+
+### Detailed steps — what to do, why, and how to verify
+
+| # | Do this | Why we do it | How to verify |
+|---|---|---|---|
+| 1 | Apply payment-service files, migration and tests. | Creates payment lifecycle, synthetic provider and webhook verification. | Compile/build passes; migration creates payment tables. |
+| 2 | Run PaymentServiceIntegrationTests with real PostgreSQL 18.7. | Proves authorize/capture/refund, decline, signature/dedup and outbox. | Payment tests PASSED. |
+| 3 | Reproduce webhook signature with openssl on sample payload. | Confirms signature algorithm/timestamp tolerance. | Correct signature accepted; bad/missing signature rejected. |
+| 4 | Run root build/test. | Ensures other services still pass with shared catalog changes. | All services succeed. |
+
+### Verification and validation checklist
+
+**What must pass / expected checkpoints:**
+
+```bash
+cd services/payment-service && ./gradlew --no-daemon --console=plain --write-locks clean build
+cd ../.. && ./scripts/test-all.sh
+```
+
+**Honest validation status for this edit:** the Mermaid diagram(s) in this document are syntax/render-validated offline with `mmdc`; this documentation enhancement does not claim to re-execute historical tests or AWS cloud steps. Use the commands above plus the existing “Validation commands and actual evidence” section; cloud/AWS commands are templates requiring explicit approved account/region/budget and human execution.
+### Mermaid visual map (numbered steps, high-contrast theme, short labels)
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E3F2FD","primaryTextColor":"#0D47A1","primaryBorderColor":"#1565C0","lineColor":"#37474F","secondaryColor":"#FFF3E0","secondaryTextColor":"#BF360C","secondaryBorderColor":"#E65100","tertiaryColor":"#E8F5E9","tertiaryTextColor":"#1B5E20","tertiaryBorderColor":"#2E7D32","edgeLabelBackground":"#FFFFFF","fontFamily":"Arial","fontSize":"16px","clusterBkg":"#F5F7FA","clusterBorder":"#90A4AE"},"flowchart":{"htmlLabels":true,"curve":"basis","nodeSpacing":50,"rankSpacing":60,"padding":15}} }%%
+flowchart TD
+    classDef step fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1,font-weight:bold;
+    classDef data fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20;
+    classDef security fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C;
+    classDef warn fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#8E0000,font-weight:bold;
+    classDef verify fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C;
+    S1["1. Authorize with Idempotency-Key + sandbox token"]:::step
+    S2["2. Capture/refund with state transition checks"]:::data
+    S3["3. Provider webhook verified via HMAC + timestamp"]:::security
+    S4["4. Deduplicate webhook event ID and reconcile"]:::data
+    S5["5. Verify tests, DB state and outbox rows"]:::verify
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+```
+
 ## File status and purpose index (complete mapping)
 
 Status legend: `NEW` created by this reference; `UPDATED` existing file modified by this reference; `COPIED` binary/script copied; `GENERATED` produced by Gradle; `REFERENCE CHECK` unchanged.
