@@ -105,15 +105,16 @@ resource "aws_security_group" "vpc_endpoints" {
   name        = "${var.name_prefix}-vpc-endpoints"
   description = "HTTPS from VPC to interface endpoints only"
   vpc_id      = aws_vpc.main.id
-  ingress {
-    description = "HTTPS from VPC CIDR"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
-  }
-  egress = []
-  tags   = merge(var.tags, { Name = "${var.name_prefix}-vpc-endpoints" })
+  tags        = merge(var.tags, { Name = "${var.name_prefix}-vpc-endpoints" })
+}
+
+resource "aws_vpc_security_group_ingress_rule" "vpc_endpoints_https" {
+  security_group_id = aws_security_group.vpc_endpoints.id
+  description       = "HTTPS from VPC CIDR"
+  cidr_ipv4         = var.vpc_cidr
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
 }
 
 resource "aws_vpc_endpoint" "interface" {

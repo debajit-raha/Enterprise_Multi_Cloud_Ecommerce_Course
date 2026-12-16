@@ -1,4 +1,4 @@
-# Terraform track (references 45 + 46)
+# Terraform track (references 45 + 46 + 49)
 
 Terraform is the single owner of AWS platform infrastructure. The isolated `05_INFRASTRUCTURE/aws-cdk/`
 track is a later comparison lab and must never own/share Terraform resources. No cloud resource is
@@ -36,18 +36,23 @@ created by references 45/46; local validation uses `terraform fmt`, `validate` a
 │   ├── terraform.tfvars.example, backend.hcl.example, README.md
 │   ├── .terraform.lock.hcl
 │   └── tests/plan.tftest.hcl          # 9 mock_provider plan runs (45 defaults + 46 runtime/edge/observability)
+├── policies/ (49)                     # OPA/Conftest Rego policy suite + negative fixtures + README
+├── .tflint.hcl (49)                   # TFLint built-in ruleset config (AWS plugin optional/pinned)
 ├── scripts/
 │   ├── validate-terraform.sh          # fmt/static/validate/test + runtime contracts + secret scan
+│   ├── validate-terraform-policy.sh   # 49: structure + Conftest + TFLint + existing validation
+│   ├── verify_terraform_structure.py  # 49: module contract/lockfile/backend/tags/validation/secret checks
 │   ├── verify_runtime_contracts.py    # offline runtime/edge safety checks + local 429 response harness
 │   └── bootstrap-service-databases.sql# manual RDS PostgreSQL per-service database init (never auto-run)
 └── .gitignore
 ```
 
-## Local-only validation (executed for references 45 + 46)
+## Local-only validation (executed for references 45 + 46 + 49)
 
 ```bash
 cd 05_INFRASTRUCTURE/terraform
-./scripts/validate-terraform.sh
+./scripts/validate-terraform-policy.sh   # structure + Conftest policies + TFLint + full validation
+./scripts/validate-terraform.sh          # fmt/static/runtime contracts/mock tests/secret scan only
 ```
 
 Executed result: `terraform fmt -check -recursive` passed; bootstrap 3 tests passed; `environments/aws-dev`

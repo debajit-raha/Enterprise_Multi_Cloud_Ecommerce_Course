@@ -12,7 +12,6 @@ locals {
 locals {
   execution_role_name = "${var.name_prefix}-ecs-task-execution"
   db_services         = ["order", "inventory", "payment", "invoice", "audit", "notification", "analytics"]
-  s3_services         = ["invoice", "audit"]
   secret_arn_by_service = {
     payment      = var.payment_webhook_secret_arn
     notification = var.notification_receipt_secret_arn

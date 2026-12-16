@@ -1,0 +1,71 @@
+# Negative test fixture for reference 49 policy suite. NEVER deploy this file.
+resource "aws_db_instance" "bad" {
+  identifier                  = "bad-public-rds"
+  publicly_accessible         = true
+  storage_encrypted           = false
+  manage_master_user_password = false
+}
+
+resource "aws_s3_bucket_public_access_block" "bad" {
+  bucket                  = "bad-bucket"
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
+}
+
+resource "aws_kms_key" "bad" {
+  enable_key_rotation = false
+}
+
+resource "aws_vpc_security_group_ingress_rule" "bad" {
+  security_group_id = "sg-bad"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 5432
+  to_port           = 5432
+  ip_protocol       = "tcp"
+}
+
+resource "aws_security_group" "bad" {
+  name = "bad-inline-sg"
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_apigatewayv2_route" "bad" {
+  api_id             = "api-bad"
+  route_key          = "GET /v1/admin"
+  authorization_type = "NONE"
+}
+
+resource "aws_wafv2_web_acl" "bad" {
+  name  = "bad-waf"
+  scope = "REGIONAL"
+  rule {
+    name     = "bad-rate"
+    priority = 1
+    action {
+      block {
+        custom_response {
+          response_code = 403
+        }
+      }
+    }
+  }
+}
+
+resource "aws_cloudfront_distribution" "bad" {
+  enabled = true
+  default_cache_behavior {
+    viewer_protocol_policy = "allow-all"
+  }
+  origin {
+    custom_origin_config {
+      origin_protocol_policy = "http-only"
+    }
+  }
+}

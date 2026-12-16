@@ -124,7 +124,6 @@ module "ingress" {
   source                         = "../../modules/ingress"
   name_prefix                    = local.name_prefix
   aws_account_id                 = var.aws_account_id
-  aws_region                     = var.aws_region
   vpc_id                         = module.network.vpc_id
   public_subnet_ids              = module.network.public_subnet_ids
   private_subnet_ids             = module.network.private_subnet_ids
@@ -197,8 +196,6 @@ module "edge" {
 
   source                      = "../../modules/edge"
   name_prefix                 = local.name_prefix
-  aws_account_id              = var.aws_account_id
-  aws_region                  = var.aws_region
   vpc_id                      = module.network.vpc_id
   vpc_cidr                    = module.network.vpc_cidr
   private_subnet_ids          = module.network.private_subnet_ids

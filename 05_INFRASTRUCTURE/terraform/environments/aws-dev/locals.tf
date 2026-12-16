@@ -3,7 +3,7 @@ locals {
   common_tags = {
     env         = var.environment
     owner       = var.owner
-    purpose     = "ecommerce-aws-dev-lab"
+    purpose     = "${var.project}-aws-dev-lab"
     expiry      = var.expiry
     iac-owner   = "terraform"
     data-class  = var.data_class

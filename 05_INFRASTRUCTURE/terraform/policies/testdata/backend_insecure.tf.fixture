@@ -1,0 +1,10 @@
+# Negative test fixture for reference 49 policy suite. NEVER deploy this file.
+terraform {
+  backend "s3" {
+    bucket       = "bad-state"
+    key          = "bad.tfstate"
+    region       = "us-east-1"
+    encrypt      = false
+    use_lockfile = false
+  }
+}
