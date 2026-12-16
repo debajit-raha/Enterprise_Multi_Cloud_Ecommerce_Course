@@ -55,6 +55,10 @@ ecommerce:
     audience: ${OAUTH_AUDIENCE:payment-service}
   payments:
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:local-synthetic-webhook-secret}
+    provider:
+      sandbox-api-key: ${PAYMENT_PROVIDER_SANDBOX_API_KEY:local-sandbox-api-key}
+      sandbox-webhook-secret: ${PAYMENT_SANDBOX_WEBHOOK_SECRET:local-sandbox-webhook-secret}
+      webhook-tolerance-seconds: ${PAYMENT_WEBHOOK_TOLERANCE_SECONDS:300}
   outbox:
     kafka:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}

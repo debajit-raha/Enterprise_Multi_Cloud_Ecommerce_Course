@@ -3,6 +3,7 @@ package com.example.ecommerce.payment.api;
 import com.example.ecommerce.payment.domain.IdempotencyConflictException;
 import com.example.ecommerce.payment.domain.InvalidWebhookSignatureException;
 import com.example.ecommerce.payment.domain.PaymentNotFoundException;
+import com.example.ecommerce.payment.domain.PaymentReconciliationException;
 import com.example.ecommerce.payment.domain.PaymentStateConflictException;
 import com.example.ecommerce.payment.web.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +36,12 @@ public class ProblemDetailsExceptionHandler {
     @ExceptionHandler(IdempotencyConflictException.class)
     ProblemDetail handleIdempotencyConflict(IdempotencyConflictException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Idempotency conflict", "IDEMPOTENCY_KEY_REUSED",
+                ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PaymentReconciliationException.class)
+    ProblemDetail handleReconciliationConflict(PaymentReconciliationException ex, HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, "Payment reconciliation conflict", "RECONCILIATION_CONFLICT",
                 ex.getMessage(), request);
     }
 

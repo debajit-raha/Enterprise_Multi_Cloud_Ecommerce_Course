@@ -9,7 +9,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = {
     "catalog-service": {"catalog.read", "catalog.write"},
-    "order-service": {"orders.write", "orders.read.own", "orders.read.all"},
+    "order-service": {"orders.write", "orders.read.own", "orders.read.all",
+                      "orders.internal.reference", "orders.internal.compensate"},
     "inventory-service": {"inventory.read", "inventory.write"},
     "payment-service": {"payments.write", "payments.read"},
     "invoice-service": {"invoices.write", "invoices.read.own", "invoices.read.all"},

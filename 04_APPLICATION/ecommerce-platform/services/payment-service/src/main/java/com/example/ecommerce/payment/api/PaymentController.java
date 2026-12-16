@@ -59,7 +59,8 @@ public class PaymentController {
             @PathVariable("provider") String provider,
             @RequestHeader("X-Provider-Event-Id") String eventId,
             @RequestHeader("X-Provider-Signature") String signature,
+            @RequestHeader(value = "X-Provider-Timestamp", required = false) String timestamp,
             @RequestBody String payload) {
-        return webhookService.handle(provider, eventId, signature, payload);
+        return webhookService.handle(provider, eventId, signature, timestamp, payload);
     }
 }

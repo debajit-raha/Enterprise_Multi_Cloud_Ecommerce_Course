@@ -17,7 +17,7 @@
 - Added relay scheduler, typed env-driven properties and test scheduling disable flag.
 - Added real PostgreSQL 18.7 + Kafka 4.4.0 integration test for `orders.order.placed.v1` contract envelope, published marking, failure attempts/dead-letter and no republish.
 - No existing API/security/business behavior changed; outbox writer remains in service transaction from first slice.
-- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`57`; do not deploy them from this slice.
+- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`65`; do not deploy them from this slice.
 - **NOT IN PRODUCTION PATH / DO NOT DEPLOY WITHOUT ADR:** OpenShift runtime, HashiCorp Nomad/Consul/Boundary, alternate databases, non-approved event brokers, and any cloud resource created outside Terraform/CI with budget/approval. No cloud deploy or credential was used here.
 - **Removed files in this slice:** None
 
@@ -170,6 +170,35 @@ ecommerce:
   security:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/orders-proof}
     audience: ${OAUTH_AUDIENCE:order-service}
+  checkout:
+    saga:
+      enabled: ${CHECKOUT_SAGA_ENABLED:true}
+      inventory-base-url: ${INVENTORY_BASE_URL:http://127.0.0.1:8081}
+      payment-base-url: ${PAYMENT_BASE_URL:http://127.0.0.1:8082}
+      token-uri: ${SAGA_TOKEN_URI:http://127.0.0.1:18080/realms/ecommerce/protocol/openid-connect/token}
+      inventory-client-id: ${SAGA_INVENTORY_CLIENT_ID:order-inventory-client}
+      inventory-client-secret: ${SAGA_INVENTORY_CLIENT_SECRET:local-inventory-secret}
+      inventory-scope: ${SAGA_INVENTORY_SCOPE:inventory.write}
+      payment-client-id: ${SAGA_PAYMENT_CLIENT_ID:order-payment-client}
+      payment-client-secret: ${SAGA_PAYMENT_CLIENT_SECRET:local-payment-secret}
+      payment-scope: ${SAGA_PAYMENT_SCOPE:payments.write}
+      payment-method-token: ${CHECKOUT_PAYMENT_METHOD_TOKEN:tok_saga_approved}
+      connect-timeout-ms: ${SAGA_CONNECT_TIMEOUT_MS:2000}
+      request-timeout-ms: ${SAGA_REQUEST_TIMEOUT_MS:5000}
+      max-attempts: ${SAGA_MAX_ATTEMPTS:3}
+      retry-backoff-ms: ${SAGA_RETRY_BACKOFF_MS:200}
+      circuit-failure-threshold: ${SAGA_CIRCUIT_FAILURE_THRESHOLD:5}
+      circuit-open-ms: ${SAGA_CIRCUIT_OPEN_MS:10000}
+
+  outbox:
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
+      client-id: ${KAFKA_OUTBOX_CLIENT_ID:order-service-outbox-relay}
+      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
+      initial-delay-ms: ${OUTBOX_INITIAL_DELAY_MS:2000}
+      max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
+      batch-size: ${OUTBOX_BATCH_SIZE:50}
+      send-timeout-ms: ${OUTBOX_SEND_TIMEOUT_MS:10000}
 
 server:
   port: 8080
@@ -194,15 +223,6 @@ info:
     name: order-service
     description: Ordering bounded context service
     version: 0.1.0-SNAPSHOT
-  outbox:
-    kafka:
-      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}
-      client-id: ${KAFKA_OUTBOX_CLIENT_ID:order-service-outbox-relay}
-      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
-      initial-delay-ms: ${OUTBOX_INITIAL_DELAY_MS:2000}
-      max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
-      batch-size: ${OUTBOX_BATCH_SIZE:50}
-      send-timeout-ms: ${OUTBOX_SEND_TIMEOUT_MS:10000}
 ```
 
 ### File 21.3: `04_APPLICATION/ecommerce-platform/services/order-service/src/main/java/com/example/ecommerce/order/outbox/OrderOutboxRelay.java`

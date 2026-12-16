@@ -298,6 +298,12 @@ paths:
         description: HMAC-SHA256 hex signature
         schema:
           type: string
+      - name: X-Provider-Timestamp
+        in: header
+        required: false
+        description: Unix seconds timestamp required for sandbox provider signature and replay window check
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -305,6 +311,7 @@ paths:
             schema:
               type: string
               description: Raw signed provider payload
+      description: Public provider webhook boundary. Synthetic provider uses raw payload HMAC-SHA256 in X-Provider-Signature. Sandbox provider requires X-Provider-Timestamp within tolerance and X-Provider-Signature format t=<timestamp>,v1=<HMAC-SHA256(secret, timestamp+"."+payload)>; stale/future timestamps rejected 401; event_id dedup and payment reconciliation apply.
 components:
   securitySchemes:
     oauth2:

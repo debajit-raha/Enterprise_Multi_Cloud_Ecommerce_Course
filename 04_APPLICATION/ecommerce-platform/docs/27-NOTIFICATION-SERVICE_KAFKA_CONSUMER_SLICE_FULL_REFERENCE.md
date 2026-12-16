@@ -7,7 +7,7 @@
 > **Document status:** REFERENCE CREATED — implemented, applied and validated in actual repository
 > **Applied in actual repository:** YES — actual repository contains all files below and final validation passed on 2026-12-16
 > **Predecessor references:** `19` contracts foundation; for later slices the immediately preceding numbered outbox/consumer slice
-> **Successor in follow-up queue:** `28`–`57` in exact order per roadmap in `SERVICE_REFERENCE_MAP.md`. Next planned flow after 20–27 outbox+consumer is the next numbered service/saga/testing/observability/security/Terraform slices tracked in the map; do not skip dependency slices.
+> **Successor in follow-up queue:** `28`–`65` in exact order per roadmap in `SERVICE_REFERENCE_MAP.md`. Next planned flow after 20–27 outbox+consumer is the next numbered service/saga/testing/observability/security/Terraform slices tracked in the map; do not skip dependency slices.
 > **Immutability rule:** this document and all earlier numbered `.md` files are immutable after apply. Any later contract/behavior change must be a new numbered reference and a new map log entry.
 
 ## Clear classification (required distinction)
@@ -18,7 +18,7 @@
 - Added env-driven consumer properties and test scheduling disable flag.
 - Added real Kafka + PostgreSQL integration test for confirmed order notification, duplicate ignore, single outbox event, poison DLQ and no reprocessing.
 - Existing read-only HTTP API, OAuth2 scope boundary and PII-safe synthetic delivery unchanged.
-- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`57`; do not deploy them from this slice.
+- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`65`; do not deploy them from this slice.
 - **NOT IN PRODUCTION PATH / DO NOT DEPLOY WITHOUT ADR:** OpenShift runtime, HashiCorp Nomad/Consul/Boundary, alternate databases, non-approved event brokers, and any cloud resource created outside Terraform/CI with budget/approval. No cloud deploy or credential was used here.
 - **Removed files in this slice:** None
 
@@ -1945,4 +1945,4 @@ Testcontainers containers are closed by `@AfterAll`/Ryuk; no `ecom-contracts` co
 
 ## Next flow
 
-This slice is `27`. Next reference-creation/apply flow is: **`28`–`57` in exact order per roadmap in `SERVICE_REFERENCE_MAP.md`. Next planned flow after 20–27 outbox+consumer is the next numbered service/saga/testing/observability/security/Terraform slices tracked in the map; do not skip dependency slices.**. Continue in strict numbered order; do not skip dependencies and do not modify applied references in place. Deployment remains blocked until all mandatory gates pass and a deployment report shows PASS for every required category; no cloud deployment is approved by this document.
+This slice is `27`. Next reference-creation/apply flow is: **`28`–`65` in exact order per roadmap in `SERVICE_REFERENCE_MAP.md`. Next planned flow after 20–27 outbox+consumer is the next numbered service/saga/testing/observability/security/Terraform slices tracked in the map; do not skip dependency slices.**. Continue in strict numbered order; do not skip dependencies and do not modify applied references in place. Deployment remains blocked until all mandatory gates pass and a deployment report shows PASS for every required category; no cloud deployment is approved by this document.

@@ -16,33 +16,43 @@ import java.time.Instant;
 
 @Service
 public class WebhookService {
-    private static final String SUPPORTED_PROVIDER = "synthetic";
-
     private final WebhookVerifier verifier;
     private final WebhookRepository repository;
+    private final WebhookReconciliationService reconciliationService;
     private final Clock clock;
 
-    public WebhookService(WebhookVerifier verifier, WebhookRepository repository, Clock clock) {
+    public WebhookService(
+            WebhookVerifier verifier,
+            WebhookRepository repository,
+            WebhookReconciliationService reconciliationService,
+            Clock clock) {
         this.verifier = verifier;
         this.repository = repository;
+        this.reconciliationService = reconciliationService;
         this.clock = clock;
     }
 
     @Transactional
-    public WebhookResponse handle(String provider, String eventId, String signature, String payload) {
-        if (!SUPPORTED_PROVIDER.equals(provider)) {
+    public WebhookResponse handle(
+            String provider, String eventId, String signature, String timestamp, String payload) {
+        if (!"synthetic".equals(provider) && !"sandbox".equals(provider)) {
             throw new IllegalArgumentException("Unsupported webhook provider: " + provider);
         }
         if (!StringUtils.hasText(eventId)) {
             throw new IllegalArgumentException("X-Provider-Event-Id must not be blank");
         }
-        if (!verifier.verify(payload, signature)) {
+        if (!verifier.verify(provider, payload, signature, timestamp)) {
             throw new InvalidWebhookSignatureException();
         }
         Instant now = clock.instant();
-        boolean inserted = repository.insertIfAbsent(provider, eventId.trim(), sha256(payload), now);
-        return new WebhookResponse(inserted ? "ACCEPTED" : "DUPLICATE_IGNORED",
-                provider, eventId.trim());
+        boolean inserted = repository.insertIfAbsent(
+                provider, eventId.trim(), sha256(payload), now);
+        if (!inserted) {
+            return new WebhookResponse("DUPLICATE_IGNORED", provider, eventId.trim());
+        }
+        String outcome = reconciliationService.reconcile(provider, eventId.trim(), payload);
+        repository.markReconciliationOutcome(provider, eventId.trim(), outcome);
+        return new WebhookResponse("ACCEPTED", provider, eventId.trim());
     }
 
     private static String sha256(String value) {

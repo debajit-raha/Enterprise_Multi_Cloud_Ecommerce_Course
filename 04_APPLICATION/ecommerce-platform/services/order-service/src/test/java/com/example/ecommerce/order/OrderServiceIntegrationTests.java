@@ -24,7 +24,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,6 +42,12 @@ class OrderServiceIntegrationTests {
     private static final String REALM = "orders-proof";
     private static final String AUDIENCE = "order-service";
     private static final String ADMIN_CUSTOMER_REF = "cust_admin_001";
+    private static final String INTERNAL_REF_SCOPE = "orders.internal.reference";
+    private static final String INTERNAL_COMPENSATE_SCOPE = "orders.internal.compensate";
+    private static final String INVOICE_CLIENT_ID = "invoice-service";
+    private static final String INVOICE_CLIENT_SECRET = "invoice-local-secret";
+    private static final String RECOVERY_CLIENT_ID = "saga-recovery-worker";
+    private static final String RECOVERY_CLIENT_SECRET = "recovery-local-secret";
 
     static final PostgreSQLContainer POSTGRES =
             new PostgreSQLContainer(DockerImageName.parse("postgres:18.7"));
@@ -62,6 +71,10 @@ class OrderServiceIntegrationTests {
     static String auditorToken;
     static String writerOnlyToken;
     static String wrongAudienceToken;
+    static String historyAToken;
+    static String historyBToken;
+    static String invoiceServiceToken;
+    static String sagaRecoveryToken;
 
     static {
         KEYCLOAK = KEYCLOAK.withCreateContainerCmdModifier(command -> {
@@ -79,14 +92,22 @@ class OrderServiceIntegrationTests {
         createClientScope(adminAccessToken, "orders.write");
         createClientScope(adminAccessToken, "orders.read.own");
         createClientScope(adminAccessToken, "orders.read.all");
+        createClientScope(adminAccessToken, INTERNAL_REF_SCOPE);
+        createClientScope(adminAccessToken, INTERNAL_COMPENSATE_SCOPE);
         createClient(adminAccessToken, AUDIENCE, true,
                 List.of("orders.write", "orders.read.own", "orders.read.all"));
+        createServiceClient(adminAccessToken, INVOICE_CLIENT_ID, INVOICE_CLIENT_SECRET,
+                List.of(INTERNAL_REF_SCOPE));
+        createServiceClient(adminAccessToken, RECOVERY_CLIENT_ID, RECOVERY_CLIENT_SECRET,
+                List.of(INTERNAL_COMPENSATE_SCOPE));
         createClient(adminAccessToken, "other-client", false, List.of());
         createUser(adminAccessToken, ADMIN_CUSTOMER_REF, "admin-pass");
         createUser(adminAccessToken, "cust_security_a", "customer-a-pass");
         createUser(adminAccessToken, "cust_security_b", "customer-b-pass");
         createUser(adminAccessToken, "cust_auditor", "auditor-pass");
         createUser(adminAccessToken, "cust_writer", "writer-pass");
+        createUser(adminAccessToken, "cust_history_a", "history-a-pass");
+        createUser(adminAccessToken, "cust_history_b", "history-b-pass");
         adminToken = passwordToken(AUDIENCE, ADMIN_CUSTOMER_REF, "admin-pass",
                 "openid orders.write orders.read.own orders.read.all");
         customerAToken = passwordToken(AUDIENCE, "cust_security_a", "customer-a-pass",
@@ -96,6 +117,14 @@ class OrderServiceIntegrationTests {
         auditorToken = passwordToken(AUDIENCE, "cust_auditor", "auditor-pass", "openid orders.read.all");
         writerOnlyToken = passwordToken(AUDIENCE, "cust_writer", "writer-pass", "openid orders.write");
         wrongAudienceToken = passwordToken("other-client", ADMIN_CUSTOMER_REF, "admin-pass", "openid");
+        historyAToken = passwordToken(AUDIENCE, "cust_history_a", "history-a-pass",
+                "openid orders.write orders.read.own");
+        historyBToken = passwordToken(AUDIENCE, "cust_history_b", "history-b-pass",
+                "openid orders.write orders.read.own");
+        invoiceServiceToken = clientCredentialsToken(
+                INVOICE_CLIENT_ID, INVOICE_CLIENT_SECRET, INTERNAL_REF_SCOPE);
+        sagaRecoveryToken = clientCredentialsToken(
+                RECOVERY_CLIENT_ID, RECOVERY_CLIENT_SECRET, INTERNAL_COMPENSATE_SCOPE);
     }
 
     @DynamicPropertySource
@@ -342,6 +371,282 @@ class OrderServiceIntegrationTests {
                 .GET()
                 .build());
         assertEquals(200, healthNoToken.statusCode(), healthNoToken.body());
+    }
+
+    @Test
+    void orderListSupportsOwnershipFiltersCursorAndHistoryTransitions() throws Exception {
+        HttpResponse<String> first = postWithToken("/v1/orders", "history-idem-a1", historyAToken,
+                "corr-history-a1", """
+                        {"customerRef":"cust_history_a","currency":"USD",
+                         "lines":[{"sku":"SKU-HIST-A1","quantity":1,"unitPriceMinor":100}]}
+                        """);
+        assertEquals(201, first.statusCode(), first.body());
+        String orderA1 = JsonPath.read(first.body(), "$.orderId");
+        HttpResponse<String> second = postWithToken("/v1/orders", "history-idem-a2", historyAToken,
+                "corr-history-a2", """
+                        {"customerRef":"cust_history_a","currency":"USD",
+                         "lines":[{"sku":"SKU-HIST-A2","quantity":1,"unitPriceMinor":200}]}
+                        """);
+        assertEquals(201, second.statusCode(), second.body());
+        String orderA2 = JsonPath.read(second.body(), "$.orderId");
+        HttpResponse<String> other = postWithToken("/v1/orders", "history-idem-b1", historyBToken,
+                "corr-history-b1", """
+                        {"customerRef":"cust_history_b","currency":"EUR",
+                         "lines":[{"sku":"SKU-HIST-B1","quantity":1,"unitPriceMinor":300}]}
+                        """);
+        assertEquals(201, other.statusCode(), other.body());
+        String orderB1 = JsonPath.read(other.body(), "$.orderId");
+
+        HttpResponse<String> pageOne = getWithToken("/v1/orders?limit=1", historyAToken);
+        assertEquals(200, pageOne.statusCode(), pageOne.body());
+        assertEquals(1, ((List<?>) JsonPath.read(pageOne.body(), "$.orders")).size());
+        String cursor = JsonPath.read(pageOne.body(), "$.nextCursor");
+        assertNotNull(cursor);
+        HttpResponse<String> pageTwo = getWithToken(
+                "/v1/orders?limit=1&cursor=" + URLEncoder.encode(cursor, StandardCharsets.UTF_8),
+                historyAToken);
+        assertEquals(200, pageTwo.statusCode(), pageTwo.body());
+        List<String> allOwnIds = List.of(
+                JsonPath.read(pageOne.body(), "$.orders[0].orderId"),
+                JsonPath.read(pageTwo.body(), "$.orders[0].orderId"));
+        assertTrue(allOwnIds.contains(orderA1) && allOwnIds.contains(orderA2));
+        assertTrue(!allOwnIds.contains(orderB1));
+
+        HttpResponse<String> foreignFilter = getWithToken(
+                "/v1/orders?customerRef=cust_history_b", historyAToken);
+        assertEquals(403, foreignFilter.statusCode(), foreignFilter.body());
+
+        HttpResponse<String> readAll = getWithToken(
+                "/v1/orders?customerRef=cust_history_b", auditorToken);
+        assertEquals(200, readAll.statusCode(), readAll.body());
+        assertEquals(orderB1, JsonPath.read(readAll.body(), "$.orders[0].orderId"));
+
+        HttpResponse<String> statusFilter = getWithToken(
+                "/v1/orders?status=CANCELLED", historyAToken);
+        assertEquals(200, statusFilter.statusCode(), statusFilter.body());
+        assertEquals(0, ((List<?>) JsonPath.read(statusFilter.body(), "$.orders")).size());
+
+        HttpResponse<String> cancelled = postWithToken("/v1/orders/" + orderA1 + "/cancel",
+                "history-cancel-a1", historyAToken, "corr-history-cancel",
+                "{\"reason\":\"CUSTOMER_REQUEST\"}");
+        assertEquals(200, cancelled.statusCode(), cancelled.body());
+        HttpResponse<String> cancelledList = getWithToken(
+                "/v1/orders?status=CANCELLED", historyAToken);
+        assertEquals(200, cancelledList.statusCode(), cancelledList.body());
+        assertEquals(orderA1, JsonPath.read(cancelledList.body(), "$.orders[0].orderId"));
+
+        HttpResponse<String> history = getWithToken(
+                "/v1/orders/" + orderA1 + "/history", historyAToken);
+        assertEquals(200, history.statusCode(), history.body());
+        assertEquals(2, ((List<?>) JsonPath.read(history.body(), "$")).size());
+        assertEquals("PENDING_PAYMENT", JsonPath.read(history.body(), "$[0].status"));
+        assertEquals("CREATED", JsonPath.read(history.body(), "$[0].reason"));
+        assertEquals("CANCELLED", JsonPath.read(history.body(), "$[1].status"));
+        assertEquals("CUSTOMER_REQUEST", JsonPath.read(history.body(), "$[1].reason"));
+        assertEquals("cust_history_a", JsonPath.read(history.body(), "$[0].actorRef"));
+
+        assertEquals(403, getWithToken("/v1/orders/" + orderA1 + "/history", historyBToken).statusCode());
+        assertEquals(200, getWithToken("/v1/orders/" + orderA1 + "/history", auditorToken).statusCode());
+        assertEquals(400, getWithToken("/v1/orders?limit=0", historyAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/orders?status=NOPE", historyAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/orders?from=not-a-date", historyAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/orders?cursor=bad", historyAToken).statusCode());
+        assertEquals(400, getWithToken("/v1/orders?from=2026-12-17T00:00:00Z&to=2026-12-16T00:00:00Z",
+                historyAToken).statusCode());
+    }
+
+    @Test
+    void internalReferenceAndCompensateEndpointsAreServiceOnlyRecordActorAndRecoverSaga() throws Exception {
+        Instant now = Instant.parse("2026-12-16T12:00:00Z");
+        seedOrder("ord_internal_ref_1", "PENDING_PAYMENT", "cust_internal_ref_1",
+                "internal-ref-idem-1", "hash-ref-1", "corr-ref-1", now);
+        seedSaga("ord_internal_ref_1", "STARTED", null, null, null, null, null, now);
+
+        HttpResponse<String> reference = getInternal("/internal/v1/orders/ord_internal_ref_1/reference",
+                invoiceServiceToken);
+        assertEquals(200, reference.statusCode(), reference.body());
+        assertEquals("ord_internal_ref_1", JsonPath.read(reference.body(), "$.orderId"));
+        assertEquals("cust_internal_ref_1", JsonPath.read(reference.body(), "$.customerRef"));
+        assertEquals("PENDING_PAYMENT", JsonPath.read(reference.body(), "$.status"));
+        assertEquals(500, ((Number) JsonPath.read(reference.body(), "$.totalAmountMinor")).intValue());
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM order_internal_actions
+                WHERE order_id = 'ord_internal_ref_1' AND action = 'ORDER_REFERENCE_READ'
+                  AND actor_ref = 'invoice-service' AND outcome = 'SUCCESS'
+                """, Integer.class));
+
+        assertEquals(401, getInternal("/internal/v1/orders/ord_internal_ref_1/reference", null).statusCode());
+        assertEquals(403, getInternal("/internal/v1/orders/ord_internal_ref_1/reference", adminToken).statusCode());
+        assertEquals(403, getInternal("/internal/v1/orders/ord_internal_ref_1/reference",
+                sagaRecoveryToken).statusCode());
+        assertEquals(401, getInternal("/internal/v1/orders/ord_internal_ref_1/reference",
+                "not-a-jwt").statusCode());
+        assertEquals(404, getInternal("/internal/v1/orders/ord_missing/reference",
+                invoiceServiceToken).statusCode());
+
+        // A stuck/compensating saga with no stored downstream ids recovers by controlled transition.
+        seedOrder("ord_internal_comp_1", "PENDING_PAYMENT", "cust_internal_comp_1",
+                "internal-comp-idem-1", "hash-comp-1", "corr-comp-1", now);
+        seedSaga("ord_internal_comp_1", "COMPENSATING", null, null,
+                "PAYMENT_FAILED", "PAYMENT", "previous cleanup failed", now);
+        HttpResponse<String> compensated = postInternalCompensate(
+                "/internal/v1/orders/ord_internal_comp_1/compensate", sagaRecoveryToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-comp-recover-1");
+        assertEquals(200, compensated.statusCode(), compensated.body());
+        assertEquals("FAILED", JsonPath.read(compensated.body(), "$.orderStatus"));
+        assertEquals("COMPENSATED", JsonPath.read(compensated.body(), "$.sagaStatus"));
+        assertEquals(true, JsonPath.read(compensated.body(), "$.compensatedNow"));
+        assertEquals("saga-recovery-worker", JsonPath.read(compensated.body(), "$.actorRef"));
+        assertEquals("COMPENSATED", jdbcTemplate.queryForObject(
+                "SELECT status FROM checkout_sagas WHERE order_id = 'ord_internal_comp_1'", String.class));
+        assertEquals("FAILED", jdbcTemplate.queryForObject(
+                "SELECT status FROM orders WHERE id = 'ord_internal_comp_1'", String.class));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM outbox
+                WHERE aggregate_id = 'ord_internal_comp_1' AND event_type = 'orders.order.failed.v1'
+                """, Integer.class));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM order_internal_actions
+                WHERE order_id = 'ord_internal_comp_1' AND action = 'ORDER_COMPENSATE'
+                  AND actor_ref = 'saga-recovery-worker' AND reason = 'RECOVERY_RETRY'
+                  AND outcome = 'COMPENSATED'
+                """, Integer.class));
+
+        HttpResponse<String> replay = postInternalCompensate(
+                "/internal/v1/orders/ord_internal_comp_1/compensate", sagaRecoveryToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-comp-recover-2");
+        assertEquals(200, replay.statusCode(), replay.body());
+        assertEquals(false, JsonPath.read(replay.body(), "$.compensatedNow"));
+        assertEquals("COMPENSATED", JsonPath.read(replay.body(), "$.sagaStatus"));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM order_internal_actions
+                WHERE order_id = 'ord_internal_comp_1' AND outcome = 'ALREADY_COMPENSATED'
+                """, Integer.class));
+
+        // A confirmed order must not be silently compensated through this internal endpoint.
+        seedOrder("ord_internal_done_1", "CONFIRMED", "cust_internal_done_1",
+                "internal-done-idem-1", "hash-done-1", "corr-done-1", now);
+        seedSaga("ord_internal_done_1", "COMPLETED", "rsv_done", "pay_done",
+                null, null, null, now);
+        HttpResponse<String> rejected = postInternalCompensate(
+                "/internal/v1/orders/ord_internal_done_1/compensate", sagaRecoveryToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-done-comp-1");
+        assertEquals(409, rejected.statusCode(), rejected.body());
+        assertEquals("ORDER_STATE_CONFLICT", JsonPath.read(rejected.body(), "$.code"));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM order_internal_actions
+                WHERE order_id = 'ord_internal_done_1' AND outcome = 'REJECTED_COMPLETED'
+                """, Integer.class));
+
+        // Scope separation and actor checks: reference caller cannot compensate; customer token cannot.
+        assertEquals(403, postInternalCompensate(
+                "/internal/v1/orders/ord_internal_ref_1/compensate", invoiceServiceToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-scope-1").statusCode());
+        assertEquals(403, postInternalCompensate(
+                "/internal/v1/orders/ord_internal_ref_1/compensate", adminToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-scope-2").statusCode());
+        assertEquals(400, postInternalCompensate(
+                "/internal/v1/orders/ord_internal_ref_1/compensate", sagaRecoveryToken,
+                "{\"reason\":\"bad reason\"}", "corr-validation-1").statusCode());
+        assertEquals(404, postInternalCompensate(
+                "/internal/v1/orders/ord_missing/compensate", sagaRecoveryToken,
+                "{\"reason\":\"RECOVERY_RETRY\"}", "corr-missing-1").statusCode());
+    }
+
+    private void seedOrder(String orderId, String status, String customerRef, String idemKey,
+                           String requestHash, String correlationId, Instant now) {
+        Timestamp ts = Timestamp.from(now);
+        jdbcTemplate.update("""
+                        INSERT INTO orders (
+                            id, customer_ref, status, total_amount_minor, currency, idempotency_key,
+                            request_hash, correlation_id, cancel_idempotency_key, created_at, updated_at, version
+                        ) VALUES (?, ?, ?, 500, 'USD', ?, ?, ?, NULL, ?, ?, 0)
+                        """,
+                orderId, customerRef, status, idemKey, requestHash, correlationId, ts, ts);
+    }
+
+    private void seedSaga(String orderId, String status, String reservationId, String paymentId,
+                          String failureReason, String failedStep, String lastError, Instant now) {
+        Timestamp ts = Timestamp.from(now);
+        jdbcTemplate.update("""
+                        INSERT INTO checkout_sagas (
+                            order_id, status, reservation_id, payment_id, failure_reason, failed_step,
+                            last_error, created_at, updated_at, version
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                        """,
+                orderId, status, reservationId, paymentId, failureReason, failedStep, lastError, ts, ts);
+    }
+
+    private HttpResponse<String> getInternal(String path, String token) throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + path))
+                .timeout(Duration.ofSeconds(10))
+                .GET();
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return send(builder.build());
+    }
+
+    private HttpResponse<String> postInternalCompensate(
+            String path, String token, String body, String correlationId) throws Exception {
+        return send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + path))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .header("X-Correlation-Id", correlationId)
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build());
+    }
+
+    private static void createServiceClient(
+            String token, String clientId, String secret, List<String> optionalScopes)
+            throws Exception {
+        String scopesJson = optionalScopes.stream()
+                .map(scope -> "\"" + scope + "\"")
+                .collect(java.util.stream.Collectors.joining(","));
+        String body = """
+                {"clientId":"%s","enabled":true,"publicClient":false,
+                 "secret":"%s","serviceAccountsEnabled":true,
+                 "directAccessGrantsEnabled":false,"standardFlowEnabled":false,
+                 "protocol":"openid-connect",
+                 "optionalClientScopes":[%s],
+                 "protocolMappers":[
+                   {"name":"order-audience","protocol":"openid-connect",
+                    "protocolMapper":"oidc-audience-mapper",
+                    "config":{"included.client.audience":"%s","access.token.claim":"true",
+                    "id.token.claim":"false"}}
+                 ],
+                 "fullScopeAllowed":true}
+                """.formatted(clientId, secret, scopesJson, AUDIENCE);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/admin/realms/" + REALM + "/clients"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertTrue(response.statusCode() == 201 || response.statusCode() == 409,
+                response.statusCode() + " " + response.body());
+    }
+
+    private static String clientCredentialsToken(
+            String clientId, String clientSecret, String scope) throws Exception {
+        String basic = Base64.getEncoder().encodeToString(
+                (clientId + ":" + clientSecret).getBytes(StandardCharsets.UTF_8));
+        String form = "grant_type=client_credentials&scope=" + encode(scope);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(keycloakBase() + "/realms/" + REALM + "/protocol/openid-connect/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Authorization", "Basic " + basic)
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build();
+        HttpResponse<String> response = sendStatic(request);
+        assertEquals(200, response.statusCode(), response.body());
+        return JsonPath.read(response.body(), "$.access_token");
     }
 
     private HttpResponse<String> post(String path, String idempotencyKey, String correlationId, String body)

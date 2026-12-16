@@ -50,16 +50,64 @@ paths:
                 type: object
                 additionalProperties: true
   /v1/orders:
-    post:
-      operationId: createOrder
-      summary: createOrder
+    get:
+      operationId: listOrders
+      summary: List orders with ownership, filters and cursor pagination
+      security:
+      - oauth2:
+        - orders.read.own
+      - oauth2:
+        - orders.read.all
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING_PAYMENT
+          - CONFIRMED
+          - FULFILLING
+          - COMPLETED
+          - FAILED
+          - CANCELLED
+      - name: customerRef
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
-        '201':
-          description: Created order
+        '200':
+          description: Order page
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderResponse'
+                $ref: '#/components/schemas/OrderPageResponse'
         '400':
           description: RFC 9457 error 400
           content:
@@ -78,28 +126,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-        '409':
-          description: RFC 9457 error 409
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
-      security:
-      - oauth2:
-        - orders.write
-      parameters:
-      - name: Idempotency-Key
-        in: header
-        required: true
-        description: Required idempotency key
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOrderRequest'
   /v1/orders/{orderId}:
     get:
       operationId: getOrder
@@ -202,6 +228,144 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CancelOrderRequest'
+  /internal/v1/orders/{orderId}/reference:
+    get:
+      operationId: internalOrderReference
+      summary: Internal service-only minimal order reference (invoice validation)
+      description: Not routed at the public edge. Requires service-only scope orders.internal.reference; caller identity (client_id/azp) is recorded in order_internal_actions.
+      security:
+      - oauth2:
+        - orders.internal.reference
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Order reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReferenceResponse'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /internal/v1/orders/{orderId}/compensate:
+    post:
+      operationId: internalCompensateOrder
+      summary: Internal controlled checkout-saga compensation/recovery endpoint
+      description: Not routed at the public edge. Requires service-only scope orders.internal.compensate. Recovers COMPENSATING or stuck saga by idempotent refund/release; completed orders are rejected. Actor/reason/outcome recorded in order_internal_actions.
+      security:
+      - oauth2:
+        - orders.internal.compensate
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompensateOrderRequest'
+      responses:
+        '200':
+          description: Compensated or already terminal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompensationResponse'
+        '400':
+          description: RFC 9457 error 400
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: RFC 9457 error 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /v1/orders/{orderId}/history:
+    get:
+      operationId: getOrderHistory
+      summary: Order state transition history (own or read.all)
+      security:
+      - oauth2:
+        - orders.read.own
+      - oauth2:
+        - orders.read.all
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Order history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderHistoryResponse'
+        '401':
+          description: RFC 9457 error 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: RFC 9457 error 403
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: RFC 9457 error 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
 components:
   securitySchemes:
     oauth2:
@@ -214,12 +378,16 @@ components:
             orders.write: orders.write
             orders.read.own: orders.read.own
             orders.read.all: orders.read.all
+            orders.internal.reference: Service-only internal order reference read for invoice validation
+            orders.internal.compensate: Service-only controlled checkout-saga compensation/recovery
         clientCredentials:
           tokenUrl: http://localhost:18080/realms/ecommerce/protocol/openid-connect/token
           scopes:
             orders.write: orders.write
             orders.read.own: orders.read.own
             orders.read.all: orders.read.all
+            orders.internal.reference: Service-only internal order reference read for invoice validation
+            orders.internal.compensate: Service-only controlled checkout-saga compensation/recovery
   schemas:
     ProblemDetail:
       type: object
@@ -344,3 +512,122 @@ components:
           format: date-time
         version:
           type: integer
+    OrderReferenceResponse:
+      type: object
+      required:
+      - orderId
+      - customerRef
+      - status
+      - totalAmountMinor
+      - currency
+      - createdAt
+      - updatedAt
+      properties:
+        orderId:
+          type: string
+        customerRef:
+          type: string
+        status:
+          type: string
+        totalAmountMinor:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    CompensateOrderRequest:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          pattern: ^[A-Z0-9_]{3,64}$
+          maxLength: 64
+      additionalProperties: false
+    CompensationResponse:
+      type: object
+      required:
+      - orderId
+      - orderStatus
+      - sagaStatus
+      - reservationId
+      - paymentId
+      - reasonCode
+      - failedStep
+      - compensatedNow
+      - actorRef
+      - recordedAt
+      properties:
+        orderId:
+          type: string
+        orderStatus:
+          type: string
+        sagaStatus:
+          type: string
+        reservationId:
+          type:
+          - string
+          - 'null'
+        paymentId:
+          type:
+          - string
+          - 'null'
+        reasonCode:
+          type:
+          - string
+          - 'null'
+        failedStep:
+          type:
+          - string
+          - 'null'
+        compensatedNow:
+          type: boolean
+        actorRef:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    OrderHistoryResponse:
+      type: object
+      required:
+      - orderId
+      - status
+      - occurredAt
+      - reason
+      - actorRef
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        actorRef:
+          type: string
+      additionalProperties: false
+    OrderPageResponse:
+      type: object
+      required:
+      - orders
+      - nextCursor
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderResponse'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class CheckoutSagaStateService {
@@ -40,6 +41,11 @@ public class CheckoutSagaStateService {
     public CheckoutSaga get(String orderId) {
         return sagaRepository.find(orderId)
                 .orElseThrow(() -> new IllegalStateException("Checkout saga not found for " + orderId));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CheckoutSaga> find(String orderId) {
+        return sagaRepository.find(orderId);
     }
 
     @Transactional
@@ -79,7 +85,7 @@ public class CheckoutSagaStateService {
                     current.requestHash(), current.correlationId(), current.cancelIdempotencyKey(),
                     current.createdAt(), now, current.version() + 1, current.lines());
             OutboxEvent event = eventFactory.orderConfirmed(confirmed, paymentId);
-            orderRepository.updateConfirmation(confirmed, event);
+            orderRepository.updateConfirmation(confirmed, event, "checkout-saga");
             result = confirmed;
         } else if (current.status() != OrderStatus.CONFIRMED) {
             throw new CheckoutConflictException("ORDER_STATE_CONFLICT", "CONFIRM",
@@ -125,7 +131,7 @@ public class CheckoutSagaStateService {
                     current.requestHash(), current.correlationId(), current.cancelIdempotencyKey(),
                     current.createdAt(), now, current.version() + 1, current.lines());
             OutboxEvent event = eventFactory.orderFailed(failed, reasonCode, failedStep);
-            orderRepository.updateFailure(failed, event);
+            orderRepository.updateFailure(failed, event, reasonCode, "checkout-saga");
             result = failed;
         } else if (current.status() != OrderStatus.FAILED && current.status() != OrderStatus.CANCELLED) {
             throw new CheckoutConflictException("ORDER_STATE_CONFLICT", failedStep,

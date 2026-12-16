@@ -7,7 +7,9 @@ import com.example.ecommerce.order.domain.Order;
 import com.example.ecommerce.order.domain.OrderLine;
 import com.example.ecommerce.order.domain.OrderNotFoundException;
 import com.example.ecommerce.order.domain.OrderStateConflictException;
+import com.example.ecommerce.order.domain.OrderPage;
 import com.example.ecommerce.order.domain.OrderStatus;
+import com.example.ecommerce.order.domain.OrderStatusHistory;
 import com.example.ecommerce.order.outbox.OrderEventFactory;
 import com.example.ecommerce.order.outbox.OutboxEvent;
 import com.example.ecommerce.order.repository.OrderRepository;
@@ -22,6 +24,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Base64;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -87,6 +91,60 @@ public class OrderService {
         return order;
     }
 
+    @Transactional(readOnly = true)
+    public OrderPage listOrders(
+            String customerRefFilter,
+            String statusFilter,
+            String fromText,
+            String toText,
+            int limit,
+            String cursorText,
+            OrderActor actor) {
+        if (limit < 1 || limit > 100) {
+            throw new IllegalArgumentException("limit must be between 1 and 100");
+        }
+        String effectiveCustomerRef;
+        if (actor.canReadAll()) {
+            effectiveCustomerRef = trimToNull(customerRefFilter);
+        } else {
+            if (StringUtils.hasText(customerRefFilter)
+                    && !customerRefFilter.trim().equals(actor.customerRef())) {
+                throw new com.example.ecommerce.order.domain.OrderAccessDeniedException(
+                        "Authenticated customer can only list own orders");
+            }
+            effectiveCustomerRef = actor.customerRef();
+        }
+        OrderStatus status = null;
+        if (StringUtils.hasText(statusFilter)) {
+            try {
+                status = OrderStatus.valueOf(statusFilter.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException("status must be a valid order status", ex);
+            }
+        }
+        Instant from = parseOptionalInstant(fromText, "from");
+        Instant to = parseOptionalInstant(toText, "to");
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException("from must not be after to");
+        }
+        Cursor cursor = decodeCursor(cursorText);
+        int fetchLimit = limit + 1;
+        List<Order> rows = repository.search(
+                effectiveCustomerRef, status, from, to,
+                cursor.createdAt(), cursor.orderId(), fetchLimit);
+        boolean hasMore = rows.size() > limit;
+        List<Order> page = hasMore ? rows.subList(0, limit) : rows;
+        String nextCursor = hasMore ? encodeCursor(page.getLast()) : null;
+        return new OrderPage(List.copyOf(page), nextCursor);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderStatusHistory> getOrderHistory(String orderId, OrderActor actor) {
+        Order order = repository.findById(orderId).orElseThrow(() -> new OrderNotFoundException(orderId));
+        actor.requireReadAccess(order.customerRef());
+        return repository.findHistory(orderId);
+    }
+
     @Transactional
     public Order cancelOrder(
             String orderId, String idempotencyKey, CancelOrderRequest request, OrderActor actor) {
@@ -117,8 +175,48 @@ public class OrderService {
                 current.version() + 1,
                 current.lines());
         OutboxEvent event = eventFactory.orderCancelled(cancelled, request.reason().trim());
-        repository.updateCancellation(cancelled, event);
+        repository.updateCancellation(cancelled, event, request.reason().trim(), actor.customerRef());
         return cancelled;
+    }
+
+    private static Instant parseOptionalInstant(String value, String name) {
+        if (!StringUtils.hasText(value)) {
+            return null;
+        }
+        try {
+            return Instant.parse(value.trim());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException(name + " must be an ISO-8601 instant", ex);
+        }
+    }
+
+    private static String encodeCursor(Order order) {
+        String raw = order.createdAt().toString() + "|" + order.id();
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static Cursor decodeCursor(String cursor) {
+        if (!StringUtils.hasText(cursor)) {
+            return new Cursor(null, null);
+        }
+        try {
+            String raw = new String(Base64.getUrlDecoder().decode(cursor.trim()), StandardCharsets.UTF_8);
+            int separator = raw.indexOf('|');
+            if (separator <= 0 || separator == raw.length() - 1) {
+                throw new IllegalArgumentException("cursor is malformed");
+            }
+            Instant createdAt = Instant.parse(raw.substring(0, separator));
+            return new Cursor(createdAt, raw.substring(separator + 1));
+        } catch (IllegalArgumentException | DateTimeParseException ex) {
+            throw new IllegalArgumentException("cursor is invalid", ex);
+        }
+    }
+
+    private static String trimToNull(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    private record Cursor(Instant createdAt, String orderId) {
     }
 
     private static String requireNonBlank(String value, String name) {

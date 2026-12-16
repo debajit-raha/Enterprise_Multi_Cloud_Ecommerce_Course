@@ -17,7 +17,7 @@
 - Added relay scheduler, typed env-driven properties and test scheduling disable flag.
 - Added real PostgreSQL 18.7 + Kafka 4.4.0 integration test for `inventory.stock.reserved.v1` contract envelope, published marking, failure attempts/dead-letter and no republish.
 - No existing API/security/business behavior changed; outbox writer remains in service transaction from first slice.
-- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`57`; do not deploy them from this slice.
+- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`65`; do not deploy them from this slice.
 - **NOT IN PRODUCTION PATH / DO NOT DEPLOY WITHOUT ADR:** OpenShift runtime, HashiCorp Nomad/Consul/Boundary, alternate databases, non-approved event brokers, and any cloud resource created outside Terraform/CI with budget/approval. No cloud deploy or credential was used here.
 - **Removed files in this slice:** None
 

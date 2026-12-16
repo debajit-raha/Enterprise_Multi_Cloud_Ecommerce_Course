@@ -25,4 +25,13 @@ public class WebhookRepository {
                 OffsetDateTime.ofInstant(receivedAt, ZoneOffset.UTC));
         return rows == 1;
     }
+
+    public void markReconciliationOutcome(String provider, String eventId, String outcome) {
+        jdbcTemplate.update("""
+                        UPDATE webhook_events
+                        SET reconciliation_outcome = ?
+                        WHERE provider = ? AND event_id = ?
+                        """,
+                outcome, provider, eventId);
+    }
 }

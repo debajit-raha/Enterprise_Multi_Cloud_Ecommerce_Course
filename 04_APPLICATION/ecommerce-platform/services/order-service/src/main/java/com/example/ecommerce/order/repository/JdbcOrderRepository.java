@@ -3,6 +3,7 @@ package com.example.ecommerce.order.repository;
 import com.example.ecommerce.order.domain.Order;
 import com.example.ecommerce.order.domain.OrderLine;
 import com.example.ecommerce.order.domain.OrderStatus;
+import com.example.ecommerce.order.domain.OrderStatusHistory;
 import com.example.ecommerce.order.outbox.OutboxEvent;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -12,6 +13,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,11 +67,12 @@ public class JdbcOrderRepository implements OrderRepository {
                     order.id(), line.sku(), line.quantity(), line.unitPriceMinor(), order.currency(),
                     line.lineTotalMinor(), now);
         }
+        insertHistory(order.id(), order.status().name(), "CREATED", order.customerRef(), order.createdAt());
         insertOutbox(event);
     }
 
     @Override
-    public void updateCancellation(Order order, OutboxEvent event) {
+    public void updateCancellation(Order order, OutboxEvent event, String reason, String actorRef) {
         int updated = jdbcTemplate.update("""
                         UPDATE orders
                         SET status = ?, cancel_idempotency_key = ?, updated_at = ?, version = ?
@@ -80,20 +83,21 @@ public class JdbcOrderRepository implements OrderRepository {
         if (updated != 1) {
             throw new IllegalStateException("Concurrent modification detected for order " + order.id());
         }
+        insertHistory(order.id(), order.status().name(), reason, actorRef, order.updatedAt());
         insertOutbox(event);
     }
 
     @Override
-    public void updateConfirmation(Order order, OutboxEvent event) {
-        updateStatus(order, event);
+    public void updateConfirmation(Order order, OutboxEvent event, String actorRef) {
+        updateStatus(order, event, "CHECKOUT_CONFIRMED", actorRef);
     }
 
     @Override
-    public void updateFailure(Order order, OutboxEvent event) {
-        updateStatus(order, event);
+    public void updateFailure(Order order, OutboxEvent event, String reason, String actorRef) {
+        updateStatus(order, event, reason, actorRef);
     }
 
-    private void updateStatus(Order order, OutboxEvent event) {
+    private void updateStatus(Order order, OutboxEvent event, String reason, String actorRef) {
         int updated = jdbcTemplate.update("""
                         UPDATE orders
                         SET status = ?, updated_at = ?, version = ?
@@ -104,7 +108,93 @@ public class JdbcOrderRepository implements OrderRepository {
         if (updated != 1) {
             throw new IllegalStateException("Concurrent modification detected for order " + order.id());
         }
+        insertHistory(order.id(), order.status().name(), reason, actorRef, order.updatedAt());
         insertOutbox(event);
+    }
+
+    @Override
+    public List<Order> search(
+            String customerRef,
+            OrderStatus status,
+            Instant from,
+            Instant to,
+            Instant cursorCreatedAt,
+            String cursorOrderId,
+            int limit) {
+        StringBuilder sql = new StringBuilder("SELECT " + ORDER_COLUMNS + " FROM orders WHERE 1 = 1");
+        List<Object> args = new ArrayList<>();
+        if (customerRef != null) {
+            sql.append(" AND customer_ref = ?");
+            args.add(customerRef);
+        }
+        if (status != null) {
+            sql.append(" AND status = ?");
+            args.add(status.name());
+        }
+        if (from != null) {
+            sql.append(" AND created_at >= ?");
+            args.add(toOffsetDateTime(from));
+        }
+        if (to != null) {
+            sql.append(" AND created_at <= ?");
+            args.add(toOffsetDateTime(to));
+        }
+        if (cursorCreatedAt != null && cursorOrderId != null) {
+            sql.append(" AND (created_at, id) < (?, ?)");
+            args.add(toOffsetDateTime(cursorCreatedAt));
+            args.add(cursorOrderId);
+        }
+        sql.append(" ORDER BY created_at DESC, id DESC LIMIT ?");
+        args.add(limit);
+        List<OrderHeader> headers = jdbcTemplate.query(sql.toString(),
+                (rs, rowNum) -> mapHeader(rs), args.toArray());
+        List<Order> orders = new ArrayList<>();
+        for (OrderHeader header : headers) {
+            List<OrderLine> lines = jdbcTemplate.query("""
+                            SELECT sku, quantity, unit_price_minor, line_total_minor
+                            FROM order_lines WHERE order_id = ? ORDER BY id
+                            """,
+                    (rs, rowNum) -> new OrderLine(
+                            rs.getString("sku"), rs.getInt("quantity"),
+                            rs.getLong("unit_price_minor"), rs.getLong("line_total_minor")),
+                    header.id());
+            orders.add(header.toOrder(lines));
+        }
+        return orders;
+    }
+
+    @Override
+    public List<OrderStatusHistory> findHistory(String orderId) {
+        return jdbcTemplate.query("""
+                        SELECT order_id, status, occurred_at, reason, actor_ref
+                        FROM order_status_history
+                        WHERE order_id = ?
+                        ORDER BY occurred_at ASC, id ASC
+                        """,
+                (rs, rowNum) -> new OrderStatusHistory(
+                        rs.getString("order_id"),
+                        rs.getString("status"),
+                        toInstant(rs.getObject("occurred_at", OffsetDateTime.class)),
+                        rs.getString("reason"),
+                        rs.getString("actor_ref")),
+                orderId);
+    }
+
+    private void insertHistory(
+            String orderId, String status, String reason, String actorRef, Instant occurredAt) {
+        jdbcTemplate.update("""
+                        INSERT INTO order_status_history (order_id, status, reason, actor_ref, occurred_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                orderId, status, truncate(reason, 128), truncate(actorRef, 128),
+                toOffsetDateTime(occurredAt));
+    }
+
+    private static String truncate(String value, int max) {
+        if (value == null || value.isBlank()) {
+            return "UNKNOWN";
+        }
+        return value.length() <= max ? value : value.substring(0, max);
     }
 
     private Optional<Order> findOne(String sql, Object... args) {

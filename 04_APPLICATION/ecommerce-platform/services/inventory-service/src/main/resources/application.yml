@@ -54,7 +54,13 @@ ecommerce:
     issuer-uri: ${OAUTH_ISSUER_URI:http://127.0.0.1:18080/realms/inventory-proof}
     audience: ${OAUTH_AUDIENCE:inventory-service}
   inventory:
-    reservation-ttl: PT15M
+    reservation-ttl: ${INVENTORY_RESERVATION_TTL:PT15M}
+    expiry:
+      scheduling-enabled: ${INVENTORY_EXPIRY_SCHEDULING_ENABLED:true}
+      poll-interval-ms: ${INVENTORY_EXPIRY_POLL_INTERVAL_MS:5000}
+      initial-delay-ms: ${INVENTORY_EXPIRY_INITIAL_DELAY_MS:5000}
+      batch-size: ${INVENTORY_EXPIRY_BATCH_SIZE:50}
+      reason: ${INVENTORY_EXPIRY_REASON:RESERVATION_EXPIRED}
   outbox:
     kafka:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:19092}

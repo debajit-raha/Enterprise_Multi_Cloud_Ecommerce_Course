@@ -32,7 +32,7 @@ Outbox publishers and Kafka consumers must not invent event shapes independently
 
 ## Deliberately deferred
 
-Outbox relay/publisher implementations (`20`–`25`), Kafka consumers (`26`–`27`), Flink jobs (`37`), Confluent Cloud deployment (`45`/`56`), AWS Terraform/IaC (`44`–`47`), full running-service API contract tests (`38`), code generation/SDKs, UI. No cloud deployment or real AWS call in this slice.
+Outbox relay/publisher implementations (`20`–`25`), Kafka consumers (`26`–`27`), Flink jobs (`37`), Confluent Cloud deployment (`62`), AWS account/Terraform/IaC/console (`44`–`52`), full running-service API contract tests (`38`), code generation/SDKs, UI. No cloud deployment or real AWS call in this slice.
 
 ## Production impact, situation-based choices, pros/cons and warnings
 
@@ -6693,10 +6693,10 @@ curl -s http://127.0.0.1:18085/subjects | python3 -m json.tool
 docker compose -f contracts/compose.yaml down -v --remove-orphans
 ```
 
-Local stack is ephemeral/local-only. Do not reuse local schema-registry URL/credentials in AWS/Confluent Cloud. Managed Confluent Cloud topics/schemas/ACLs/private network are planned in `45`/`56` with explicit account/budget approval.
+Local stack is ephemeral/local-only. Do not reuse local schema-registry URL/credentials in AWS/Confluent Cloud. Managed Confluent Cloud topics/schemas/ACLs/private network are planned in `61`/`62` with explicit account/budget approval.
 
 ---
 
 # 5. Follow-up queue
 
-This slice is `19`. Next apply turn applies/validates `19` in actual repo. Next reference-creation turn after applying `19` is `20-CATALOG-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` (catalog-service DynamoDB outbox relay -> Kafka using these contracts and Schema Registry). Follow `20`–`57` in exact order; do not skip dependencies. Do not rewrite this document after apply; create a new numbered contract update reference if the contract changes.
+This slice is `19`. Next apply turn applies/validates `19` in actual repo. Next reference-creation turn after applying `19` is `20-CATALOG-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` (catalog-service DynamoDB outbox relay -> Kafka using these contracts and Schema Registry). Follow `20`–`65` in exact order; do not skip dependencies. Do not rewrite this document after apply; create a new numbered contract update reference if the contract changes.

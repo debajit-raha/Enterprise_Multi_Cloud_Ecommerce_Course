@@ -7,7 +7,7 @@
 > **Document status:** REFERENCE CREATED — implemented, applied and validated in actual repository
 > **Applied in actual repository:** YES — actual repository contains all files below and final validation passed on 2026-12-16
 > **Predecessor references:** `19` contracts foundation; for later slices the immediately preceding numbered outbox/consumer slice
-> **Successor in follow-up queue:** `21-ORDER-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` then `22`–`57` in exact order.
+> **Successor in follow-up queue:** `21-ORDER-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` then `22`–`65` in exact order.
 > **Immutability rule:** this document and all earlier numbered `.md` files are immutable after apply. Any later contract/behavior change must be a new numbered reference and a new map log entry.
 
 ## Clear classification (required distinction)
@@ -17,7 +17,7 @@
 - Added env-driven configuration and test scheduling disable flag.
 - Added real DynamoDB Local + real Kafka 4.4.0 integration test including contract schema assertion and dead-letter/attempt behavior.
 - No HTTP API behavior, product persistence transaction, or security configuration changed.
-- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`57`; do not deploy them from this slice.
+- **OPTIONAL COMPARISON LAB:** none added in this slice. AWS MSK/EventBridge/SQS/KMS/IAM/CloudWatch/Terraform and Confluent Cloud options remain future planned slices `44`–`65`; do not deploy them from this slice.
 - **NOT IN PRODUCTION PATH / DO NOT DEPLOY WITHOUT ADR:** OpenShift runtime, HashiCorp Nomad/Consul/Boundary, alternate databases, non-approved event brokers, and any cloud resource created outside Terraform/CI with budget/approval. No cloud deploy or credential was used here.
 - **Removed files in this slice:** None
 
@@ -33,7 +33,7 @@ Implemented:
 - No HTTP API behavior, product persistence transaction, or security configuration changed.
 
 Deferred / not in this slice:
-- No cloud MSK/IAM/SASL/TLS wiring or Terraform (future `44`–`56`).
+- No cloud MSK/IAM/SASL/TLS wiring or Terraform (future `44`–`65`).
 - No Schema Registry wire serializer/magic-byte encoding in service producer; registry compatibility gate is reference `19` and contract envelope assertions run in tests.
 - No DynamoDB Streams; local slice uses filtered Scan. High-volume production should move to dedicated outbox GSI/Streams or lease-based claim before horizontal relay scaling.
 - No observability dashboard/alerts (future observability slice); structured logs and result counters exist.
@@ -2109,4 +2109,4 @@ Testcontainers containers are closed by `@AfterAll`/Ryuk; no `ecom-contracts` co
 
 ## Next flow
 
-This slice is `20`. Next reference-creation/apply flow is: **`21-ORDER-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` then `22`–`57` in exact order.**. Continue in strict numbered order; do not skip dependencies and do not modify applied references in place. Deployment remains blocked until all mandatory gates pass and a deployment report shows PASS for every required category; no cloud deployment is approved by this document.
+This slice is `20`. Next reference-creation/apply flow is: **`21-ORDER-SERVICE_OUTBOX_RELAY_KAFKA_SLICE_FULL_REFERENCE.md` then `22`–`65` in exact order.**. Continue in strict numbered order; do not skip dependencies and do not modify applied references in place. Deployment remains blocked until all mandatory gates pass and a deployment report shows PASS for every required category; no cloud deployment is approved by this document.

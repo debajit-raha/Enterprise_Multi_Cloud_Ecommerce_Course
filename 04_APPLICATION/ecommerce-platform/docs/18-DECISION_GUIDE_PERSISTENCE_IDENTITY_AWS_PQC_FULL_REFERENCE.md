@@ -445,10 +445,10 @@ The **kitchen tools** are cloud services: RDS vs Azure Database vs Cloud SQL, Dy
 | Is Keycloak best for AWS? | Keycloak is best locally and good for self-hosted/multicloud. Cognito is lower-ops on AWS. Managed enterprise IdP fits enterprise identity. | Keep Keycloak local. Add production IdP via AWS Terraform slice. |
 | Header token or cookie? | Header bearer for APIs/services. BFF + HttpOnly cookie + CSRF + rotation for browser UI. Never refresh tokens in microservices. | Add BFF slice `40` later. |
 | Is our security strong? | Strong fundamentals in code and tests. Not complete for production AWS until infra, secrets, mTLS/client credentials, BFF, PQC labs and evidence exist. | Follow future numbered slices in map. |
-| Is our app hardened for real AWS? | Not yet. Local slices are solid; AWS infrastructure and hardening are future slices. | Terraform/network/runtime/observability slices `44`–`46`. |
-| Is it high-performing CRUD? | No benchmark evidence yet. Good patterns exist, but tuning and load evidence are missing. | Performance/stress slice `50`. |
+| Is our app hardened for real AWS? | Not yet. Local slices are solid; AWS infrastructure and hardening are future slices. | AWS setup `44`, Terraform network/platform/data `45`, runtime/ingress/observability `46`, console verification `47`, metrics visualization `48`. |
+| Is it high-performing CRUD? | No benchmark evidence yet. Good patterns exist, but tuning and load evidence are missing. | Performance/stress slice `55`. |
 | Is it PQC safe? | No. Classical crypto only today. PQC is a separate verified migration. | PQC lab slice `42`. |
-| Is it multicloud ready? | Ports/contracts are friendly. Azure/GCP implementations are future slices. | Portability slices `48`–`49`. |
+| Is it multicloud ready? | Ports/contracts are friendly. Azure/GCP implementations are future slices. | Portability slices `53`–`54`. |
 | Are all gaps gone? | No. Many future slices remain. This guide and map list them in order. | Never skip. Apply `17`, then follow `19+` in map. |
 
 ---
@@ -460,7 +460,7 @@ The **kitchen tools** are cloud services: RDS vs Azure Database vs Cloud SQL, Dy
 - created reference documents `01`–`18`
 - applied status
 - pending apply turn (`17` analytics security)
-- planned future documents `19` through `51`, in implementation order
+- planned future documents `19` through `65`, in implementation order
 - decisions, validation log and next-turn pointer
 
 Do not change applied slice files silently. If a decision changes, create a **new numbered `.md`** and update the map. Keep every document complete and self-contained. No “do the same” text. No fake test claims. No deployment without a passed deployment report.

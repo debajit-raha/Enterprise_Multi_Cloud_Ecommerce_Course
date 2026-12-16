@@ -85,6 +85,19 @@ public class JdbcInventoryRepository implements InventoryRepository {
     }
 
     @Override
+    public Optional<String> findNextExpiredHeldForUpdate(Instant now) {
+        List<String> ids = jdbcTemplate.query("""
+                        SELECT id FROM reservations
+                        WHERE status = 'HELD' AND expires_at <= ?
+                        ORDER BY expires_at ASC
+                        LIMIT 1
+                        FOR UPDATE SKIP LOCKED
+                        """,
+                (rs, rowNum) -> rs.getString("id"), toOffsetDateTime(now));
+        return ids.stream().findFirst();
+    }
+
+    @Override
     public void insertReservation(Reservation reservation, List<OutboxEvent> events) {
         OffsetDateTime now = toOffsetDateTime(reservation.createdAt());
         jdbcTemplate.update("""

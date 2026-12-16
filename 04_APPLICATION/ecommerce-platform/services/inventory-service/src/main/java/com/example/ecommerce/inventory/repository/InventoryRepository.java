@@ -5,6 +5,7 @@ import com.example.ecommerce.inventory.domain.StockAdjustment;
 import com.example.ecommerce.inventory.domain.StockItem;
 import com.example.ecommerce.inventory.outbox.OutboxEvent;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,8 @@ public interface InventoryRepository {
     Optional<Reservation> findReservationByIdempotencyKey(String orderId, String idempotencyKey);
 
     Optional<Reservation> findReservationForUpdate(String reservationId);
+
+    Optional<String> findNextExpiredHeldForUpdate(Instant now);
 
     void insertReservation(Reservation reservation, List<OutboxEvent> events);
 

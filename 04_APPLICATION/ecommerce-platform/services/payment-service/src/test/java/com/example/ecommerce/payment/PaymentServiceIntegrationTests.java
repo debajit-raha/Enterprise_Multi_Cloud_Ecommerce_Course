@@ -28,6 +28,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,9 +37,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "ecommerce.outbox.kafka.scheduling-enabled=false")
-@TestPropertySource(properties = "ecommerce.payments.webhook-secret=test-webhook-secret")
+@TestPropertySource(properties = {
+        "ecommerce.payments.webhook-secret=test-webhook-secret",
+        "ecommerce.payments.provider.sandbox-api-key=test-sandbox-api-key",
+        "ecommerce.payments.provider.sandbox-webhook-secret=test-sandbox-webhook-secret",
+        "ecommerce.payments.provider.webhook-tolerance-seconds=300"})
 class PaymentServiceIntegrationTests {
     private static final String WEBHOOK_SECRET = "test-webhook-secret";
+    private static final String SANDBOX_WEBHOOK_SECRET = "test-sandbox-webhook-secret";
     private static final String KEYCLOAK_IMAGE =
             "quay.io/keycloak/keycloak@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406";
     private static final String REALM = "payments-proof";
@@ -289,6 +295,130 @@ class PaymentServiceIntegrationTests {
     }
 
     @Test
+    void sandboxProviderWebhookTimestampReplayAndBusinessReconciliationWork() throws Exception {
+        HttpResponse<String> authorized = authorize("sandbox-pay-1", "corr-sbx-1", """
+                {"orderId":"ord_sbx_1","amountMinor":2500,"currency":"USD",
+                 "provider":"sandbox","paymentMethodToken":"tok_sandbox_ok","capture":false}
+                """);
+        assertEquals(201, authorized.statusCode(), authorized.body());
+        assertEquals("AUTHORIZED", JsonPath.read(authorized.body(), "$.status"));
+        String paymentId = JsonPath.read(authorized.body(), "$.paymentId");
+        String providerReference = JsonPath.read(authorized.body(), "$.providerReference");
+        assertTrue(providerReference.startsWith("sbx_"));
+
+        long timestamp = Instant.now().getEpochSecond();
+        String capturedPayload = """
+                {"eventId":"evt_sbx_cap_1","type":"payment.captured","paymentId":"%s",
+                 "orderId":"ord_sbx_1","amountMinor":2500,"currency":"USD",
+                 "providerReference":"%s"}
+                """.formatted(paymentId, providerReference).trim();
+        String capturedSignature = "t=" + timestamp + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, timestamp + "." + capturedPayload);
+        HttpResponse<String> captured = webhookWithTimestamp(
+                "sandbox", "evt_sbx_cap_1", capturedSignature, Long.toString(timestamp), capturedPayload);
+        assertEquals(200, captured.statusCode(), captured.body());
+        assertEquals("ACCEPTED", JsonPath.read(captured.body(), "$.status"));
+        assertEquals("CAPTURED", jdbcTemplate.queryForObject(
+                "SELECT status FROM payment_transactions WHERE id = ?", String.class, paymentId));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM outbox WHERE aggregate_id = ? AND event_type = 'payments.payment.captured.v1'
+                """, Integer.class, paymentId));
+        assertEquals("CAPTURE_APPLIED", jdbcTemplate.queryForObject("""
+                SELECT reconciliation_outcome FROM webhook_events
+                WHERE provider = 'sandbox' AND event_id = 'evt_sbx_cap_1'
+                """, String.class));
+
+        HttpResponse<String> duplicate = webhookWithTimestamp(
+                "sandbox", "evt_sbx_cap_1", capturedSignature, Long.toString(timestamp), capturedPayload);
+        assertEquals(200, duplicate.statusCode(), duplicate.body());
+        assertEquals("DUPLICATE_IGNORED", JsonPath.read(duplicate.body(), "$.status"));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM outbox WHERE aggregate_id = ? AND event_type = 'payments.payment.captured.v1'
+                """, Integer.class, paymentId));
+
+        long staleTimestamp = timestamp - 1000;
+        String stalePayload = capturedPayload.replace("evt_sbx_cap_1", "evt_sbx_stale");
+        String staleSignature = "t=" + staleTimestamp + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, staleTimestamp + "." + stalePayload);
+        HttpResponse<String> stale = webhookWithTimestamp(
+                "sandbox", "evt_sbx_stale", staleSignature, Long.toString(staleTimestamp), stalePayload);
+        assertEquals(401, stale.statusCode(), stale.body());
+        assertEquals("INVALID_WEBHOOK_SIGNATURE", JsonPath.read(stale.body(), "$.code"));
+
+        long futureTimestamp = timestamp + 1000;
+        String futureSignature = "t=" + futureTimestamp + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, futureTimestamp + "." + stalePayload);
+        HttpResponse<String> future = webhookWithTimestamp(
+                "sandbox", "evt_sbx_future", futureSignature, Long.toString(futureTimestamp), stalePayload);
+        assertEquals(401, future.statusCode(), future.body());
+
+        String tamperedSignature = "t=" + (timestamp + 1) + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, timestamp + "." + capturedPayload);
+        HttpResponse<String> tampered = webhookWithTimestamp(
+                "sandbox", "evt_sbx_tampered", tamperedSignature, Long.toString(timestamp), capturedPayload);
+        assertEquals(401, tampered.statusCode(), tampered.body());
+
+        HttpResponse<String> failedAuthorized = authorize("sandbox-pay-2", "corr-sbx-2", """
+                {"orderId":"ord_sbx_2","amountMinor":1800,"currency":"USD",
+                 "provider":"sandbox","paymentMethodToken":"tok_sandbox_ok","capture":false}
+                """);
+        assertEquals(201, failedAuthorized.statusCode(), failedAuthorized.body());
+        String payment2 = JsonPath.read(failedAuthorized.body(), "$.paymentId");
+        String reference2 = JsonPath.read(failedAuthorized.body(), "$.providerReference");
+        long ts2 = Instant.now().getEpochSecond();
+        String failedPayload = """
+                {"eventId":"evt_sbx_fail_1","type":"payment.failed","paymentId":"%s",
+                 "orderId":"ord_sbx_2","amountMinor":1800,"currency":"USD",
+                 "providerReference":"%s","reasonCode":"SANDBOX_DECLINED"}
+                """.formatted(payment2, reference2).trim();
+        String failedSignature = "t=" + ts2 + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, ts2 + "." + failedPayload);
+        HttpResponse<String> failed = webhookWithTimestamp(
+                "sandbox", "evt_sbx_fail_1", failedSignature, Long.toString(ts2), failedPayload);
+        assertEquals(200, failed.statusCode(), failed.body());
+        assertEquals("FAILED", jdbcTemplate.queryForObject(
+                "SELECT status FROM payment_transactions WHERE id = ?", String.class, payment2));
+        assertEquals("SANDBOX_DECLINED", jdbcTemplate.queryForObject(
+                "SELECT failure_reason FROM payment_transactions WHERE id = ?", String.class, payment2));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM outbox WHERE aggregate_id = ? AND event_type = 'payments.payment.failed.v1'
+                """, Integer.class, payment2));
+
+        HttpResponse<String> mismatchAuthorized = authorize("sandbox-pay-3", "corr-sbx-3", """
+                {"orderId":"ord_sbx_3","amountMinor":900,"currency":"USD",
+                 "provider":"sandbox","paymentMethodToken":"tok_sandbox_ok","capture":false}
+                """);
+        assertEquals(201, mismatchAuthorized.statusCode(), mismatchAuthorized.body());
+        String payment3 = JsonPath.read(mismatchAuthorized.body(), "$.paymentId");
+        String reference3 = JsonPath.read(mismatchAuthorized.body(), "$.providerReference");
+        long ts3 = Instant.now().getEpochSecond();
+        String mismatchPayload = """
+                {"eventId":"evt_sbx_mismatch","type":"payment.captured","paymentId":"%s",
+                 "orderId":"ord_sbx_3","amountMinor":999,"currency":"USD",
+                 "providerReference":"%s"}
+                """.formatted(payment3, reference3).trim();
+        String mismatchSignature = "t=" + ts3 + ",v1="
+                + hmacSha256Hex(SANDBOX_WEBHOOK_SECRET, ts3 + "." + mismatchPayload);
+        HttpResponse<String> mismatch = webhookWithTimestamp(
+                "sandbox", "evt_sbx_mismatch", mismatchSignature, Long.toString(ts3), mismatchPayload);
+        assertEquals(409, mismatch.statusCode(), mismatch.body());
+        assertEquals("RECONCILIATION_CONFLICT", JsonPath.read(mismatch.body(), "$.code"));
+        assertEquals("AUTHORIZED", jdbcTemplate.queryForObject(
+                "SELECT status FROM payment_transactions WHERE id = ?", String.class, payment3));
+        assertEquals(0, jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM webhook_events WHERE provider = 'sandbox' AND event_id = 'evt_sbx_mismatch'
+                """, Integer.class));
+
+        HttpResponse<String> declined = authorize("sandbox-pay-4", "corr-sbx-4", """
+                {"orderId":"ord_sbx_4","amountMinor":500,"currency":"USD",
+                 "provider":"sandbox","paymentMethodToken":"tok_sandbox_declined"}
+                """);
+        assertEquals(201, declined.statusCode(), declined.body());
+        assertEquals("FAILED", JsonPath.read(declined.body(), "$.status"));
+        assertEquals("SANDBOX_DECLINED", JsonPath.read(declined.body(), "$.failureReason"));
+    }
+
+    @Test
     void validationNotFoundAndHealthContractsWork() throws Exception {
         HttpResponse<String> missingHeader = send(HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/v1/payments/authorize"))
@@ -484,6 +614,20 @@ class PaymentServiceIntegrationTests {
                 .header("Content-Type", "application/json")
                 .header("X-Provider-Event-Id", eventId)
                 .header("X-Provider-Signature", signature)
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build());
+    }
+
+    private HttpResponse<String> webhookWithTimestamp(
+            String provider, String eventId, String signature, String timestamp, String payload)
+            throws Exception {
+        return send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/v1/payments/webhooks/" + provider))
+                .header("Content-Type", "application/json")
+                .header("X-Provider-Event-Id", eventId)
+                .header("X-Provider-Signature", signature)
+                .header("X-Provider-Timestamp", timestamp)
                 .timeout(Duration.ofSeconds(10))
                 .POST(HttpRequest.BodyPublishers.ofString(payload))
                 .build());

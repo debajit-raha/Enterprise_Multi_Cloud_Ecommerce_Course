@@ -21,3 +21,7 @@ jobs:
           . .venv-contracts/bin/activate
           python -m pip install --disable-pip-version-check -r contracts/requirements.txt
           ./scripts/verify-contracts.sh --with-schema-registry
+      - name: Verify checkout saga full HTTP flow
+        env:
+          SAGA_SKIP_BUILD: '1'
+        run: ./scripts/verify-checkout-saga.sh

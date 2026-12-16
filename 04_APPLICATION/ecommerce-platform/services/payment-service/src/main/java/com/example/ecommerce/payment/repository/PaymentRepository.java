@@ -12,6 +12,8 @@ public interface PaymentRepository {
 
     Optional<PaymentTransaction> findByIdForUpdate(String paymentId);
 
+    Optional<PaymentTransaction> findByProviderReferenceForUpdate(String provider, String providerReference);
+
     Optional<PaymentTransaction> findByOrderIdAndIdempotencyKey(String orderId, String idempotencyKey);
 
     Optional<PaymentRefund> findRefundByIdempotencyKey(String idempotencyKey);

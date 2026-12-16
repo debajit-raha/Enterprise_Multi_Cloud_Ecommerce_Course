@@ -41,6 +41,14 @@ public class JdbcPaymentRepository implements PaymentRepository {
     }
 
     @Override
+    public Optional<PaymentTransaction> findByProviderReferenceForUpdate(
+            String provider, String providerReference) {
+        return queryPayment("SELECT " + PAYMENT_COLUMNS
+                + " FROM payment_transactions WHERE provider = ? AND provider_reference = ? FOR UPDATE",
+                provider, providerReference);
+    }
+
+    @Override
     public Optional<PaymentTransaction> findByOrderIdAndIdempotencyKey(String orderId, String idempotencyKey) {
         return queryPayment("SELECT " + PAYMENT_COLUMNS
                 + " FROM payment_transactions WHERE order_id = ? AND idempotency_key = ?",

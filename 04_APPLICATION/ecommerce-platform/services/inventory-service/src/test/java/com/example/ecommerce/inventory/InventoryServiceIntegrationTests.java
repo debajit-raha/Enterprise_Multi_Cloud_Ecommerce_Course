@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "ecommerce.outbox.kafka.scheduling-enabled=false")
+        properties = {"ecommerce.outbox.kafka.scheduling-enabled=false", "ecommerce.inventory.expiry.scheduling-enabled=false"})
 class InventoryServiceIntegrationTests {
     private static final String KEYCLOAK_IMAGE =
             "quay.io/keycloak/keycloak@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406";
