@@ -1,0 +1,2047 @@
+{
+  "Resources": {
+    "LabVpc17F821B7": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.42.0.0/16",
+        "EnableDnsHostnames": true,
+        "EnableDnsSupport": true,
+        "InstanceTenancy": "default",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "cdk-aws-cdk-lab-vpc"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet1Subnet33698B58": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.0.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "cdk-aws-cdk-lab-public"
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public"
+          },
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet1RouteTableAE9A0ABD": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet1RouteTableAssociationB2E27949": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1RouteTableAE9A0ABD"
+        },
+        "SubnetId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1Subnet33698B58"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet1DefaultRoute1977BF81": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "LabVpcIGW82336A21"
+        },
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1RouteTableAE9A0ABD"
+        }
+      },
+      "DependsOn": [
+        "LabVpcVPCGW932EA6D0"
+      ]
+    },
+    "LabVpccdkawscdklabpublicSubnet1EIP58E0B267": {
+      "Type": "AWS::EC2::EIP",
+      "Properties": {
+        "Domain": "vpc",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet1NATGatewayFE0B89AE": {
+      "Type": "AWS::EC2::NatGateway",
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "LabVpccdkawscdklabpublicSubnet1EIP58E0B267",
+            "AllocationId"
+          ]
+        },
+        "SubnetId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1Subnet33698B58"
+        },
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      },
+      "DependsOn": [
+        "LabVpccdkawscdklabpublicSubnet1DefaultRoute1977BF81",
+        "LabVpccdkawscdklabpublicSubnet1RouteTableAssociationB2E27949"
+      ]
+    },
+    "LabVpccdkawscdklabpublicSubnet2SubnetA5F537B2": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.1.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "cdk-aws-cdk-lab-public"
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public"
+          },
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet2"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet2RouteTable7B566C84": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-publicSubnet2"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet2RouteTableAssociationD6DFF4E1": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet2RouteTable7B566C84"
+        },
+        "SubnetId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet2SubnetA5F537B2"
+        }
+      }
+    },
+    "LabVpccdkawscdklabpublicSubnet2DefaultRouteF735FFED": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "LabVpcIGW82336A21"
+        },
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet2RouteTable7B566C84"
+        }
+      },
+      "DependsOn": [
+        "LabVpcVPCGW932EA6D0"
+      ]
+    },
+    "LabVpccdkawscdklabprivateSubnet1SubnetB09495D8": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.2.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "cdk-aws-cdk-lab-private"
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private"
+          },
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-privateSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet1RouteTableCCE02FDE": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-privateSubnet1"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet1RouteTableAssociationD7C4E30A": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet1RouteTableCCE02FDE"
+        },
+        "SubnetId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet1SubnetB09495D8"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet1DefaultRouteE4397D50": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1NATGatewayFE0B89AE"
+        },
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet1RouteTableCCE02FDE"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet2SubnetC948603D": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.3.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "cdk-aws-cdk-lab-private"
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private"
+          },
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-privateSubnet2"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet2RouteTable864F960E": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "EcomCdkLab-aws-cdk-lab/LabVpc/cdk-aws-cdk-lab-privateSubnet2"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet2RouteTableAssociation719FC2AF": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet2RouteTable864F960E"
+        },
+        "SubnetId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet2SubnetC948603D"
+        }
+      }
+    },
+    "LabVpccdkawscdklabprivateSubnet2DefaultRouteC0AEBA92": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "LabVpccdkawscdklabpublicSubnet1NATGatewayFE0B89AE"
+        },
+        "RouteTableId": {
+          "Ref": "LabVpccdkawscdklabprivateSubnet2RouteTable864F960E"
+        }
+      }
+    },
+    "LabVpcIGW82336A21": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "cdk-aws-cdk-lab-vpc"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "LabVpcVPCGW932EA6D0": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "InternetGatewayId": {
+          "Ref": "LabVpcIGW82336A21"
+        },
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpcDynamoDbGatewayEndpoint69B713F8": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "RouteTableIds": [
+          {
+            "Ref": "LabVpccdkawscdklabprivateSubnet1RouteTableCCE02FDE"
+          },
+          {
+            "Ref": "LabVpccdkawscdklabprivateSubnet2RouteTable864F960E"
+          }
+        ],
+        "ServiceName": {
+          "Fn::Join": [
+            "",
+            [
+              "com.amazonaws.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".dynamodb"
+            ]
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "cdk-aws-cdk-lab-vpc"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcEndpointType": "Gateway",
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "LabVpcS3GatewayEndpoint69804721": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "RouteTableIds": [
+          {
+            "Ref": "LabVpccdkawscdklabprivateSubnet1RouteTableCCE02FDE"
+          },
+          {
+            "Ref": "LabVpccdkawscdklabprivateSubnet2RouteTable864F960E"
+          }
+        ],
+        "ServiceName": {
+          "Fn::Join": [
+            "",
+            [
+              "com.amazonaws.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".s3"
+            ]
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "Name",
+            "Value": "cdk-aws-cdk-lab-vpc"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcEndpointType": "Gateway",
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "AlbSecurityGroup86A59E99": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "CDK lab ALB: public HTTP listener to the lab catalogue service only",
+        "GroupName": "cdk-aws-cdk-lab-alb-sg",
+        "SecurityGroupIngress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "Description": "Lab HTTP listener on port 80 (synthetic lab only; no TLS certificate in this minimal stack)",
+            "FromPort": 80,
+            "IpProtocol": "tcp",
+            "ToPort": 80
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "AlbSecurityGrouptoEcomCdkLabawscdklabCatalogServiceSecurityGroup245671A1808074AE5FE7": {
+      "Type": "AWS::EC2::SecurityGroupEgress",
+      "Properties": {
+        "Description": "ALB to catalogue target only",
+        "DestinationSecurityGroupId": {
+          "Fn::GetAtt": [
+            "CatalogServiceSecurityGroupCD8067A5",
+            "GroupId"
+          ]
+        },
+        "FromPort": 8080,
+        "GroupId": {
+          "Fn::GetAtt": [
+            "AlbSecurityGroup86A59E99",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "ToPort": 8080
+      }
+    },
+    "CatalogServiceSecurityGroupCD8067A5": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "CDK lab catalogue task: ingress only from the lab ALB; HTTPS and DNS egress only",
+        "GroupName": "cdk-aws-cdk-lab-catalog-sg",
+        "SecurityGroupEgress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "Description": "HTTPS to AWS APIs through the lab NAT gateway / gateway endpoints",
+            "FromPort": 443,
+            "IpProtocol": "tcp",
+            "ToPort": 443
+          },
+          {
+            "CidrIp": "10.42.0.0/16",
+            "Description": "DNS UDP to the VPC resolver",
+            "FromPort": 53,
+            "IpProtocol": "udp",
+            "ToPort": 53
+          },
+          {
+            "CidrIp": "10.42.0.0/16",
+            "Description": "DNS TCP to the VPC resolver",
+            "FromPort": 53,
+            "IpProtocol": "tcp",
+            "ToPort": 53
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    },
+    "CatalogServiceSecurityGroupfromEcomCdkLabawscdklabAlbSecurityGroup411DE9388080724618EA": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "Description": "Catalogue traffic from the lab ALB only",
+        "FromPort": 8080,
+        "GroupId": {
+          "Fn::GetAtt": [
+            "CatalogServiceSecurityGroupCD8067A5",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "AlbSecurityGroup86A59E99",
+            "GroupId"
+          ]
+        },
+        "ToPort": 8080
+      }
+    },
+    "CatalogRepositoryB6B9933B": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "EmptyOnDelete": true,
+        "ImageScanningConfiguration": {
+          "ScanOnPush": true
+        },
+        "ImageTagMutability": "IMMUTABLE",
+        "LifecyclePolicy": {
+          "LifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Expire untagged images after seven days\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countNumber\":7,\"countUnit\":\"days\"},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":2,\"description\":\"Retain only the five most recent images\",\"selection\":{\"tagStatus\":\"any\",\"countType\":\"imageCountMoreThan\",\"countNumber\":5},\"action\":{\"type\":\"expire\"}}]}"
+        },
+        "RepositoryName": "cdk-aws-cdk-lab-catalog",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "CatalogLogGroupB739A745": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/ecs/cdk-aws-cdk-lab/catalog-service",
+        "RetentionInDays": 7,
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "CatalogErrorMetricFilterB497A3B4": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "FilterPattern": "ERROR",
+        "LogGroupName": {
+          "Ref": "CatalogLogGroupB739A745"
+        },
+        "MetricTransformations": [
+          {
+            "DefaultValue": 0,
+            "MetricName": "catalog-service-errors",
+            "MetricNamespace": "Ecommerce/Logs",
+            "MetricValue": "1",
+            "Unit": "Count"
+          }
+        ]
+      }
+    },
+    "CatalogErrorAlarmCB37644D": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmDescription": "CDK lab catalogue task logged ERROR lines; inspect the lab log group (no notification topic exists in this minimal stack)",
+        "AlarmName": "cdk-aws-cdk-lab-catalog-errors",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "MetricName": "catalog-service-errors",
+        "Namespace": "Ecommerce/Logs",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "Threshold": 1,
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "CatalogTableF8EA09BD": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "PK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "SK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "GSI1PK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "GSI1SK",
+            "AttributeType": "S"
+          }
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "DeletionProtectionEnabled": false,
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "GSI1",
+            "KeySchema": [
+              {
+                "AttributeName": "GSI1PK",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "GSI1SK",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "ALL"
+            }
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "PK",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "SK",
+            "KeyType": "RANGE"
+          }
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "StreamSpecification": {
+          "StreamViewType": "NEW_AND_OLD_IMAGES"
+        },
+        "TableName": "cdk-aws-cdk-lab-catalog-table",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "CatalogExecutionRole5DAE8D41": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "Description": "CDK lab catalogue task execution role: pull image from the lab ECR repo and write lab logs only",
+        "RoleName": "cdk-aws-cdk-lab-catalog-execution-role",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "CatalogExecutionRoleDefaultPolicy30D93D1A": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CatalogRepositoryB6B9933B",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": "ecr:GetAuthorizationToken",
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CatalogLogGroupB739A745",
+                  "Arn"
+                ]
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "CatalogExecutionRoleDefaultPolicy30D93D1A",
+        "Roles": [
+          {
+            "Ref": "CatalogExecutionRole5DAE8D41"
+          }
+        ]
+      }
+    },
+    "CatalogTaskRole559CC3F6": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "Description": "CDK lab catalogue task role: DynamoDB access to the lab catalogue table and its GSI only",
+        "Policies": [
+          {
+            "PolicyDocument": {
+              "Statement": [
+                {
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:UpdateItem",
+                    "dynamodb:DeleteItem",
+                    "dynamodb:Query",
+                    "dynamodb:Scan",
+                    "dynamodb:ConditionCheckItem",
+                    "dynamodb:TransactWriteItems",
+                    "dynamodb:TransactGetItems",
+                    "dynamodb:DescribeTable"
+                  ],
+                  "Effect": "Allow",
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "CatalogTableF8EA09BD",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Join": [
+                        "",
+                        [
+                          {
+                            "Fn::GetAtt": [
+                              "CatalogTableF8EA09BD",
+                              "Arn"
+                            ]
+                          },
+                          "/index/*"
+                        ]
+                      ]
+                    }
+                  ],
+                  "Sid": "CatalogDynamoDbAccess"
+                }
+              ],
+              "Version": "2012-10-17"
+            },
+            "PolicyName": "CatalogDynamoDbAccess"
+          }
+        ],
+        "RoleName": "cdk-aws-cdk-lab-catalog-task-role",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "LabClusterA4B25836": {
+      "Type": "AWS::ECS::Cluster",
+      "Properties": {
+        "ClusterName": "cdk-aws-cdk-lab-cluster",
+        "ClusterSettings": [
+          {
+            "Name": "containerInsights",
+            "Value": "enabled"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "LabCluster09270888": {
+      "Type": "AWS::ECS::ClusterCapacityProviderAssociations",
+      "Properties": {
+        "CapacityProviders": [
+          "FARGATE",
+          "FARGATE_SPOT"
+        ],
+        "Cluster": {
+          "Ref": "LabClusterA4B25836"
+        },
+        "DefaultCapacityProviderStrategy": []
+      }
+    },
+    "CatalogTaskDefinitionAA191C7E": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "ContainerDefinitions": [
+          {
+            "Environment": [
+              {
+                "Name": "CATALOG_DYNAMODB_ENDPOINT",
+                "Value": " "
+              },
+              {
+                "Name": "CATALOG_DYNAMODB_REGION",
+                "Value": {
+                  "Ref": "AWS::Region"
+                }
+              },
+              {
+                "Name": "CATALOG_DYNAMODB_ACCESS_KEY",
+                "Value": " "
+              },
+              {
+                "Name": "CATALOG_DYNAMODB_SECRET_KEY",
+                "Value": " "
+              },
+              {
+                "Name": "CATALOG_TABLE_NAME",
+                "Value": {
+                  "Ref": "CatalogTableF8EA09BD"
+                }
+              },
+              {
+                "Name": "CATALOG_AUTO_CREATE_TABLE",
+                "Value": "false"
+              },
+              {
+                "Name": "ECOMMERCE_OUTBOX_KAFKA_SCHEDULING_ENABLED",
+                "Value": "false"
+              },
+              {
+                "Name": "KAFKA_BOOTSTRAP_SERVERS",
+                "Value": "127.0.0.1:19092"
+              },
+              {
+                "Name": "OAUTH_ISSUER_URI",
+                "Value": "https://issuer.invalid/realms/ecommerce"
+              },
+              {
+                "Name": "OAUTH_AUDIENCE",
+                "Value": "catalog-service"
+              }
+            ],
+            "Essential": true,
+            "Image": {
+              "Fn::Join": [
+                "",
+                [
+                  {
+                    "Fn::Select": [
+                      4,
+                      {
+                        "Fn::Split": [
+                          ":",
+                          {
+                            "Fn::GetAtt": [
+                              "CatalogRepositoryB6B9933B",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  ".dkr.ecr.",
+                  {
+                    "Fn::Select": [
+                      3,
+                      {
+                        "Fn::Split": [
+                          ":",
+                          {
+                            "Fn::GetAtt": [
+                              "CatalogRepositoryB6B9933B",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/",
+                  {
+                    "Ref": "CatalogRepositoryB6B9933B"
+                  },
+                  ":latest"
+                ]
+              ]
+            },
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "CatalogLogGroupB739A745"
+                },
+                "awslogs-stream-prefix": "catalog",
+                "awslogs-region": {
+                  "Ref": "AWS::Region"
+                },
+                "mode": "non-blocking",
+                "max-buffer-size": "26214400b"
+              }
+            },
+            "Name": "catalog-service",
+            "PortMappings": [
+              {
+                "ContainerPort": 8080,
+                "Protocol": "tcp"
+              }
+            ],
+            "StopTimeout": 30,
+            "User": "10001"
+          }
+        ],
+        "Cpu": "512",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "CatalogExecutionRole5DAE8D41",
+            "Arn"
+          ]
+        },
+        "Family": "cdk-aws-cdk-lab-catalog",
+        "Memory": "1024",
+        "NetworkMode": "awsvpc",
+        "RequiresCompatibilities": [
+          "FARGATE"
+        ],
+        "RuntimePlatform": {
+          "CpuArchitecture": "X86_64",
+          "OperatingSystemFamily": "LINUX"
+        },
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "CatalogTaskRole559CC3F6",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "CatalogServiceD9F8E450": {
+      "Type": "AWS::ECS::Service",
+      "Properties": {
+        "Cluster": {
+          "Ref": "LabClusterA4B25836"
+        },
+        "DeploymentConfiguration": {
+          "Alarms": {
+            "AlarmNames": [],
+            "Enable": false,
+            "Rollback": false
+          },
+          "DeploymentCircuitBreaker": {
+            "Enable": true,
+            "Rollback": true
+          },
+          "MaximumPercent": 100,
+          "MinimumHealthyPercent": 0
+        },
+        "DeploymentController": {
+          "Type": "ECS"
+        },
+        "DesiredCount": 1,
+        "EnableECSManagedTags": true,
+        "EnableExecuteCommand": false,
+        "HealthCheckGracePeriodSeconds": 60,
+        "LaunchType": "FARGATE",
+        "LoadBalancers": [
+          {
+            "ContainerName": "catalog-service",
+            "ContainerPort": 8080,
+            "TargetGroupArn": {
+              "Ref": "CatalogAlbHttpListenerCatalogTargetsGroupC850AA5E"
+            }
+          }
+        ],
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "AssignPublicIp": "DISABLED",
+            "SecurityGroups": [
+              {
+                "Fn::GetAtt": [
+                  "CatalogServiceSecurityGroupCD8067A5",
+                  "GroupId"
+                ]
+              }
+            ],
+            "Subnets": [
+              {
+                "Ref": "LabVpccdkawscdklabprivateSubnet1SubnetB09495D8"
+              },
+              {
+                "Ref": "LabVpccdkawscdklabprivateSubnet2SubnetC948603D"
+              }
+            ]
+          }
+        },
+        "PropagateTags": "SERVICE",
+        "ServiceName": "cdk-aws-cdk-lab-catalog-service",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "TaskDefinition": {
+          "Ref": "CatalogTaskDefinitionAA191C7E"
+        }
+      },
+      "DependsOn": [
+        "CatalogAlbHttpListenerCatalogTargetsGroupC850AA5E",
+        "CatalogAlbHttpListenerBB93436B",
+        "CatalogTaskRole559CC3F6"
+      ]
+    },
+    "CatalogAlbFF0487BE": {
+      "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+      "Properties": {
+        "LoadBalancerAttributes": [
+          {
+            "Key": "deletion_protection.enabled",
+            "Value": "false"
+          },
+          {
+            "Key": "routing.http2.enabled",
+            "Value": "true"
+          },
+          {
+            "Key": "idle_timeout.timeout_seconds",
+            "Value": "60"
+          },
+          {
+            "Key": "routing.http.drop_invalid_header_fields.enabled",
+            "Value": "true"
+          }
+        ],
+        "Name": "cdk-aws-cdk-lab-alb",
+        "Scheme": "internet-facing",
+        "SecurityGroups": [
+          {
+            "Fn::GetAtt": [
+              "AlbSecurityGroup86A59E99",
+              "GroupId"
+            ]
+          }
+        ],
+        "Subnets": [
+          {
+            "Ref": "LabVpccdkawscdklabpublicSubnet1Subnet33698B58"
+          },
+          {
+            "Ref": "LabVpccdkawscdklabpublicSubnet2SubnetA5F537B2"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "Type": "application"
+      },
+      "DependsOn": [
+        "LabVpccdkawscdklabpublicSubnet1DefaultRoute1977BF81",
+        "LabVpccdkawscdklabpublicSubnet1RouteTableAssociationB2E27949",
+        "LabVpccdkawscdklabpublicSubnet2DefaultRouteF735FFED",
+        "LabVpccdkawscdklabpublicSubnet2RouteTableAssociationD6DFF4E1"
+      ]
+    },
+    "CatalogAlbHttpListenerBB93436B": {
+      "Type": "AWS::ElasticLoadBalancingV2::Listener",
+      "Properties": {
+        "DefaultActions": [
+          {
+            "TargetGroupArn": {
+              "Ref": "CatalogAlbHttpListenerCatalogTargetsGroupC850AA5E"
+            },
+            "Type": "forward"
+          }
+        ],
+        "LoadBalancerArn": {
+          "Ref": "CatalogAlbFF0487BE"
+        },
+        "Port": 80,
+        "Protocol": "HTTP",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ]
+      }
+    },
+    "CatalogAlbHttpListenerCatalogTargetsGroupC850AA5E": {
+      "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+      "Properties": {
+        "HealthCheckIntervalSeconds": 15,
+        "HealthCheckPath": "/health/ready",
+        "HealthCheckProtocol": "HTTP",
+        "HealthCheckTimeoutSeconds": 5,
+        "HealthyThresholdCount": 2,
+        "Name": "cdk-aws-cdk-lab-catalog-tg",
+        "Port": 8080,
+        "Protocol": "HTTP",
+        "Tags": [
+          {
+            "Key": "cost-center",
+            "Value": "ecom-course"
+          },
+          {
+            "Key": "data-class",
+            "Value": "synthetic"
+          },
+          {
+            "Key": "env",
+            "Value": "aws-cdk-lab"
+          },
+          {
+            "Key": "expiry",
+            "Value": "2026-12-31"
+          },
+          {
+            "Key": "iac-owner",
+            "Value": "cdk"
+          },
+          {
+            "Key": "owner",
+            "Value": "course-platform"
+          },
+          {
+            "Key": "purpose",
+            "Value": "ecommerce-platform-aws-cdk-lab"
+          }
+        ],
+        "TargetGroupAttributes": [
+          {
+            "Key": "deregistration_delay.timeout_seconds",
+            "Value": "30"
+          },
+          {
+            "Key": "stickiness.enabled",
+            "Value": "false"
+          }
+        ],
+        "TargetType": "ip",
+        "UnhealthyThresholdCount": 3,
+        "VpcId": {
+          "Ref": "LabVpc17F821B7"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "LabPrefix": {
+      "Description": "Ownership prefix for every resource in this isolated CDK lab stack",
+      "Value": "cdk-aws-cdk-lab"
+    },
+    "AlbDnsName": {
+      "Description": "Public DNS name of the lab ALB (HTTP only; synthetic lab)",
+      "Value": {
+        "Fn::GetAtt": [
+          "CatalogAlbFF0487BE",
+          "DNSName"
+        ]
+      }
+    },
+    "CatalogRepositoryUri": {
+      "Description": "ECR repository URI for the catalogue image",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            {
+              "Fn::Select": [
+                4,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::GetAtt": [
+                        "CatalogRepositoryB6B9933B",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            ".dkr.ecr.",
+            {
+              "Fn::Select": [
+                3,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::GetAtt": [
+                        "CatalogRepositoryB6B9933B",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/",
+            {
+              "Ref": "CatalogRepositoryB6B9933B"
+            }
+          ]
+        ]
+      }
+    },
+    "CatalogTableName": {
+      "Description": "DynamoDB catalogue table owned by this CDK lab stack",
+      "Value": {
+        "Ref": "CatalogTableF8EA09BD"
+      }
+    },
+    "CatalogLogGroupName": {
+      "Description": "CloudWatch log group for the lab catalogue task",
+      "Value": {
+        "Ref": "CatalogLogGroupB739A745"
+      }
+    },
+    "CatalogErrorAlarmName": {
+      "Description": "CloudWatch alarm name for catalogue ERROR log lines",
+      "Value": "cdk-aws-cdk-lab-catalog-errors"
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}
