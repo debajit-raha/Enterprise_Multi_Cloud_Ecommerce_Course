@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "reference": "53",
+  "provider": "azure",
+  "environment": "azure-dev",
+  "status": {
+    "local_offline_validation": "IMPLEMENTED_AND_EXECUTED",
+    "cloud_actions": "NOT EXECUTED",
+    "cloud_verified": false,
+    "feature_parity_claimed": false,
+    "cross_cloud_equivalence_claimed": false,
+    "zero_cost_claimed": false
+  },
+  "terraform": {
+    "root": "05_INFRASTRUCTURE/terraform/environments/azure-dev",
+    "provider_source": "hashicorp/azurerm",
+    "provider_version": "5.16.0",
+    "backend_type": "azurerm",
+    "state_key": "env/azure-dev/terraform.tfstate",
+    "use_azuread_auth": true,
+    "use_oidc": true,
+    "isolated_from_state_keys": [
+      "env/aws-dev/terraform.tfstate",
+      "env/gcp-dev/terraform.tfstate",
+      "bootstrap/terraform.tfstate"
+    ],
+    "vnet_cidr": "10.53.0.0/16",
+    "isolated_from_cidrs": [
+      "10.20.0.0/16",
+      "10.52.0.0/16"
+    ]
+  },
+  "capabilities": {
+    "storage": {
+      "aws_reference": "Amazon S3 (primary S3 document/archive buckets)",
+      "azure_candidate": "Azure Blob Storage (StorageV2, LRS, private endpoint)",
+      "terraform_resources": [
+        "azurerm_storage_account.this",
+        "azurerm_storage_container.invoice_documents",
+        "azurerm_storage_container.audit_archive",
+        "azurerm_private_endpoint.blob",
+        "azurerm_storage_management_policy.disposable_lifecycle"
+      ],
+      "adapter": "AzureBlobStorageAdapter",
+      "contract": [
+        "Private container only with public network access disabled and shared access keys disabled.",
+        "Microsoft Entra OAuth bearer tokens only; shared-key and SAS authorization are not implemented.",
+        "Deterministic SHA-256 metadata verified on read-back; versions and snapshots expire by lifecycle policy.",
+        "Only bounded relative keys with no dot, parent or empty path segments are accepted."
+      ],
+      "non_equivalences": [
+        "S3 bucket policies, Object Lock, presigned URL semantics, event notifications and storage classes differ from Blob Storage containers, immutable storage, SAS/user delegation and access tiers.",
+        "Blob versioning and soft-delete recovery windows have different lifecycle behavior; lifecycle deletion is not instant billing cleanup.",
+        "Blob REST API version and SDK behavior are candidate wire-contract details until verified against an approved Azure subscription.",
+        "Private endpoint DNS uses privatelink.blob.core.windows.net and must be verified in the approved VNet."
+      ]
+    },
+    "messaging": {
+      "aws_reference": "Amazon SQS + SNS for opt-in comparison; Confluent/Kafka remains the primary streaming contract",
+      "azure_candidate": "Azure Service Bus Premium (queues + topic/subscriptions)",
+      "terraform_resources": [
+        "azurerm_servicebus_namespace.this",
+        "azurerm_servicebus_queue.orders_outbox",
+        "azurerm_servicebus_queue.notifications_dispatch",
+        "azurerm_servicebus_topic.ecommerce_events",
+        "azurerm_servicebus_subscription.catalog_projection",
+        "azurerm_servicebus_subscription.order_audit",
+        "azurerm_private_endpoint.servicebus"
+      ],
+      "adapter": "AzureServiceBusAdapter",
+      "contract": [
+        "Queues and topic/subscriptions are allowlisted; bodies are bounded to 256 KiB.",
+        "Peek-lock receive requires explicit complete, abandon or dead-letter settlement before lock expiry.",
+        "Local/SAS authentication is disabled; every operation authorizes with an Entra bearer token.",
+        "Duplicate detection window is bounded to 10 minutes and delivery count is capped at 5."
+      ],
+      "non_equivalences": [
+        "SQS visibility timeout is not Service Bus lock duration; SQS long polling is not Service Bus receiver timeout.",
+        "Service Bus topic subscriptions and SQL/correlation filters are not identical to SNS filter policies or EventBridge rules, and no EventBridge archive/replay route is implemented.",
+        "Service Bus Premium is required for private endpoints and Virtual Network service endpoints, which changes cost and SKU behavior versus Standard.",
+        "Peek-lock settlement is not Kafka offset commit, log compaction or exactly-once semantics; no cross-cloud or cross-service exactly-once delivery is claimed.",
+        "Dead-letter queue paths and max-delivery behavior are provider-native and cannot be copied blindly into SQS/SNS or Kafka."
+      ]
+    },
+    "identity": {
+      "aws_reference": "AWS IAM roles + GitHub OIDC federation; Amazon Cognito only where selected",
+      "azure_candidate": "Microsoft Entra ID + user-assigned managed identities + GitHub OIDC federated credential",
+      "terraform_resources": [
+        "azurerm_user_assigned_identity.service",
+        "azurerm_user_assigned_identity.deployment",
+        "azurerm_federated_identity_credential.deployment",
+        "azurerm_role_assignment.catalog_metrics_publisher",
+        "azurerm_role_assignment.orders_servicebus_sender",
+        "azurerm_role_assignment.orders_metrics_publisher",
+        "azurerm_role_assignment.invoices_blob_contributor",
+        "azurerm_role_assignment.invoices_metrics_publisher",
+        "azurerm_role_assignment.audit_servicebus_receiver",
+        "azurerm_role_assignment.audit_blob_contributor",
+        "azurerm_role_assignment.audit_metrics_publisher",
+        "azurerm_role_assignment.deployment_resource_group_reader"
+      ],
+      "adapter": "AzureManagedIdentityTokenProvider",
+      "contract": [
+        "No client secret or static key is stored in Git, variables, outputs or tfvars.",
+        "Runtime identities use IMDS at http://169.254.169.254/metadata/identity/oauth2/token with Metadata: true.",
+        "Tokens are cached per resource until a five-minute refresh skew and the access token text is excluded from repr output.",
+        "Deployment identity uses GitHub OIDC subject repo:<owner>/<repo>:environment:<name> with api://AzureADTokenExchange audience."
+      ],
+      "non_equivalences": [
+        "IAM trust policies and role sessions are not Entra federated identity credentials, token issuance, conditional access or managed-identity IMDS.",
+        "Entra RBAC role definitions and scopes are not IAM policy JSON statements; built-in role names must be verified in the approved tenant.",
+        "The PostgreSQL Entra administrator is separate from workload managed identities and does not grant application database access by itself.",
+        "Cognito user-pool flows, Keycloak realm/client scopes and BFF cookie sessions are not replaced by this slice; application OAuth/OIDC contracts remain unchanged."
+      ]
+    },
+    "observability": {
+      "aws_reference": "CloudWatch Logs/Metrics/Alarms + X-Ray + OTel Collector",
+      "azure_candidate": "Azure Monitor + Log Analytics workspace + Application Insights + OTel/App Insights export",
+      "terraform_resources": [
+        "azurerm_log_analytics_workspace.this",
+        "azurerm_application_insights.this",
+        "azurerm_monitor_action_group.this",
+        "azurerm_monitor_metric_alert.postgres_cpu_high",
+        "azurerm_monitor_metric_alert.servicebus_dead_letters",
+        "azurerm_monitor_metric_alert.storage_availability_low",
+        "azurerm_monitor_diagnostic_setting.postgres_logs",
+        "azurerm_consumption_budget_resource_group.this"
+      ],
+      "adapter": "AzureMonitorObservabilityAdapter",
+      "contract": [
+        "Portable telemetry events are logs, metrics or traces with bounded names and W3C trace/span identifiers.",
+        "Attributes are capped at 32 entries and 512 characters per value; sensitive keys and bearer/email/JWT patterns are redacted.",
+        "The adapter forwards sanitized envelopes to an injected sink and never embeds an Application Insights connection string.",
+        "Application Insights and Log Analytics daily ingestion caps, retention and budget alerts are bounded in Terraform variables."
+      ],
+      "non_equivalences": [
+        "CloudWatch Logs Insights query language is not Azure Monitor KQL; metric namespaces, dimensions, alert evaluation and action groups differ.",
+        "X-Ray segments/subsegments/service map behavior is not identical to Application Insights distributed tracing or dependency telemetry.",
+        "Azure Monitor public ingestion/query is enabled for the initial lab so telemetry can be sent without Azure Monitor Private Link; this is a documented lab exception, not a private-network parity claim.",
+        "Managed Prometheus/Grafana, Tempo and ELK from earlier local labs are not replaced by App Insights; no single dashboard schema or alert-rule compatibility is claimed.",
+        "Metric names, diagnostic categories and budget notification behavior are candidate mappings until verified in an approved Azure subscription."
+      ]
+    },
+    "relational": {
+      "aws_reference": "Amazon RDS/Aurora PostgreSQL",
+      "azure_candidate": "Azure Database for PostgreSQL Flexible Server (VNet-injected)",
+      "terraform_resources": [
+        "azurerm_postgresql_flexible_server.this",
+        "azurerm_postgresql_flexible_server_active_directory_administrator.this",
+        "azurerm_postgresql_flexible_server_database.service",
+        "azurerm_private_dns_zone.postgres",
+        "azurerm_private_dns_zone_virtual_network_link.postgres"
+      ],
+      "adapter": "SQL/JDBC contract unchanged; no Azure-specific SQL driver adapter is added",
+      "contract": [
+        "PostgreSQL 15/16/17 with burstable lab SKU only, 32-128 GiB storage and public access disabled.",
+        "Entra-only authentication is planned with password authentication disabled and a scoped Entra administrator.",
+        "catalog and orders databases are mapped from the existing PostgreSQL schema shape; Flyway migrations remain application-owned.",
+        "Backups are retained seven days with geo-redundant backup disabled for the disposable lab."
+      ],
+      "non_equivalences": [
+        "RDS parameter groups, Aurora storage/failover topology, IAM database authentication and Performance Insights are not equivalent to Flexible Server parameters, delegated networking, Entra authentication and Query Store/log categories.",
+        "Extensions, connection limits, HA zone redundancy, backup windows and restore workflows require separate verification before any shared SQL compatibility claim.",
+        "No cross-cloud database replication or live data migration is implemented; this slice is synthetic and disposable.",
+        "Schema compatibility is not proof of engine-version, extension or query-plan parity."
+      ]
+    }
+  },
+  "cloud_only_procedures": [
+    {
+      "id": "approval-gate",
+      "status": "NOT EXECUTED",
+      "description": "Record explicit human approval for Azure subscription, tenant, region, budget, workload identity, expiry and teardown owner before any Azure authentication."
+    },
+    {
+      "id": "terraform-backend-bootstrap",
+      "status": "NOT EXECUTED",
+      "description": "Create or verify the separate Azure state resource group/storage container for env/azure-dev/terraform.tfstate using approved Entra OIDC access."
+    },
+    {
+      "id": "terraform-init-plan",
+      "status": "NOT EXECUTED",
+      "description": "Initialize the AzureRM backend and run a reviewed plan with approved tfvars; no apply until the plan and cost estimate are approved."
+    },
+    {
+      "id": "terraform-apply",
+      "status": "NOT EXECUTED",
+      "description": "Apply the reviewed plan to create the disposable Azure portability slice with synthetic data only."
+    },
+    {
+      "id": "runtime-contract-smoke",
+      "status": "NOT EXECUTED",
+      "description": "Run runtime token acquisition, Blob round-trip, Service Bus lock/settlement and telemetry export checks from an approved private Azure workload; synthetic data only."
+    },
+    {
+      "id": "teardown-residual",
+      "status": "NOT EXECUTED",
+      "description": "Produce an exact destroy plan, require typed confirmation, preserve the state backend/evidence, and run an independent residual check including soft-delete and billing-lag caveats."
+    }
+  ]
+}

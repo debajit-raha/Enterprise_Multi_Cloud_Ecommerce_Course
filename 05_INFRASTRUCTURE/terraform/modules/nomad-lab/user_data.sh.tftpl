@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Rendered for the isolated Nomad comparison lab only. ECS Fargate remains primary runtime.
+# No ACL bootstrap token, TLS key or other secret is embedded in this script.
+if [[ "${component}" == "server" ]]; then
+  cat >/etc/nomad.d/server.hcl <<'NOMAD'
+datacenter = "dc1"
+data_dir   = "/opt/nomad"
+name       = "${name_prefix}-server-${node_index}"
+bind_addr  = "0.0.0.0"
+server {
+  enabled          = true
+  bootstrap_expect = ${server_count}
+}
+advertise {
+  http = "0.0.0.0:4646"
+  rpc  = "0.0.0.0:4647"
+  serf = "0.0.0.0:4648"
+}
+acl {
+  enabled = true
+}
+telemetry {
+  disable_hostname = true
+}
+NOMAD
+  systemctl enable --now nomad
+else
+  cat >/etc/nomad.d/client.hcl <<'NOMAD'
+datacenter = "dc1"
+data_dir   = "/opt/nomad"
+name       = "${name_prefix}-client-${node_index}"
+bind_addr  = "0.0.0.0"
+client {
+  enabled = true
+}
+acl {
+  enabled = true
+}
+telemetry {
+  disable_hostname = true
+}
+NOMAD
+  systemctl enable --now nomad
+fi

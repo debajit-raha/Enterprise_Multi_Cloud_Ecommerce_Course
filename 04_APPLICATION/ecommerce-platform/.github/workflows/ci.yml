@@ -1,16 +1,31 @@
 name: ci
+
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-java@v6.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned workflow-audit dependency
+        run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
+      - name: Verify release-gate policy, workflows and local tests
+        run: |
+          python3 platform/release-gate/scripts/validate_workflows.py
+          python3 platform/release-gate/scripts/scan_project.py
+          python3 -m unittest discover -s platform/release-gate/tests -p 'test_*.py' -v
       - name: Verify wrapper checksums
         run: ./scripts/verify-wrappers.sh
       - name: Build and test all services

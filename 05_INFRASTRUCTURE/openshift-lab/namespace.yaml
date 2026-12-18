@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecom-openshift-lab
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    ecom.lab/owner: course-platform
+    ecom.lab/purpose: isolated-openshift-comparison-lab
+    ecom.lab/expiry: "2026-12-31"
+    ecom.lab/iac-owner: openshift-lab-manifests
+    ecom.lab/data-class: synthetic
+    ecom.lab/cost-center: ecom-course
+    ecom.lab/track: openshift-isolated-lab
+    ecom.lab/isolated-from: terraform-ecs-platform
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    openshift.io/display-name: "Ecommerce OpenShift Isolated Comparison Lab"
+    openshift.io/description: "Optional isolated OpenShift comparison lab; ECS Fargate remains the primary runtime. No shared resources with Terraform/ECS/CDK/Azure/GCP tracks."

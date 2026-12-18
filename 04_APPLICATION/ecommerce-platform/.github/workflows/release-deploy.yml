@@ -1,0 +1,142 @@
+name: release-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Approved disposable environment for this deployment
+        required: true
+        default: aws-dev
+        type: choice
+        options:
+          - aws-dev
+      git_sha:
+        description: Exact 40-character commit SHA to release
+        required: true
+        type: string
+      image_digest:
+        description: Immutable container image digest (sha256:...)
+        required: true
+        type: string
+      evidence_run_id:
+        description: CI run ID containing the approved release-evidence artifact
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned workflow-audit dependency
+        run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
+      - name: Download approved release evidence artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: release-evidence
+          path: release-evidence
+          run-id: ${{ inputs.evidence_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate GitHub Actions workflows against release-gate policy
+        run: python3 platform/release-gate/scripts/validate_workflows.py
+      - name: Verify exact checkout commit
+        run: test "$(git rev-parse HEAD)" = "${{ inputs.git_sha }}"
+      - name: Generate automated pre-deploy deployment report (blocks on any failed/skipped mandatory check)
+        run: |
+          python3 platform/release-gate/scripts/generate_deployment_report.py \
+            --bundle release-evidence/release-evidence.json \
+            --stage pre-deploy \
+            --output-json release-evidence/pre-deploy-report.json \
+            --output-markdown release-evidence/pre-deploy-report.md
+      - name: Upload gate report and evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: release-gate-report
+          path: release-evidence/
+
+  deploy:
+    needs: gate
+    runs-on: ubuntu-24.04
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.RELEASE_SMOKE_URL }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned workflow-audit dependency
+        run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
+      - name: Download gate report and evidence
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: release-gate-report
+          path: release-evidence
+      - name: Verify promotion bundle/report/digest match (no mutable tags)
+        run: |
+          python3 platform/release-gate/scripts/verify_promotion.py \
+            --bundle release-evidence/release-evidence.json \
+            --report release-evidence/pre-deploy-report.json \
+            --expected-sha "${{ inputs.git_sha }}" \
+            --expected-digest "${{ inputs.image_digest }}" \
+            --expected-environment "${{ inputs.environment }}"
+      - name: Configure AWS credentials via GitHub OIDC (no static keys)
+        uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7  # v6.0.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: release-${{ inputs.git_sha }}
+      - name: Deploy immutable digest to ECS with protected environment approval
+        env:
+          RELEASE_APPROVED: '1'
+        run: |
+          python3 platform/release-gate/scripts/deploy_release.py \
+            --bundle release-evidence/release-evidence.json \
+            --report release-evidence/pre-deploy-report.json \
+            --expected-sha "${{ inputs.git_sha }}" \
+            --expected-digest "${{ inputs.image_digest }}" \
+            --expected-environment "${{ inputs.environment }}" \
+            --evidence-dir release-evidence \
+            --apply
+      - name: Verify post-deploy smoke
+        run: |
+          python3 platform/release-gate/scripts/verify_post_deploy.py \
+            --bundle release-evidence/release-evidence.json \
+            --output release-evidence/post-deploy-smoke.json
+      - name: Rollback on failure
+        if: failure()
+        env:
+          RELEASE_ROLLBACK_APPROVED: '1'
+        run: |
+          if [ -f release-evidence/deployment-evidence.json ]; then
+            python3 platform/release-gate/scripts/deploy_release.py \
+              --bundle release-evidence/release-evidence.json \
+              --report release-evidence/pre-deploy-report.json \
+              --expected-sha "${{ inputs.git_sha }}" \
+              --expected-digest "${{ inputs.image_digest }}" \
+              --expected-environment "${{ inputs.environment }}" \
+              --evidence-dir release-evidence \
+              --rollback \
+              --deployment-evidence release-evidence/deployment-evidence.json
+          else
+            echo "No deployment evidence exists; nothing to roll back."
+          fi
+      - name: Upload deployment and rollback evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: release-deploy-evidence
+          path: release-evidence/

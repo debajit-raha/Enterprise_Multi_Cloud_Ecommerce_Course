@@ -1,0 +1,6 @@
+# Local caches and temporary release evidence stay local.
+__pycache__/
+*.pyc
+*.pyo
+release-evidence/
+*.log

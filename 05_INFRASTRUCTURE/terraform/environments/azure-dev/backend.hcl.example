@@ -1,0 +1,8 @@
+# Copy to backend.hcl (ignored by Git) after a separate approved Azure state
+# resource group and storage container exist. Keep state independent from AWS
+# (never use env/aws-dev/terraform.tfstate in this backend).
+resource_group_name  = "REPLACE_WITH_APPROVED_STATE_RESOURCE_GROUP"
+storage_account_name = "REPLACE_WITH_APPROVED_STATE_STORAGE_ACCOUNT"
+container_name       = "REPLACE_WITH_APPROVED_STATE_CONTAINER"
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+tenant_id            = "00000000-0000-0000-0000-000000000000"

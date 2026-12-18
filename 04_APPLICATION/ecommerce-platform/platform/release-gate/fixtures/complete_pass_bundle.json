@@ -1,0 +1,344 @@
+{
+  "checks": [
+    {
+      "category": "format_static_analysis",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category format_static_analysis",
+      "details": {
+        "static_analysis_passed": true
+      },
+      "duration_seconds": 1.01,
+      "evidence_digest": "f9ae54e1fcc218148b7537ed7b4ccac0069376232f23eda65f18fdf6acfa139c",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check format_static_analysis",
+      "status": "PASS"
+    },
+    {
+      "category": "compile_unit_component",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category compile_unit_component",
+      "details": {
+        "build_passed": true
+      },
+      "duration_seconds": 1.02,
+      "evidence_digest": "89a9dcba7756e0774a2f2531ffb69ed30098ecdbd0601b7c49eafb75ec712b5a",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check compile_unit_component",
+      "status": "PASS"
+    },
+    {
+      "category": "coverage",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category coverage",
+      "details": {
+        "business_security_decision_coverage_percent": 100.0,
+        "documented_exceptions": []
+      },
+      "duration_seconds": 1.03,
+      "evidence_digest": "30f80289a072aca17c444e856e62f41c04fb4abafffc069d19ec05a6f07fc5ec",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check coverage",
+      "status": "PASS"
+    },
+    {
+      "category": "integration",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category integration",
+      "details": {
+        "integration_passed": true
+      },
+      "duration_seconds": 1.04,
+      "evidence_digest": "be4448e2cec4382d3767003e694a07aee790b89d17b521a6a8d321bafa4ac258",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check integration",
+      "status": "PASS"
+    },
+    {
+      "category": "contract_schema_compatibility",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category contract_schema_compatibility",
+      "details": {
+        "asyncapi_count": 8,
+        "json_schema_count": 21,
+        "openapi_count": 8,
+        "validated": true
+      },
+      "duration_seconds": 1.05,
+      "evidence_digest": "a1f3d6f72e662a7870c955574f0d485a3c0b9c500425e72e338a487ab97d3b87",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check contract_schema_compatibility",
+      "status": "PASS"
+    },
+    {
+      "category": "full_http_flow",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category full_http_flow",
+      "details": {
+        "full_http_flow_passed": true
+      },
+      "duration_seconds": 1.06,
+      "evidence_digest": "0ded56f961a792fd0d9ec590d2d1ee4c8ec638dac653a7e58bfd87fef7ce7ea9",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check full_http_flow",
+      "status": "PASS"
+    },
+    {
+      "category": "edge",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category edge",
+      "details": {
+        "edge_tests_passed": true
+      },
+      "duration_seconds": 1.07,
+      "evidence_digest": "67ad5051f53fc53aaa1c54496ec17a4add083d5243a07667d6794d06d0435d78",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check edge",
+      "status": "PASS"
+    },
+    {
+      "category": "security_idor_auth",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category security_idor_auth",
+      "details": {
+        "security_checks_passed": true
+      },
+      "duration_seconds": 1.08,
+      "evidence_digest": "847f42b12568a860a3e1ce2f5b9df959dcd7d7662ca8b933eab7a7d858329245",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check security_idor_auth",
+      "status": "PASS"
+    },
+    {
+      "category": "chaos_failure_injection",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category chaos_failure_injection",
+      "details": {
+        "failure_injection_passed": true
+      },
+      "duration_seconds": 1.09,
+      "evidence_digest": "4982e2bf008959e4a0abc166e39951ce6cc6acf7d800f1ecb2a4ca59d195dfda",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check chaos_failure_injection",
+      "status": "PASS"
+    },
+    {
+      "category": "black_box",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category black_box",
+      "details": {
+        "black_box_suite_passed": true
+      },
+      "duration_seconds": 1.1,
+      "evidence_digest": "0a73ca85d5f3acd820841559742cbcc7af53b132b1cd8a74ecc212c5b90b55e5",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check black_box",
+      "status": "PASS"
+    },
+    {
+      "category": "load_slo",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category load_slo",
+      "details": {
+        "cloud_claimed": false,
+        "environment": "local-loopback",
+        "slo_passed": true
+      },
+      "duration_seconds": 1.11,
+      "evidence_digest": "428021f5107ddbc65ea39a323e3dc04e456f62da435415bb964cba8adde7bde5",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check load_slo",
+      "status": "PASS"
+    },
+    {
+      "category": "pqc_label_evidence",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category pqc_label_evidence",
+      "details": {
+        "end_to_end_quantum_safe_claim": false,
+        "production_pq_verified_count": 0
+      },
+      "duration_seconds": 1.12,
+      "evidence_digest": "c8996655e12a68ac8094d2bbcb27d518f090b472ce9857d84da515e280cd82d9",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check pqc_label_evidence",
+      "status": "PASS"
+    },
+    {
+      "category": "multicloud_portability",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category multicloud_portability",
+      "details": {
+        "azure_cloud_actions": "NOT EXECUTED",
+        "azure_local_validated": true,
+        "cross_cloud_equivalence_claimed": false,
+        "feature_parity_claimed": false,
+        "gcp_cloud_actions": "NOT EXECUTED",
+        "gcp_local_validated": true
+      },
+      "duration_seconds": 1.13,
+      "evidence_digest": "bdc7ab89afb2d274707084b0397b6f492879844e07e07fbc624bb434b040cfb8",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check multicloud_portability",
+      "status": "PASS"
+    },
+    {
+      "category": "iac_fmt_validate_test_plan",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category iac_fmt_validate_test_plan",
+      "details": {
+        "plan_reviewed": true,
+        "terraform_validation_passed": true
+      },
+      "duration_seconds": 1.1400000000000001,
+      "evidence_digest": "878d7acb36e557c4ba0c75aa36d273d95d4f6fb6aad45103656fb6848e42c703",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check iac_fmt_validate_test_plan",
+      "status": "PASS"
+    },
+    {
+      "category": "security_policy_scans",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category security_policy_scans",
+      "details": {
+        "scans_passed": true
+      },
+      "duration_seconds": 1.15,
+      "evidence_digest": "94d8ccc5e7c1bc35decdb2b579117f6ef03715371a4d3c0950ba3a9d8941807f",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check security_policy_scans",
+      "status": "PASS"
+    },
+    {
+      "category": "immutable_image_digest_promotion",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category immutable_image_digest_promotion",
+      "details": {
+        "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "immutable": true,
+        "promoted_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tag": "release-56-synthetic"
+      },
+      "duration_seconds": 1.16,
+      "evidence_digest": "cbfdc5e86c5cec9f63575a4c952b7f74880c1e8f63d56b2bc551974c0c4bde67",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check immutable_image_digest_promotion",
+      "status": "PASS"
+    },
+    {
+      "category": "deployment_smoke",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category deployment_smoke",
+      "details": {
+        "environment": "aws-dev",
+        "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "smoke_passed": true
+      },
+      "duration_seconds": 1.17,
+      "evidence_digest": "d4f0c1226df12a7acc99daa978c56eeb9ba3d18bbdb7eeaa6f63ff4cc52e2136",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check deployment_smoke",
+      "status": "PASS"
+    },
+    {
+      "category": "teardown_residual",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category teardown_residual",
+      "details": {
+        "billing_lag_disclosed": true,
+        "owner": "course-platform",
+        "residual_report_present": true,
+        "zero_cost_claimed": false
+      },
+      "duration_seconds": 1.18,
+      "evidence_digest": "8a4522981c1ec5cc0d9c9ce433a5591e1084760f5648c64b7cb84fc6a99dc3c1",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check teardown_residual",
+      "status": "PASS"
+    },
+    {
+      "category": "rollback_evidence",
+      "command": "python3 platform/release-gate/scripts/example_check.py --category rollback_evidence",
+      "details": {
+        "previous_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "previous_task_definition_arn": "arn:aws:ecs:us-east-1:000000000000:task-definition/tf-aws-dev-catalog:1",
+        "rollback_plan_reviewed": true,
+        "rollback_verified": true
+      },
+      "duration_seconds": 1.19,
+      "evidence_digest": "d2aadb22827f805e8a71326bcd110fdedb30c6fc3063733b55b135aebd4d97bd",
+      "executed_at": "2026-12-19T00:00:00Z",
+      "exit_code": 0,
+      "name": "synthetic gate contract check rollback_evidence",
+      "status": "PASS"
+    }
+  ],
+  "deployment": {
+    "aws_account_id": "000000000000",
+    "aws_region": "us-east-1",
+    "cluster": "tf-aws-dev-cluster",
+    "registry_prefix": "000000000000.dkr.ecr.us-east-1.amazonaws.com/tf-aws-dev",
+    "services": [
+      {
+        "container_name": "catalog-service",
+        "image_repository": "catalog",
+        "name": "catalog-service"
+      },
+      {
+        "container_name": "order-service",
+        "image_repository": "order",
+        "name": "order-service"
+      },
+      {
+        "container_name": "inventory-service",
+        "image_repository": "inventory",
+        "name": "inventory-service"
+      },
+      {
+        "container_name": "payment-service",
+        "image_repository": "payment",
+        "name": "payment-service"
+      },
+      {
+        "container_name": "invoice-service",
+        "image_repository": "invoice",
+        "name": "invoice-service"
+      },
+      {
+        "container_name": "audit-service",
+        "image_repository": "audit",
+        "name": "audit-service"
+      },
+      {
+        "container_name": "notification-service",
+        "image_repository": "notification",
+        "name": "notification-service"
+      },
+      {
+        "container_name": "analytics-service",
+        "image_repository": "analytics",
+        "name": "analytics-service"
+      }
+    ],
+    "smoke_urls": [
+      "https://example.invalid/health/ready"
+    ]
+  },
+  "evidence_kind": "synthetic_test_fixture",
+  "notes": [
+    "Synthetic gate-contract fixture only; never valid release evidence."
+  ],
+  "reference": "56",
+  "release": {
+    "created_at": "2026-12-19T00:00:00Z",
+    "cross_cloud_equivalence_claimed": false,
+    "end_to_end_quantum_safe_claimed": false,
+    "environment": "aws-dev",
+    "feature_parity_claimed": false,
+    "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "release_id": "synthetic-gate-contract-fixture-56",
+    "zero_cost_claimed": false
+  },
+  "schema_version": 1
+}

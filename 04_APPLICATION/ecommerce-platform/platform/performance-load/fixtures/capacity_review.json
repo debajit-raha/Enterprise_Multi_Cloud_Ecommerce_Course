@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "reference": "55",
+  "status": "LOCAL CALCULATION ONLY - NOT A CLOUD BENCHMARK OR CAPACITY PURCHASE",
+  "cloud_actions": "NOT EXECUTED",
+  "assumptions": [
+    "All inputs below are explicit lab review assumptions, not measured production or cloud values.",
+    "Hikari pool sizing must be revisited with the selected database tier's real max_connections and measured per-service usage.",
+    "DynamoDB RCU/WCU are planning estimates from item size and rates; confirm on-demand/provisioned mode, GSI projections and hot-key distribution in an approved AWS lab.",
+    "Kafka/outbox throughput and lag must be measured separately with real Kafka and the application outbox relays; this local lab only measures the SQLite-WAL pipeline."
+  ],
+  "hikari_review": {
+    "max_connections": 100,
+    "reserved_admin_connections": 5,
+    "safety_margin_ratio": 0.2,
+    "service_count": 8,
+    "per_service_min_idle": 2
+  },
+  "dynamodb_review": {
+    "item_size_bytes": 2048,
+    "reads_per_second": 500,
+    "writes_per_second": 200,
+    "strongly_consistent_reads": true,
+    "gsi_count": 2,
+    "gsi_projection_multiplier": 1.0,
+    "target_utilization": 0.7,
+    "partition_key_cardinality": 50
+  },
+  "slo_note": "Lab acceptance thresholds in config/lab_profiles.json are local test expectations only, not production SLO commitments."
+}

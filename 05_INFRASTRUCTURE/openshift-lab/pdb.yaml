@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalog-lab
+  namespace: ecom-openshift-lab
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    app.kubernetes.io/name: catalog-lab
+    ecom.lab/track: openshift-isolated-lab
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: catalog-lab

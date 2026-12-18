@@ -1,0 +1,9 @@
+# Python bytecode caches and disposable local load DBs stay local.
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm

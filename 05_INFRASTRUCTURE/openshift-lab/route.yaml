@@ -1,0 +1,23 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: catalog-lab
+  namespace: ecom-openshift-lab
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    app.kubernetes.io/name: catalog-lab
+    ecom.lab/track: openshift-isolated-lab
+  annotations:
+    ecom.lab/expiry: "2026-12-31"
+    ecom.lab/tls-policy: "edge-redirect; cluster default TLS policy must be verified at approved apply time"
+spec:
+  to:
+    kind: Service
+    name: catalog-lab
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

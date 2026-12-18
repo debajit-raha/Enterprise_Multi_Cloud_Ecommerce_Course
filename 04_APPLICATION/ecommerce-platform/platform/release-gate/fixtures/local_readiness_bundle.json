@@ -1,0 +1,300 @@
+{
+  "checks": [
+    {
+      "category": "format_static_analysis",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit format_static_analysis",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "compile_unit_component",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit compile_unit_component",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "coverage",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit coverage",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "integration",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit integration",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "contract_schema_compatibility",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit contract_schema_compatibility",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "full_http_flow",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit full_http_flow",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "edge",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit edge",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "security_idor_auth",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit security_idor_auth",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "chaos_failure_injection",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit chaos_failure_injection",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "black_box",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit black_box",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "load_slo",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit load_slo",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "pqc_label_evidence",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit pqc_label_evidence",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "multicloud_portability",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit multicloud_portability",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "iac_fmt_validate_test_plan",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit iac_fmt_validate_test_plan",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "security_policy_scans",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit security_policy_scans",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "immutable_image_digest_promotion",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit immutable_image_digest_promotion",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "deployment_smoke",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit deployment_smoke",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "teardown_residual",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit teardown_residual",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "category": "rollback_evidence",
+      "command": "",
+      "details": {},
+      "duration_seconds": 0.0,
+      "evidence_digest": null,
+      "executed_at": null,
+      "exit_code": null,
+      "name": "local readiness audit rollback_evidence",
+      "notes": "Local reference 56 implementation only; full release pipeline evidence not collected in this turn.",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "deployment": {
+    "aws_account_id": "000000000000",
+    "aws_region": "us-east-1",
+    "cluster": "tf-aws-dev-cluster",
+    "registry_prefix": "000000000000.dkr.ecr.us-east-1.amazonaws.com/tf-aws-dev",
+    "services": [
+      {
+        "container_name": "catalog-service",
+        "image_repository": "catalog",
+        "name": "catalog-service"
+      },
+      {
+        "container_name": "order-service",
+        "image_repository": "order",
+        "name": "order-service"
+      },
+      {
+        "container_name": "inventory-service",
+        "image_repository": "inventory",
+        "name": "inventory-service"
+      },
+      {
+        "container_name": "payment-service",
+        "image_repository": "payment",
+        "name": "payment-service"
+      },
+      {
+        "container_name": "invoice-service",
+        "image_repository": "invoice",
+        "name": "invoice-service"
+      },
+      {
+        "container_name": "audit-service",
+        "image_repository": "audit",
+        "name": "audit-service"
+      },
+      {
+        "container_name": "notification-service",
+        "image_repository": "notification",
+        "name": "notification-service"
+      },
+      {
+        "container_name": "analytics-service",
+        "image_repository": "analytics",
+        "name": "analytics-service"
+      }
+    ],
+    "smoke_urls": [
+      "https://example.invalid/health/ready"
+    ]
+  },
+  "evidence_kind": "local_readiness_audit",
+  "notes": [
+    "Honest local readiness snapshot; cloud/CI pipeline evidence not executed."
+  ],
+  "reference": "56",
+  "release": {
+    "created_at": "2026-12-19T00:00:00Z",
+    "cross_cloud_equivalence_claimed": false,
+    "end_to_end_quantum_safe_claimed": false,
+    "environment": "aws-dev",
+    "feature_parity_claimed": false,
+    "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "release_id": "local-readiness-audit-only",
+    "zero_cost_claimed": false
+  },
+  "schema_version": 1
+}

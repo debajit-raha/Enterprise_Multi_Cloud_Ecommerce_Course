@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "reference": "55",
+  "description": "Local loopback SQLite-WAL CRUD and outbox-pipeline load profiles; full profiles are for an approved local run, validation overrides are bounded and non-cloud.",
+  "loopback_bind": "127.0.0.1",
+  "profiles": {
+    "smoke": {
+      "type": "smoke",
+      "description": "Single end-to-end functional check: health, CRUD, keyset list, order+outbox, drain, stats.",
+      "max_p95_ms": 5000.0,
+      "max_error_rate": 0.0
+    },
+    "crud": {
+      "type": "crud",
+      "description": "Concurrent create/get/update/list/order/get/list/drain/delete cycles per worker against real SQLite-WAL target.",
+      "cycles_per_worker": 10,
+      "concurrency": 8,
+      "max_p95_ms": 5000.0,
+      "max_error_rate": 0.0
+    },
+    "stress": {
+      "type": "mixed_duration",
+      "description": "Time-boxed high-concurrency mixed reads, writes, orders, keyset lists and outbox drains.",
+      "duration_seconds": 10.0,
+      "concurrency": 16,
+      "max_p95_ms": 5000.0,
+      "max_error_rate": 0.0
+    },
+    "soak": {
+      "type": "mixed_duration",
+      "description": "Time-boxed lower-concurrency sustained mixed workload for stability evidence.",
+      "duration_seconds": 15.0,
+      "concurrency": 4,
+      "max_p95_ms": 5000.0,
+      "max_error_rate": 0.0
+    }
+  },
+  "validation": {
+    "profiles": ["smoke", "crud", "stress", "soak"],
+    "overrides": {
+      "crud": {
+        "cycles_per_worker": 2,
+        "concurrency": 4
+      },
+      "stress": {
+        "duration_seconds": 2.0,
+        "concurrency": 8
+      },
+      "soak": {
+        "duration_seconds": 2.0,
+        "concurrency": 4
+      }
+    }
+  }
+}

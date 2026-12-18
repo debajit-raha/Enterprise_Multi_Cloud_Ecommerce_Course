@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Rendered for the isolated Boundary operator-access lab (advanced, not application auth).
+# No Vault token, database password or other secret is embedded in this script.
+# Runtime secret material must come from an approved secret manager/instance identity.
+if [[ "${component}" == "controller" ]]; then
+  cat >/etc/boundary.d/controller.hcl <<'BOUNDARY'
+disable_mlock = false
+listener "tcp" {
+  address       = "0.0.0.0:9200"
+  purpose       = "api"
+  tls_disable   = false
+}
+controller {
+  name        = "${name_prefix}-controller-${node_index}"
+  description = "Isolated Boundary comparison lab controller"
+  database {
+    url = "env://BOUNDARY_DATABASE_URL"
+  }
+}
+vault {
+  address = "${vault_addr}"
+  token   = "env://BOUNDARY_VAULT_TOKEN"
+}
+BOUNDARY
+  systemctl enable --now boundary-controller
+else
+  cat >/etc/boundary.d/worker.hcl <<'BOUNDARY'
+disable_mlock = false
+listener "tcp" {
+  address     = "0.0.0.0:9202"
+  purpose     = "proxy"
+  tls_disable = false
+}
+worker {
+  name        = "${name_prefix}-worker-${node_index}"
+  description = "Isolated Boundary comparison lab worker"
+  public_addr = "${name_prefix}-worker-${node_index}:9202"
+  initial_upstreams = ["${name_prefix}-controller-1:9200"]
+}
+vault {
+  address = "${vault_addr}"
+  token   = "env://BOUNDARY_VAULT_TOKEN"
+}
+BOUNDARY
+  systemctl enable --now boundary-worker
+fi

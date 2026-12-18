@@ -1,0 +1,26 @@
+# Copy to terraform.tfvars (ignored by Git) and replace every example value
+# with human-approved values for a disposable, budget-approved GCP lab.
+environment            = "gcp-dev"
+project_id             = "example-gcp-portability-lab"
+project_number         = "000000000000"
+billing_account_id     = "000000-000000-000000"
+region                 = "us-central1"
+name_suffix            = "t6k2m9"
+owner                  = "course-platform"
+project                = "ecommerce-platform"
+cost_center            = "ecom-course"
+data_class             = "synthetic"
+expiry                 = "2026-12-31"
+vpc_cidr               = "10.54.0.0/16"
+sql_tier               = "db-f1-micro"
+sql_database_version   = "POSTGRES_16"
+sql_disk_size_gb       = 10
+database_names         = ["catalog", "orders"]
+sql_admin_iam_email    = "platform-admin@example.com"
+github_repository      = "example-org/ecommerce-platform"
+github_environment     = "gcp-dev"
+alarm_email            = "platform-alerts@example.com"
+monthly_budget_usd     = 25
+blob_retention_days    = 30
+ack_deadline_seconds   = 30
+max_delivery_attempts  = 5

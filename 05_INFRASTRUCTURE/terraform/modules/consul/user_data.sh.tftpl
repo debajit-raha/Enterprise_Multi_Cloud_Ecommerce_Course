@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Rendered by Terraform for the isolated Consul comparison lab.
+# This bootstrap contains no ACL bootstrap token, gossip encryption key or other secret.
+# Approved ACL/gossip secrets must be provisioned from the approved secret manager at apply time.
+cat >/etc/consul.d/consul.hcl <<'CONSUL'
+datacenter = "dc1"
+node_name  = "consul-${node_index}"
+data_dir   = "/opt/consul"
+server     = true
+bootstrap_expect = ${server_count}
+bind_addr  = "0.0.0.0"
+client_addr = "127.0.0.1"
+enable_local_script_checks = false
+
+ports {
+  http     = 8500
+  dns      = 8600
+  grpc     = -1
+  grpc_tls = -1
+}
+
+acl {
+  enabled        = true
+  default_policy = "deny"
+}
+
+connect {
+  enabled = ${connect_enabled}
+}
+
+telemetry {
+  disable_hostname = true
+}
+CONSUL
+
+systemctl daemon-reload
+systemctl enable --now consul

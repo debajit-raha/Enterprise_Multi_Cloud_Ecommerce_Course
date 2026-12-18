@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Cross-platform lifecycle core is Python; this POSIX wrapper only locates it.
+set -euo pipefail
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec "${PYTHON:-python3}" "$PROJECT_DIR/lifecycle.py" "$@"

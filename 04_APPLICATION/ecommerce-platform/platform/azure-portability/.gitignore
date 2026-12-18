@@ -1,0 +1,4 @@
+# Python bytecode caches stay local.
+__pycache__/
+*.pyc
+*.pyo

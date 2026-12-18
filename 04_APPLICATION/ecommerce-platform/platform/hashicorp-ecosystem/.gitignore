@@ -1,0 +1,8 @@
+# Local caches, rendered configs and temporary lab evidence stay local.
+__pycache__/
+*.pyc
+*.pyo
+*.log
+crash.log
+packer-manifest.json
+packer_cache/

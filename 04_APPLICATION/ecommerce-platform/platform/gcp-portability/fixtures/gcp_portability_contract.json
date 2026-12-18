@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "reference": "54",
+  "provider": "gcp",
+  "environment": "gcp-dev",
+  "status": {
+    "local_offline_validation": "IMPLEMENTED_AND_EXECUTED",
+    "cloud_actions": "NOT EXECUTED",
+    "cloud_verified": false,
+    "feature_parity_claimed": false,
+    "cross_cloud_equivalence_claimed": false,
+    "zero_cost_claimed": false
+  },
+  "terraform": {
+    "root": "05_INFRASTRUCTURE/terraform/environments/gcp-dev",
+    "provider_source": "hashicorp/google",
+    "provider_version": "8.2.0",
+    "backend_type": "gcs",
+    "state_key": "env/gcp-dev/terraform.tfstate",
+    "isolated_from_state_keys": [
+      "env/aws-dev/terraform.tfstate",
+      "env/azure-dev/terraform.tfstate",
+      "bootstrap/terraform.tfstate"
+    ],
+    "vpc_cidr": "10.54.0.0/16",
+    "isolated_from_cidrs": [
+      "10.20.0.0/16",
+      "10.52.0.0/16",
+      "10.53.0.0/16"
+    ]
+  },
+  "capabilities": {
+    "storage": {
+      "aws_reference": "Amazon S3 (primary S3 document/archive buckets)",
+      "azure_reference": "Azure Blob Storage candidate (reference 53)",
+      "gcp_candidate": "Cloud Storage (uniform bucket-level access, public access prevention, versioning, private service access)",
+      "terraform_resources": [
+        "google_storage_bucket.invoice_documents",
+        "google_storage_bucket.audit_archive",
+        "google_storage_bucket_iam_member.invoices_object_admin",
+        "google_storage_bucket_iam_member.audit_object_admin",
+        "google_project_service.required"
+      ],
+      "adapter": "GcsObjectStorageAdapter",
+      "contract": [
+        "Buckets enforce public access prevention and uniform bucket-level access with versioning and lifecycle expiry.",
+        "OAuth bearer tokens only; no service-account key JSON, HMAC key or signed URL implementation is bundled.",
+        "Deterministic SHA-256 metadata is verified on read-back; generations and versions expire by lifecycle/soft-delete policy.",
+        "Only bounded relative keys with no dot, parent, backslash, NUL or empty path segments are accepted."
+      ],
+      "non_equivalences": [
+        "S3 bucket policies, Object Lock, presigned URL semantics, event notifications and storage classes differ from GCS IAM conditions, bucket lock/retention, signed URLs, Pub/Sub notifications and storage classes.",
+        "GCS soft delete, versioning and lifecycle behavior differ from S3 versioning/lifecycle; lifecycle deletion is not instant billing cleanup.",
+        "GCS XML-style upload/delete headers and status codes are candidate wire-contract details until verified against an approved GCP project.",
+        "Private service access and VPC firewall rules are not identical to S3 gateway endpoints or bucket policies, and no public bucket path is allowed."
+      ]
+    },
+    "messaging": {
+      "aws_reference": "Amazon SQS + SNS for opt-in comparison; Confluent/Kafka remains the primary streaming contract",
+      "azure_reference": "Azure Service Bus candidate (reference 53)",
+      "gcp_candidate": "Pub/Sub topics, subscriptions, DLQ topics and ack-deadline leasing",
+      "terraform_resources": [
+        "google_pubsub_topic.orders_outbox",
+        "google_pubsub_topic.notifications_dispatch",
+        "google_pubsub_topic.ecommerce_events",
+        "google_pubsub_topic.orders_outbox_dlq",
+        "google_pubsub_topic.notifications_dispatch_dlq",
+        "google_pubsub_topic.ecommerce_events_dlq",
+        "google_pubsub_subscription.orders_outbox_worker",
+        "google_pubsub_subscription.notifications_dispatch_worker",
+        "google_pubsub_subscription.catalog_projection",
+        "google_pubsub_subscription.order_audit"
+      ],
+      "adapter": "GcpPubSubAdapter",
+      "contract": [
+        "Topics and subscriptions are allowlisted; bodies are bounded to 256 KiB by the local adapter.",
+        "Pull delivery uses a bounded ack deadline and explicit ack, modack or dead-letter settlement.",
+        "OAuth bearer tokens are required; no static service-account key or public push endpoint is configured.",
+        "Dead-letter policies and delivery attempts are bounded; no exactly-once delivery is claimed."
+      ],
+      "non_equivalences": [
+        "SQS visibility timeout is not a Pub/Sub ack deadline, and SQS long polling is not Pub/Sub pull streaming.",
+        "Pub/Sub subscriptions/filters and dead-letter topics are not identical to SNS filter policies, EventBridge rules or Service Bus subscriptions; no EventBridge archive/replay route is implemented.",
+        "Pub/Sub is pull/streaming oriented and does not expose an SQS-style per-message visibility change; ack deadline extension and modack semantics require separate verification.",
+        "Ack settlement is not Kafka offset commit, log compaction or exactly-once semantics; no cross-cloud or cross-service exactly-once delivery is claimed.",
+        "Pub/Sub retention, dead-letter routing, ordering keys and billing dimensions differ from SQS/SNS and Kafka."
+      ]
+    },
+    "identity": {
+      "aws_reference": "AWS IAM roles + GitHub OIDC federation; Amazon Cognito only where selected",
+      "azure_reference": "Microsoft Entra ID managed identity + GitHub OIDC (reference 53)",
+      "gcp_candidate": "Cloud IAM service accounts + Workload Identity Federation with GitHub OIDC and metadata-server tokens",
+      "terraform_resources": [
+        "google_service_account.service",
+        "google_service_account.deployment",
+        "google_iam_workload_identity_pool.github",
+        "google_iam_workload_identity_pool_provider.github",
+        "google_service_account_iam_member.github_wif_user",
+        "google_project_iam_member.service_metric_writer",
+        "google_project_iam_member.service_log_writer",
+        "google_project_iam_member.service_cloudsql_client",
+        "google_project_iam_member.deployment_viewer",
+        "google_pubsub_topic_iam_member.orders_publisher",
+        "google_pubsub_subscription_iam_member.audit_subscriber",
+        "google_storage_bucket_iam_member.invoices_object_admin",
+        "google_storage_bucket_iam_member.audit_object_admin"
+      ],
+      "adapter": "GcpMetadataTokenProvider",
+      "contract": [
+        "No service-account key JSON or client secret is stored in Git, variables, outputs or tfvars.",
+        "Runtime identities use the GCP metadata server endpoint at metadata.google.internal with Metadata-Flavor: Google.",
+        "Tokens are cached per allowlisted OAuth scope until a five-minute refresh skew and token text is excluded from repr output.",
+        "Deployment uses GitHub OIDC workload identity federation restricted by repository and environment attribute condition."
+      ],
+      "non_equivalences": [
+        "AWS IAM trust policies/role sessions are not GCP service accounts, Workload Identity Federation attribute mappings or metadata-server tokens.",
+        "Cloud IAM role bindings are not IAM policy JSON statements; built-in role names and principalSet semantics must be verified in an approved GCP project before apply.",
+        "The Cloud SQL IAM admin user is separate from workload service accounts and does not grant application database access by itself.",
+        "Cognito user-pool flows, Keycloak realm/client scopes and BFF cookie sessions are not replaced by this slice; application OAuth/OIDC contracts remain unchanged."
+      ]
+    },
+    "observability": {
+      "aws_reference": "CloudWatch Logs/Metrics/Alarms + X-Ray + OTel Collector",
+      "azure_reference": "Azure Monitor + Log Analytics + Application Insights (reference 53)",
+      "gcp_candidate": "Cloud Monitoring + Cloud Logging + OTel export candidate with email alerts and billing budget",
+      "terraform_resources": [
+        "google_monitoring_notification_channel.email",
+        "google_monitoring_alert_policy.cloudsql_cpu_high",
+        "google_monitoring_alert_policy.pubsub_dead_letter_messages",
+        "google_monitoring_alert_policy.storage_request_errors",
+        "google_billing_budget.monthly",
+        "google_project_iam_member.service_log_writer",
+        "google_project_iam_member.service_metric_writer"
+      ],
+      "adapter": "CloudMonitoringObservabilityAdapter",
+      "contract": [
+        "Portable telemetry events are logs, metrics or traces with bounded names and W3C trace/span identifiers.",
+        "Attributes are capped at 32 entries and 512 characters per value; sensitive keys and bearer/email/JWT patterns are redacted.",
+        "The adapter forwards sanitized envelopes to an injected sink and never embeds a credential or service-account key.",
+        "Alert policies and a monthly billing budget with 50/80/100 percent thresholds are bounded in Terraform."
+      ],
+      "non_equivalences": [
+        "CloudWatch Logs Insights query language is not Cloud Logging query language or Cloud Monitoring MQL/PromQL; metric namespaces, labels, alert policies and notification channels differ.",
+        "X-Ray segments/subsegments/service map behavior is not identical to Cloud Trace spans or Cloud Monitoring uptime/alerting.",
+        "Cloud Monitoring public API ingestion/query is not Azure Monitor Private Link or an AWS X-Ray daemon sidecar; OTel Collector/export configuration remains cloud-only.",
+        "Managed Prometheus/Grafana, Tempo and ELK from earlier local labs are not replaced by Cloud Monitoring/Logging; no dashboard schema or alert-rule compatibility is claimed.",
+        "Metric names, label filters and budget notification behavior are candidate mappings until verified in an approved GCP project."
+      ]
+    },
+    "relational": {
+      "aws_reference": "Amazon RDS/Aurora PostgreSQL",
+      "azure_reference": "Azure Database for PostgreSQL Flexible Server (reference 53)",
+      "gcp_candidate": "Cloud SQL for PostgreSQL with private IP, private service access and IAM database authentication",
+      "terraform_resources": [
+        "google_sql_database_instance.this",
+        "google_sql_user.sql_admin",
+        "google_sql_database.service",
+        "google_compute_global_address.private_services",
+        "google_service_networking_connection.private_vpc_connection",
+        "google_compute_network.this",
+        "google_compute_subnetwork.services"
+      ],
+      "adapter": "SQL/JDBC contract unchanged; no GCP-specific SQL driver adapter is added",
+      "contract": [
+        "Cloud SQL for PostgreSQL 15/16/17 on a shared-core Enterprise lab tier, 10-128 GB, single-zone, no public IPv4.",
+        "Private service access is reserved from the isolated VPC range; IAM database authentication flag is enabled and no static DB password is configured.",
+        "catalog and orders databases are mapped from the existing PostgreSQL schema shape; Flyway migrations remain application-owned.",
+        "Seven backups are retained; PITR and geo/HA redundancy are disabled for the disposable lab and must be verified before any production claim."
+      ],
+      "non_equivalences": [
+        "RDS parameter groups, Aurora storage/failover topology, IAM database auth and Performance Insights are not equivalent to Cloud SQL flags, Cloud SQL Enterprise single-zone topology, IAM database authentication and Query Insights.",
+        "Cloud SQL connection limits, extensions, connector enforcement, SSL modes, backup/restore and maintenance behavior require separate verification before any shared SQL compatibility claim.",
+        "No cross-cloud database replication or live data migration is implemented; this slice is synthetic and disposable.",
+        "Schema compatibility is not proof of engine-version, extension or query-plan parity."
+      ]
+    }
+  },
+  "cloud_only_procedures": [
+    {
+      "id": "approval-gate",
+      "status": "NOT EXECUTED",
+      "description": "Record explicit human approval for GCP project ID/number, billing account, region, budget, workload identity, expiry, teardown owner and state bucket before any GCP authentication."
+    },
+    {
+      "id": "terraform-backend-bootstrap",
+      "status": "NOT EXECUTED",
+      "description": "Create or verify the separate GCS state bucket, permissions, versioning/locking controls and env/gcp-dev/terraform.tfstate prefix using approved Workload Identity/ADC access."
+    },
+    {
+      "id": "terraform-init-plan",
+      "status": "NOT EXECUTED",
+      "description": "Initialize the GCS backend and run a reviewed plan with approved tfvars; no apply until the plan and cost estimate are approved."
+    },
+    {
+      "id": "terraform-apply",
+      "status": "NOT EXECUTED",
+      "description": "Apply the reviewed plan to create the disposable GCP portability slice with synthetic data only."
+    },
+    {
+      "id": "runtime-contract-smoke",
+      "status": "NOT EXECUTED",
+      "description": "Run metadata-server token acquisition, GCS round-trip, Pub/Sub pull/ack and Cloud Monitoring/OTel export checks from an approved private GCP workload; synthetic data only."
+    },
+    {
+      "id": "teardown-residual",
+      "status": "NOT EXECUTED",
+      "description": "Produce an exact destroy plan, require typed confirmation, preserve the state bucket/evidence, and run an independent residual check including GCS versions/soft delete, Cloud SQL backups and billing lag."
+    }
+  ]
+}

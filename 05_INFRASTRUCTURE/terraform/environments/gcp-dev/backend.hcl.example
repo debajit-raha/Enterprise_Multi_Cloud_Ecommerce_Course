@@ -1,0 +1,5 @@
+# Copy to backend.hcl (ignored by Git) after a separate approved GCS state
+# bucket, permissions and locking/versioning controls exist. Keep state
+# independent from AWS and Azure; never reuse env/aws-dev or env/azure-dev state.
+bucket = "REPLACE_WITH_APPROVED_GCS_STATE_BUCKET"
+prefix = "env/gcp-dev/terraform.tfstate"

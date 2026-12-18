@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "project": "environment-lifecycle",
+  "allowed_environments": {
+    "local-demo": {
+      "target": "local",
+      "workspace": "local-sandbox",
+      "state_key": "local/local-demo/lifecycle-state.json",
+      "ledger_key": "local/local-demo/lifecycle-state.json",
+      "default_profile": "ephemeral-demo",
+      "tags": {
+        "env": "local-demo",
+        "owner": "course-platform",
+        "purpose": "environment-lifecycle-local-lab",
+        "expiry": "disposable",
+        "iac-owner": "lifecycle",
+        "data-class": "synthetic",
+        "cost-center": "local-zero",
+        "track": "lifecycle"
+      }
+    },
+    "aws-dev": {
+      "target": "cloud",
+      "workspace": "aws-dev",
+      "state_key": "env/aws-dev/terraform.tfstate",
+      "ledger_key": "aws-dev/lifecycle-ledger.json",
+      "terraform_dir": "05_INFRASTRUCTURE/terraform/environments/aws-dev",
+      "backend_example": "backend.hcl.example",
+      "backend_config": "backend.hcl",
+      "default_profile": "ephemeral-demo",
+      "tags": {
+        "env": "aws-dev",
+        "owner": "course-platform",
+        "purpose": "ecommerce-aws-dev-lab",
+        "expiry": "<approved-teardown-date>",
+        "iac-owner": "terraform",
+        "data-class": "synthetic",
+        "cost-center": "ecom-course",
+        "track": "lifecycle"
+      }
+    }
+  },
+  "refused_environment_names": ["prod", "production", "shared", "platform", "default", "unknown"],
+  "refused_name_fragments": ["prod", "shared"],
+  "persistence_profiles": {
+    "ephemeral-demo": {
+      "allowed": true,
+      "description": "All disposable application data is deleted during down; evidence and IaC remain."
+    },
+    "retain-demo-data": {
+      "allowed": true,
+      "local_only": true,
+      "description": "Down stops the process and preserves synthetic data in retained-data for an explicit recreate path."
+    },
+    "production": {
+      "allowed": false,
+      "description": "Production is never controlled by this course cleanup workflow."
+    }
+  },
+  "local": {
+    "host": "127.0.0.1",
+    "default_port": 18080,
+    "startup_timeout_seconds": 10,
+    "request_timeout_seconds": 5,
+    "log_tail_lines": 60,
+    "state_dir_name": ".lifecycle"
+  },
+  "cloud": {
+    "allowed_profiles": ["ephemeral-demo"],
+    "default_region": "us-east-1",
+    "billing_lag_hours": 24,
+    "settlement_note": "Billing and usage reports can lag; provider charges can persist until residual resources are removed.",
+    "guard_environment_variable": "ALLOW_CLOUD_LIFECYCLE",
+    "read_guard_environment_variable": "ALLOW_CLOUD_READ",
+    "expected_account_environment_variable": "LIFECYCLE_EXPECTED_ACCOUNT_ID",
+    "expiry_environment_variable": "LIFECYCLE_EXPIRY",
+    "service_names": ["catalog", "order", "inventory", "payment", "invoice", "audit", "notification", "analytics"],
+    "log_group_prefix": "/aws/ecs/tf-aws-dev",
+    "account_guard_note": "Use only an approved 12-digit AWS account ID, approved region, approved AWS CLI v2 profile and a future teardown expiry. Root credentials are refused. Live cloud reads require ALLOW_CLOUD_READ=1; mutating up/down require ALLOW_CLOUD_LIFECYCLE=1 plus typed confirmation after the reviewed plan. Never run against production or shared accounts."
+  },
+  "protected_paths": [
+    "04_APPLICATION/ecommerce-platform",
+    "05_INFRASTRUCTURE/terraform",
+    "06_OPERATIONS/ENVIRONMENT_LIFECYCLE.md",
+    "06_OPERATIONS/environment-lifecycle"
+  ],
+  "local_residual": [
+    {
+      "id": "probe-process",
+      "title": "Local probe process/socket",
+      "owner": "local operator",
+      "billing": "none (localhost only)",
+      "action": "Run down; verify no matching probe process remains."
+    },
+    {
+      "id": "runtime-data",
+      "title": "Ephemeral runtime data and logs",
+      "owner": "local operator",
+      "billing": "none (local disk)",
+      "action": "Down removes current runtime data for ephemeral-demo."
+    },
+    {
+      "id": "retained-data",
+      "title": "Retained synthetic demo data",
+      "owner": "local operator",
+      "billing": "none (local disk)",
+      "action": "Only retained-demo-data keeps retained-data; delete manually if no longer needed."
+    },
+    {
+      "id": "evidence",
+      "title": "Saved lifecycle evidence",
+      "owner": "course learner",
+      "billing": "none (local disk; retained by design)",
+      "action": "Keep as course evidence or archive outside the runtime state directory."
+    },
+    {
+      "id": "temp-files",
+      "title": "Partial temporary files",
+      "owner": "local operator",
+      "billing": "none (local disk)",
+      "action": "Residual check reports any leftover temporary files."
+    }
+  ],
+  "residual_categories": [
+    {
+      "id": "ecs",
+      "title": "ECS services, tasks and clusters",
+      "owner": "course-platform",
+      "billing": "Fargate task hours and service capacity",
+      "commands": [
+        "aws resourcegroupstaggingapi get-resources --region {region} --tag-filters Key=env,Values=aws-dev --output json --query \"ResourceTagMappingList[].ResourceARN\"",
+        "aws ecs list-clusters --region {region} --output json --query \"clusterArns[?contains(@, 'tf-aws-dev')]\""
+      ],
+      "manual_action": "List ECS services/tasks per tagged cluster and confirm desired counts are zero before/during destroy."
+    },
+    {
+      "id": "load-balancers",
+      "title": "Public/internal ALB and NLB",
+      "owner": "course-platform",
+      "billing": "ALB/NLB hours and LCU usage",
+      "commands": [
+        "aws elbv2 describe-load-balancers --region {region} --output json --query \"LoadBalancers[?starts_with(LoadBalancerName, 'tf-aws-dev')].LoadBalancerName\""
+      ],
+      "manual_action": "Confirm target groups/listeners are deleted with the load balancer."
+    },
+    {
+      "id": "nat-eips",
+      "title": "NAT gateways and Elastic IPs",
+      "owner": "course-platform",
+      "billing": "NAT gateway hours/data processing and idle public IPv4 addresses",
+      "commands": [
+        "aws ec2 describe-nat-gateways --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"NatGateways[].NatGatewayId\"",
+        "aws ec2 describe-addresses --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"Addresses[].AllocationId\""
+      ],
+      "manual_action": "Release any EIPs reported after NAT/VPC deletion; EIPs can bill while unassociated."
+    },
+    {
+      "id": "rds-aurora",
+      "title": "RDS/Aurora instances, snapshots and automated backups",
+      "owner": "course-platform",
+      "billing": "DB instance hours, storage, snapshots and retained backups",
+      "commands": [
+        "aws rds describe-db-instances --region {region} --output json --query \"DBInstances[?starts_with(DBInstanceIdentifier, 'tf-aws-dev')].DBInstanceIdentifier\"",
+        "aws rds describe-db-snapshots --region {region} --snapshot-type manual --output json --query \"DBSnapshots[?starts_with(DBSnapshotIdentifier, 'tf-aws-dev')].DBSnapshotIdentifier\"",
+        "aws rds describe-db-instance-automated-backups --region {region} --output json --query \"DBInstanceAutomatedBackups[?starts_with(DBInstanceIdentifier, 'tf-aws-dev')].DBInstanceArn\""
+      ],
+      "manual_action": "Review deletion protection, skip-final-snapshot settings, retained snapshots and automated backups; delete approved retained snapshots manually."
+    },
+    {
+      "id": "dynamodb",
+      "title": "DynamoDB tables, backups and PITR",
+      "owner": "course-platform",
+      "billing": "Table storage/requests, backup storage and PITR",
+      "commands": [
+        "aws dynamodb list-tables --region {region} --output json --query \"TableNames[?starts_with(@, 'tf-aws-dev')]\"",
+        "aws dynamodb list-backups --region {region} --output json --query \"BackupSummaries[?starts_with(TableName, 'tf-aws-dev')].BackupArn\""
+      ],
+      "manual_action": "Confirm tables are gone and delete any retained backups; PITR ends with table deletion but backup copies may remain."
+    },
+    {
+      "id": "s3",
+      "title": "S3 buckets, object versions, delete markers and lifecycle remnants",
+      "owner": "course-platform",
+      "billing": "Stored bytes/versions and requests",
+      "commands": [
+        "aws s3api list-buckets --region {region} --output json --query \"Buckets[?starts_with(Name, 'tf-aws-dev')].Name\""
+      ],
+      "manual_action": "For every reported bucket inspect object versions, delete markers and lifecycle remnants before manual deletion."
+    },
+    {
+      "id": "ecr",
+      "title": "ECR repositories and images",
+      "owner": "course-platform",
+      "billing": "Stored image layers",
+      "commands": [
+        "aws ecr describe-repositories --region {region} --output json --query \"repositories[?starts_with(repositoryName, 'tf-aws-dev')].repositoryName\""
+      ],
+      "manual_action": "If a repository remains, list/delete images and the repository; empty repositories still bill for retained layers."
+    },
+    {
+      "id": "cloudwatch-budgets",
+      "title": "CloudWatch logs, metrics, alarms, dashboards and budgets",
+      "owner": "course-platform",
+      "billing": "Log storage/ingestion, custom metrics, dashboards and alarms",
+      "commands": [
+        "aws logs describe-log-groups --region {region} --output json --query \"logGroups[?contains(logGroupName, 'tf-aws-dev')].logGroupName\"",
+        "aws cloudwatch describe-alarms --region {region} --output json --query \"MetricAlarms[?starts_with(AlarmName, 'tf-aws-dev')].AlarmName\"",
+        "aws cloudwatch list-dashboards --region {region} --output json --query \"DashboardEntries[?starts_with(DashboardName, 'tf-aws-dev')].DashboardName\"",
+        "aws budgets describe-budgets --region {region} --account-id {account} --output json --query \"Budgets[?starts_with(BudgetName, 'tf-aws-dev')].BudgetName\""
+      ],
+      "manual_action": "Delete retained log groups/budgets only after evidence is exported; budget objects are notifications, not spending caps."
+    },
+    {
+      "id": "kms",
+      "title": "KMS keys/aliases and deletion windows",
+      "owner": "course-platform",
+      "billing": "Customer-managed key monthly charges during pending deletion",
+      "commands": [
+        "aws kms list-aliases --region {region} --output json --query \"Aliases[?starts_with(AliasName, 'alias/tf-aws-dev')].AliasName\"",
+        "aws kms list-keys --region {region} --output json"
+      ],
+      "manual_action": "Check pending-deletion windows and schedule deletion only after dependent data is removed; AWS-managed keys are not billable CMKs."
+    },
+    {
+      "id": "secrets-manager",
+      "title": "Secrets Manager placeholders and recovery window",
+      "owner": "course-platform",
+      "billing": "Secret monthly charge and recovery-window retention",
+      "commands": [
+        "aws secretsmanager list-secrets --region {region} --include-planned-deletion --output json --query \"SecretList[?starts_with(Name, 'tf-aws-dev')].[Name,DeletedDate]\""
+      ],
+      "manual_action": "Use force-delete only for disposable lab placeholders after approval; otherwise wait out the recovery window."
+    },
+    {
+      "id": "dns-acm",
+      "title": "Route 53 records/zones and ACM certificates",
+      "owner": "course-platform",
+      "billing": "Hosted zones and certificate validation resources",
+      "commands": [
+        "aws route53 list-hosted-zones --region {region} --output json --query \"HostedZones[?contains(Name, 'tf-aws-dev')].Id\"",
+        "aws acm list-certificates --region {region} --output json --query \"CertificateSummaryList[?contains(DomainName, 'tf-aws-dev')].CertificateArn\""
+      ],
+      "manual_action": "Remove approved lab records/certificates; hosted zones can bill while present."
+    },
+    {
+      "id": "api-gateway",
+      "title": "API Gateway stages, domains, API keys and VPC Links",
+      "owner": "course-platform",
+      "billing": "API requests and VPC Link hours",
+      "commands": [
+        "aws apigateway get-rest-apis --region {region} --output json --query \"items[?contains(name, 'tf-aws-dev')].name\"",
+        "aws apigatewayv2 get-apis --region {region} --output json --query \"Items[?contains(Name, 'tf-aws-dev')].ApiId\"",
+        "aws apigatewayv2 get-vpc-links --region {region} --output json --query \"Items[?contains(Name, 'tf-aws-dev')].VpcLinkId\""
+      ],
+      "manual_action": "Confirm custom domains, API keys and usage plans are removed; VPC Links can bill hourly."
+    },
+    {
+      "id": "network-interfaces",
+      "title": "ENIs, security groups, VPC endpoints and flow-log groups",
+      "owner": "course-platform",
+      "billing": "Interface endpoint hours and leftover network resources",
+      "commands": [
+        "aws ec2 describe-network-interfaces --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"NetworkInterfaces[].NetworkInterfaceId\"",
+        "aws ec2 describe-security-groups --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"SecurityGroups[].GroupId\"",
+        "aws ec2 describe-vpc-endpoints --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"VpcEndpoints[].VpcEndpointId\"",
+        "aws ec2 describe-vpcs --region {region} --filters Name=tag:env,Values=aws-dev --output json --query \"Vpcs[].VpcId\""
+      ],
+      "manual_action": "Delete stray ENIs only after their owning service is gone; retain nothing from shared Terraform/control-plane networks."
+    },
+    {
+      "id": "confluent-cloud",
+      "title": "Confluent Cloud clusters, topics, connectors, service accounts and API keys",
+      "owner": "course learner / Confluent Cloud owner",
+      "billing": "Confluent Cloud cluster, connector, storage and network hours",
+      "commands": [],
+      "manual_action": "Not discoverable with AWS CLI; inspect the Confluent Cloud console/CLI and delete approved topics, connectors, ACLs, service accounts, API keys and clusters in dependency order."
+    },
+    {
+      "id": "flink-analytics",
+      "title": "Managed Flink, analytics jobs and CloudWatch log remnants",
+      "owner": "course-platform",
+      "billing": "Managed Flink KPU hours and retained logs",
+      "commands": [
+        "aws kinesisanalyticsv2 list-applications --region {region} --output json --query \"ApplicationSummaries[?contains(ApplicationName, 'tf-aws-dev')].ApplicationName\""
+      ],
+      "manual_action": "Check managed Flink applications and any lab-specific Kinesis/Flink state outside the default root."
+    },
+    {
+      "id": "hashicorp-runtime-labs",
+      "title": "HashiCorp, EKS, OpenShift and EC2 labs",
+      "owner": "course learner",
+      "billing": "EC2 instances, EBS volumes, load balancers, control planes and AMI storage",
+      "commands": [
+        "aws ec2 describe-instances --region {region} --filters Name=instance-state-name,Values=pending,running,stopping,stopped --output json --query \"Reservations[].Instances[?tags[?Key=='env' && Value=='aws-dev']].InstanceId[]\""
+      ],
+      "manual_action": "Separate labs are not created by the default aws-dev root; inspect provider consoles/EC2/EKS/OpenShift for any approved lab footprint."
+    },
+    {
+      "id": "ci-caches",
+      "title": "CI caches, workflow artifacts and image build caches",
+      "owner": "repository maintainers",
+      "billing": "GitHub Actions storage/artifact retention and registry cache storage",
+      "commands": [],
+      "manual_action": "Not an AWS runtime resource; review CI artifact storage and registry caches manually under retention policy."
+    },
+    {
+      "id": "saas-trials",
+      "title": "Third-party SaaS trials and external providers",
+      "owner": "course learner",
+      "billing": "Provider-specific trials, seats, usage and overage",
+      "commands": [],
+      "manual_action": "Inspect provider billing/trials manually; AWS CLI cannot enumerate external SaaS subscriptions. Billing can lag beyond the AWS billing window."
+    }
+  ]
+}

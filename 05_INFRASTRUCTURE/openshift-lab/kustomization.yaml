@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecom-openshift-lab
+
+resources:
+  - namespace.yaml
+  - resource-governance.yaml
+  - rbac.yaml
+  - network-policies.yaml
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+  - hpa.yaml
+  - pdb.yaml
+
+configMapGenerator:
+  - name: catalog-lab-config
+    literals:
+      - APP_ENV=openshift-lab
+      - DATA_CLASS=synthetic
+      - LAB_BOUNDARY=isolated-openshift-namespace
+      - HTTP_PORT=8080
+      - OBSERVABILITY_MODE=stdout-json
+      - LAB_EXPIRY=2026-12-31
+      - PYTHONDONTWRITEBYTECODE=1
+  - name: catalog-lab-probe
+    files:
+      - probe_server.py

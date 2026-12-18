@@ -1,0 +1,28 @@
+# Copy to terraform.tfvars (ignored by Git) and replace every example value
+# with human-approved values for a disposable, budget-approved Azure lab.
+environment                   = "azure-dev"
+subscription_id               = "00000000-0000-0000-0000-000000000000"
+tenant_id                     = "00000000-0000-0000-0000-000000000000"
+location                      = "eastus"
+name_suffix                   = "t6k2m9"
+owner                         = "course-platform"
+project                       = "ecommerce-platform"
+cost_center                   = "ecom-course"
+data_class                    = "synthetic"
+expiry                        = "2026-12-31"
+vnet_cidr                     = "10.53.0.0/16"
+postgres_sku_name             = "B_Standard_B1ms"
+postgres_version              = "16"
+postgres_storage_mb           = 32768
+database_names                = ["catalog", "orders"]
+postgres_admin_object_id      = "00000000-0000-0000-0000-000000000000"
+postgres_admin_principal_name = "platform-admin@contoso.example"
+postgres_admin_principal_type = "User"
+github_oidc_subject           = "repo:example-org/ecommerce-platform:environment:azure-dev"
+alarm_email                   = "platform-alerts@contoso.example"
+monthly_budget_usd            = 25
+budget_start_date             = "2026-12-01T00:00:00Z"
+log_retention_days            = 30
+log_daily_quota_gb            = 1
+app_insights_daily_data_cap_gb = 1
+blob_retention_days           = 30

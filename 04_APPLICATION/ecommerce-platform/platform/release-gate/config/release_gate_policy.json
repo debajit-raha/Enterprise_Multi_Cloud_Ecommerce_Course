@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "reference": "56",
+  "policy_version": "1.0.0",
+  "evidence_kind": "pipeline_executed",
+  "mandatory_categories": [
+    "format_static_analysis",
+    "compile_unit_component",
+    "coverage",
+    "integration",
+    "contract_schema_compatibility",
+    "full_http_flow",
+    "edge",
+    "security_idor_auth",
+    "chaos_failure_injection",
+    "black_box",
+    "load_slo",
+    "pqc_label_evidence",
+    "multicloud_portability",
+    "iac_fmt_validate_test_plan",
+    "security_policy_scans",
+    "immutable_image_digest_promotion",
+    "deployment_smoke",
+    "teardown_residual",
+    "rollback_evidence"
+  ],
+  "pre_deploy_categories": [
+    "format_static_analysis",
+    "compile_unit_component",
+    "coverage",
+    "integration",
+    "contract_schema_compatibility",
+    "full_http_flow",
+    "edge",
+    "security_idor_auth",
+    "chaos_failure_injection",
+    "black_box",
+    "load_slo",
+    "pqc_label_evidence",
+    "multicloud_portability",
+    "iac_fmt_validate_test_plan",
+    "security_policy_scans",
+    "immutable_image_digest_promotion"
+  ],
+  "post_deploy_categories": [
+    "deployment_smoke",
+    "teardown_residual",
+    "rollback_evidence"
+  ],
+  "status_values": ["PASS", "FAIL", "SKIPPED", "NOT_EXECUTED"],
+  "coverage": {
+    "target_percent": 100.0,
+    "scope": "hand-written business/domain and security-critical decision logic",
+    "exception_required_fields": ["file", "reason", "approved_by", "approval_reference"]
+  },
+  "required_false_claims": [
+    "zero_cost_claimed",
+    "feature_parity_claimed",
+    "cross_cloud_equivalence_claimed",
+    "end_to_end_quantum_safe_claimed"
+  ],
+  "workflow_policy": {
+    "workflow_dir": ".github/workflows",
+    "required_workflows": ["ci.yml", "release-deploy.yml"],
+    "pinned_action_pattern": "^[^@]+@[0-9a-f]{40}$",
+    "forbidden_raw_tokens": [
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "AWS_SESSION_TOKEN",
+      "aws-access-key-id",
+      "aws-secret-access-key",
+      "permissions: write-all",
+      "pull_request_target"
+    ],
+    "release_workflow_required_tokens": [
+      "workflow_dispatch",
+      "id-token: write",
+      "environment:",
+      "aws-actions/configure-aws-credentials@",
+      "role-to-assume",
+      "generate_deployment_report.py",
+      "verify_promotion.py",
+      "deploy_release.py",
+      "verify_post_deploy.py",
+      "upload-artifact@",
+      "download-artifact@"
+    ]
+  },
+  "notes": [
+    "PASS means every mandatory check in scope executed with exit_code 0 and valid evidence digest; FAIL, SKIPPED, NOT_EXECUTED, missing or duplicate checks block.",
+    "Deployment smoke, teardown/residual and rollback evidence are post-deploy categories; final release report requires all 19 categories PASS.",
+    "Human approval is always required before deployment; this gate never marks APPROVED or RELEASED.",
+    "Synthetic test fixtures are accepted only with --allow-test-fixture for gate self-testing and are never valid release evidence.",
+    "Coverage exceptions are allowed only as documented per-file exceptions inside a PASS coverage check; skipped coverage never passes."
+  ]
+}
