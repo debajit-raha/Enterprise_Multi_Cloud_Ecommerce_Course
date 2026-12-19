@@ -1,11 +1,24 @@
-# Copy to terraform.tfvars only for an approved bootstrap run; never commit real tfvars.
+# Copy to terraform.tfvars (ignored by Git) only for an approved bootstrap run.
+# Replace the placeholder with the approved 12-digit AWS account ID; never commit terraform.tfvars.
 aws_account_id = "111122223333"
 aws_region     = "us-east-1"
 owner          = "course-platform"
+# persistent (state infrastructure) or YYYY-MM-DD; validation enforces this format.
 expiry         = "persistent"
 cost_center    = "ecom-course"
 data_class     = "internal"
-# Optional explicit bucket name; default ecommerce-bootstrap-tfstate-<account-id>
+# Optional explicit bucket name (lowercase, globally unique, 3-63 chars);
+# default ecommerce-bootstrap-tfstate-<account-id>. Use if the default name is taken.
 # state_bucket_name = "ecommerce-bootstrap-tfstate-111122223333"
-# Optional admin role ARNs allowed to use the state key (least privilege)
+# Optional admin role/user ARNs allowed to use the state/KMS key (least privilege).
+# Find your SSO role ARN via IAM Identity Center or:
+#   aws iam list-roles --query "Roles[?contains(RoleName, 'AWSReservedSSO')].Arn" --output table
 # state_admin_principals = ["arn:aws:iam::111122223333:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_OrganizationAdmin_xxx"]
+# Optional KMS deletion waiting period; AWS allows 7-30 days (default 7).
+# deletion_window_in_days = 7
+# Run with an approved SSO profile:
+#   aws sso login --profile course-dev && export AWS_PROFILE=course-dev
+#   terraform -chdir=bootstrap init && terraform -chdir=bootstrap validate
+#   terraform -chdir=bootstrap plan -out=bootstrap.tfplan
+# Apply only after human plan/budget review and separate explicit approval.
+# Bootstrap state is local at bootstrap/terraform.tfstate; keep an encrypted backup outside Git.

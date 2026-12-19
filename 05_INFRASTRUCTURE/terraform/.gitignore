@@ -11,3 +11,9 @@ override.tf.json
 backend.hcl
 terraform.tfvars
 *.auto.tfvars
+.env
+.envrc
+*.pem
+*.key
+*.crt
+*.cer

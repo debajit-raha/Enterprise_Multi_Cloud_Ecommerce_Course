@@ -5,6 +5,14 @@ track is a later comparison lab and must never own/share Terraform resources. No
 created by references 45/46; local validation uses `terraform fmt`, `validate` and `terraform test` with
 `mock_provider "aws"` only, plus an offline runtime contract/429 harness.
 
+## Requirements (locally verified)
+
+- **Terraform CLI `>= 1.10.0`** (S3 native state locking requires 1.10+; locally validated with **Terraform `1.17.2`**).
+- **AWS provider `hashicorp/aws` `6.75.0`** pinned by committed `.terraform.lock.hcl` files (`~> 6.0` constraint in `versions.tf`); do not delete the lockfiles.
+- **Python `3.12.12`** for offline validators (`scripts/verify_runtime_contracts.py`, `scripts/verify_terraform_structure.py`, `04_APPLICATION/ecommerce-platform/scripts/verify_secrets_scan.py`).
+- **Docker `28.3.3` optional** — only `scripts/validate-terraform-policy.sh` uses pinned Conftest/TFLint container images; `scripts/validate-terraform.sh` needs no Docker, no AWS credentials and no AWS account.
+- **AWS CLI v2 + approved SSO profile** only for a future human-approved cloud run (reference 44 / reference 52); not needed for local validation. AWS CLI v2 is absent in the current local environment, so cloud CLI steps remain `NOT EXECUTED`.
+
 ## Layout
 
 ```text
@@ -60,6 +68,59 @@ Executed result: `terraform fmt -check -recursive` passed; bootstrap 3 tests pas
 ALB + access logs + 43 observability/request alarms, public ALB TLS13 minimal profile, edge full profile
 JWT + throttles + WAF 429 + CloudFront, invalid account/expiry rejection); runtime contract static checks +
 local 429 harness passed; secret scan passed. **No `terraform plan`/`apply` ran against AWS.**
+
+## Files to edit before an approved AWS apply (never commit real values)
+
+All real tfvars/backend/state/plan files are git-ignored and must stay local.
+
+1. **Approval and SSO profile (reference 44):** complete every `PENDING` gate in
+   `04_APPLICATION/ecommerce-platform/platform/aws-account/approval-checklist.md`; copy
+   `platform/aws-account/cli-profiles.example` into `~/.aws/config` with approved account/role
+   values; run `aws sso login --profile course-dev` (or the approved profile) and
+   `export AWS_PROFILE=course-dev`. Preflight:
+   `cd 04_APPLICATION/ecommerce-platform/platform/aws-account && ./verify-aws-account-setup.sh`.
+2. **Bootstrap inputs:** copy `bootstrap/terraform.tfvars.example` to `bootstrap/terraform.tfvars`
+   (ignored). Replace placeholder `aws_account_id` with the approved 12-digit account ID; set
+   `aws_region`, `expiry` (`persistent` for persistent state infrastructure or `YYYY-MM-DD`),
+   owner/cost center/data class; optionally `state_bucket_name` (if default
+   `ecommerce-bootstrap-tfstate-<account-id>` is unavailable), `state_admin_principals` (IAM
+   Identity Center/SSO admin role ARNs allowed to use the state key) and `deletion_window_in_days`
+   (7–30, default 7). Run `terraform -chdir=bootstrap init`,
+   `terraform -chdir=bootstrap validate`, `terraform -chdir=bootstrap plan -out=<local-plan>`;
+   review and apply only with separate explicit approval. Bootstrap state is local at
+   `bootstrap/terraform.tfstate` (ignored; keep an encrypted backup outside Git).
+3. **Environment backend:** copy `environments/aws-dev/backend.hcl.example` to
+   `environments/aws-dev/backend.hcl` (ignored); replace `bucket` with bootstrap output
+   `state_bucket_name` and `kms_key_id` with output `state_kms_key_arn`; keep
+   `key = "env/aws-dev/terraform.tfstate"`, `encrypt = true`, `use_lockfile = true`; set `region`
+   to the same approved region as `aws_region`.
+4. **Environment inputs:** copy `environments/aws-dev/terraform.tfvars.example` to
+   `environments/aws-dev/terraform.tfvars` (ignored); set the approved 12-digit `aws_account_id`,
+   `aws_region`, future teardown `expiry` (`YYYY-MM-DD`), owner/cost center/data class and approved
+   `alb_https_ingress_cidrs`. Keep cost-bearing flags (`enable_nat_gateway`,
+   `enable_interface_endpoints`, `enable_runtime`, `enable_internal_alb`, `enable_public_alb`,
+   `enable_edge_full_profile`) at `false` until separately approved. For a later approved runtime
+   apply also set `kafka_bootstrap_servers` and `oauth_issuer_uri` (required when
+   `enable_runtime = true`), `keycloak_issuer_uri` (required when `enable_edge_full_profile = true`
+   with `enable_internal_alb = true`), `public_alb_certificate_arn` (required when
+   `enable_public_alb = true`), immutable `runtime_image_tags`/`runtime_image_overrides`, and NAT or
+   interface endpoints so private tasks can reach AWS/Kafka/Keycloak. Then
+   `terraform -chdir=environments/aws-dev init -backend-config=backend.hcl`,
+   `terraform -chdir=environments/aws-dev validate`,
+   `terraform -chdir=environments/aws-dev plan -out=<local-plan>`; review and obtain separate
+   explicit apply approval. Never commit the plan or state.
+5. **Runtime data/secrets outside Terraform:** after an approved environment apply, populate the
+   placeholder Secrets Manager secrets out of band (never in tfvars/state/Git), build/push the 8
+   immutable service images, and run `scripts/bootstrap-service-databases.sql` as the RDS master
+   user. Teardown/residual follows `06_OPERATIONS/environment-lifecycle/README.md` (reference 52;
+   requires `ALLOW_CLOUD_READ=1`, `ALLOW_CLOUD_LIFECYCLE=1`, `LIFECYCLE_EXPECTED_ACCOUNT_ID`,
+   `LIFECYCLE_EXPIRY`, `AWS_PROFILE` and matching `backend.hcl`; AWS CLI v2 is required and real
+   cloud runs are NOT EXECUTED).
+
+Reference docs: `04_APPLICATION/ecommerce-platform/docs/44-AWS_ACCOUNT_ORGANIZATION_IDENTITY_BILLING_CONSOLE_SETUP_FULL_REFERENCE.md`,
+`.../docs/46-AWS_TERRAFORM_RUNTIME_INGRESS_CONFLUENT_OBSERVABILITY_FULL_REFERENCE.md`,
+`.../docs/49-TERRAFORM_SCRIPT_STRUCTURE_MODULES_BACKEND_POLICY_TESTS_FULL_REFERENCE.md`,
+`.../docs/52-ENVIRONMENT_LIFECYCLE_UP_DOWN_STATUS_RESIDUAL_FULL_REFERENCE.md`.
 
 ## Runtime profiles (all opt-in, cost-bearing)
 

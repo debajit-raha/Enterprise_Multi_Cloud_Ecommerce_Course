@@ -1,10 +1,25 @@
 # Copy to terraform.tfvars (ignored by Git) after human approval of account, region, budget, expiry.
+# Replace placeholders with approved values; never commit terraform.tfvars.
 aws_account_id = "111122223333"
 aws_region     = "us-east-1"
 owner          = "course-platform"
+# Replace with the actual future teardown date (YYYY-MM-DD); do not leave a placeholder.
 expiry         = "2026-12-31"
 cost_center    = "ecom-course"
 data_class     = "synthetic"
+
+# Optional topology/retention overrides (defaults shown; verify CIDR/AZ plan):
+# vpc_cidr                  = "10.20.0.0/16"
+# availability_zones        = ["us-east-1a", "us-east-1b"]
+# public_subnet_cidrs       = ["10.20.10.0/24", "10.20.11.0/24"]
+# private_subnet_cidrs      = ["10.20.20.0/24", "10.20.21.0/24"]
+# service_names             = ["catalog", "order", "inventory", "payment", "invoice", "audit", "notification", "analytics"]
+# log_retention_days        = 30
+# placeholder_secret_names  = ["payment-webhook-secret", "notification-receipt-secret"]
+
+# Run with an approved SSO profile (AWS CLI v2): aws sso login --profile course-dev
+# export AWS_PROFILE=course-dev
+# Environment init: terraform -chdir=environments/aws-dev init -backend-config=backend.hcl
 
 # Cost controls: keep NAT/interface endpoints off until cost approval; private tasks need one enabled
 enable_nat_gateway         = false

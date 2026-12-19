@@ -1,5 +1,13 @@
 # Turn 1 of N — Reference 45 Upgraded (Header, Analogies, Diagrams, Classification, File Tree, File-Purpose Table)
 
+> **Current-repository correction notice (added during the reference-45 update):** The original reference-45 explanation below is preserved verbatim as a historical explanation of the 2026-12-17 slice. Later references now exist in this repository and supersede "future slice" wording below: reference **44** (`04_APPLICATION/ecommerce-platform/docs/44-AWS_ACCOUNT_ORGANIZATION_IDENTITY_BILLING_CONSOLE_SETUP_FULL_REFERENCE.md`, `platform/aws-account/approval-checklist.md`, `platform/aws-account/cli-profiles.example`) provides account/approval/SSO setup; reference **46** (`04_APPLICATION/ecommerce-platform/docs/46-AWS_TERRAFORM_RUNTIME_INGRESS_CONFLUENT_OBSERVABILITY_FULL_REFERENCE.md`) implements the ECS Fargate runtime/ingress/edge/observability layer; reference **49** (`04_APPLICATION/ecommerce-platform/docs/49-TERRAFORM_SCRIPT_STRUCTURE_MODULES_BACKEND_POLICY_TESTS_FULL_REFERENCE.md`, `05_INFRASTRUCTURE/terraform/scripts/validate-terraform-policy.sh`, `scripts/verify_terraform_structure.py`) adds Terraform structure/Conftest-Rego/TFLint validation; reference **52** (`04_APPLICATION/ecommerce-platform/docs/52-ENVIRONMENT_LIFECYCLE_UP_DOWN_STATUS_RESIDUAL_FULL_REFERENCE.md`, `06_OPERATIONS/environment-lifecycle/`) implements guarded lifecycle/teardown/residual checks. All real AWS `terraform plan`/`apply`/`destroy`, cloud-credential use and cloud-dependent verification remain **NOT EXECUTED**.
+>
+> **Current local validation (not the historical counts below):** `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` runs formatting, static contracts, bootstrap/env `init -backend=false -input=false -lockfile=readonly`/`validate`/`test`, `scripts/verify_runtime_contracts.py`, and `scripts/verify_secrets_scan.py` using **3 bootstrap + 9 environment mocked-provider tests = 12 tests**, and prints the exact final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.` Reference 49's `./scripts/validate-terraform-policy.sh` adds structure, pinned Conftest/Rego, pinned TFLint and the validation gate. As of this repository state, `./scripts/validate-terraform-policy.sh` passes structure and Conftest/Rego but TFLint exits 2 on 3 pre-existing `terraform_unused_declarations` warnings for `aws_region` in reference-58 `modules/{boundary,consul,nomad-lab}` (not reference-45 files); `validate-terraform.sh` itself exits 0. Current `environments/aws-dev/` exposes **76 variables and 90 outputs** (the original base plus reference-46 runtime/ingress/edge/observability inputs/outputs).
+>
+> **Key factual corrections for the current repository (details in the per-file `### ✅ Updated status` blocks):** IAM's `modules/iam/main.tf` no longer contains the unused `s3_services` local (reference 49 removed it); `modules/security-groups` now has **4 security groups + 10 explicit rule resources = 14 SG/rule resources and 7 outputs** (reference 46 added the internal ALB SG/rules), and `var.vpc_cidr` **is used** by the internal-ALB HTTP ingress rule; the old `validate-terraform.sh` dump/17-assertion description is a historical snapshot (current script uses explicit `fail()`/`SystemExit`, anchored regexes, modern + legacy SG rule parsing, dynamic lockfile discovery, and the runtime contract harness).
+>
+> **Before any future explicitly approved apply, edit only ignored files:** copy `bootstrap/terraform.tfvars.example` to `bootstrap/terraform.tfvars`, and copy `environments/aws-dev/backend.hcl.example` to `environments/aws-dev/backend.hcl` plus `environments/aws-dev/terraform.tfvars.example` to `environments/aws-dev/terraform.tfvars`; fill approved account/region/expiry/tags/bootstrap-state values per `05_INFRASTRUCTURE/terraform/bootstrap/README.md` and `environments/aws-dev/README.md`. Authenticate with the reference-44 SSO profile (`aws sso login --profile course-dev`; `export AWS_PROFILE=course-dev`). Populate secret values and per-service databases out of band (Secrets Manager + `scripts/bootstrap-service-databases.sql`), never in Terraform. Reference-52 teardown/residual runs require `ALLOW_CLOUD_READ=1` for reads, `ALLOW_CLOUD_LIFECYCLE=1` for mutations, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, the approved `AWS_PROFILE`, and matching `backend.hcl`. Never commit any tfvars/state/plan/backend file.
+
 > **Series plan for Reference 45:**
 >
 > | Turn | Covers |
@@ -259,6 +267,8 @@ Imagine you're building a **school**. Not a real school — a *digital* one, but
 | 4 | Configure `environments/aws-dev/backend.hcl` from bootstrap outputs and `terraform.tfvars` from approved example; run `terraform init -backend-config=backend.hcl`, `terraform plan -out=tfplan`; review cost/plan. | Connects environment to encrypted remote state/lock; plan is read-only and shows exact resources/cost switches. | Plan shows private subnets, private RDS, KMS/ECR/DDB/S3/logs/secrets/IAM; NAT/interface endpoints OFF unless approved; no tfplan committed. |
 | 5 | Apply only after separate explicit approval; reference 46 wires runtime/ingress/observability; reference 52 handles teardown/residual. | Prevents accidental cloud spend/deploy; preserves slice boundary. | Apply evidence + plan review + budget/teardown owner recorded; no claim of cloud deployment before actual output. |
 
+> **✅ Updated status (current repository):** The test counts and success line in row 2 above are the historical reference-45 totals. Current `./scripts/validate-terraform.sh` passes **3 bootstrap + 9 aws-dev mocked tests = 12 tests**, runs `scripts/verify_runtime_contracts.py` and `scripts/verify_secrets_scan.py`, and prints `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`; reference 49's `./scripts/validate-terraform-policy.sh` adds structure, Conftest/Rego and TFLint checks. Exact future-apply inputs: edit ignored `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars` (see the rewritten READMEs and tfvars examples), run `aws sso login --profile course-dev` and use `AWS_PROFILE=course-dev`; keep all cost flags default/off until separately approved. No cloud action was executed.
+
 ---
 
 ### 🧒 Plain-English walkthrough
@@ -291,6 +301,8 @@ This runs 4 checks:
 - bootstrap test 3 passed
 - aws-dev test 4 passed
 - `OK: reference 45 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`
+
+> **✅ Updated status (current repository):** Current expected local result is **bootstrap 3 passed + aws-dev 9 passed = 12 mocked tests**, with `scripts/verify_runtime_contracts.py` and `scripts/verify_secrets_scan.py` also green, and the final line is `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.` (see `05_INFRASTRUCTURE/terraform/README.md`). The original 3 + 4 = 7 count above is historical.
 
 **The last line is the honesty check** — if it says "NO terraform plan/apply", the validation didn't touch AWS.
 
@@ -534,6 +546,8 @@ sequenceDiagram
     Env->>AWS: create KMS/VPC/SG/ECR/IAM/RDS/DynamoDB/S3/logs/secrets
     Note over Op,AWS: No runtime ECS/ALB yet (reference 46) - no cloud apply in reference 45 turn
 ```
+
+> **✅ Updated status (current repository):** The diagram's "7 tests" label and "no runtime ECS/ALB yet (reference 46)" note describe reference 45's historical state. Current local validation runs **12 mocked tests (3 bootstrap + 9 env)**; reference 46 now implements the runtime/ingress/edge/observability modules behind `enable_runtime`/`enable_internal_alb`/`enable_public_alb`/`enable_edge_full_profile` (all default `false`), and no cloud apply/plan against AWS has been executed.
 
 ### 5.4 Original — Diagram 45.4 (Explicit cost switches)
 
@@ -1276,6 +1290,13 @@ terraform.tfvars
 3. **No `*.pem`, `*.key`, `*.crt`, `*.cer` entries** — if someone somehow generates a key and tries to commit it, Git would accept it. **The validation script's secret scan** (in File 4 of the slice) is the second line of defense. **`.gitignore` alone is not enough.**
 4. **No `.envrc` (direnv)** — a tool that can hold secrets in environment files. Not commonly ignored but could be. **Minor gap.**
 
+### ✅ Updated status (current repository)
+
+- **Resolved in `05_INFRASTRUCTURE/terraform/.gitignore`:** `.env`, `.envrc`, `*.pem`, `*.key`, `*.crt`, and `*.cer` are now ignored alongside `.terraform/`, `*.tfstate`, `*.tfstate.*`, `*.tfplan`, `terraform.tfvars`, `*.auto.tfvars`, `backend.hcl`, and override files. Items 1, 3, and 4 are now enforced; `.gitignore` is still defence-in-depth, not encryption.
+- **Item 2 remains intentional:** `.terraform.lock.hcl` stays committed (not ignored) so both roots pin `hashicorp/aws 6.75.0`; reference 49's `scripts/verify_terraform_structure.py` and `validate-terraform-policy.sh` enforce the lockfile pin/hash contract. Do not add `**/.terraform.lock.hcl`.
+- **Second line of defence:** `scripts/validate-terraform.sh` still runs `scripts/verify_secrets_scan.py`. Never create `.env`/`.envrc` with AWS keys; use the reference 44 SSO profile (`04_APPLICATION/ecommerce-platform/platform/aws-account/cli-profiles.example`), `aws sso login --profile course-dev`, and `AWS_PROFILE=course-dev` for any future approved run. No cloud action was executed here.
+
+
 ---
 
 ## File 2 — `05_INFRASTRUCTURE/terraform/README.md` (root README, replaced)
@@ -1353,6 +1374,8 @@ secrets, invalid account/expiry rejection). No `terraform plan`/`apply` ran agai
 6. Cost notes: NAT/EIP/interface endpoints are default OFF and explicit opt-in; RDS/ALB/Secrets
    Manager/log ingestion/CloudTrail S3/Config/GuardDuty may bill; check budget before apply.
 ````
+
+> **✅ Updated status (current repository):** Current local validation result is **3 bootstrap + 9 aws-dev tests = 12 mocked tests**, plus `scripts/verify_runtime_contracts.py` and the secret scan, with final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.` The older 3 + 4 = 7 result above is historical; no `terraform plan`/`apply` has been run against AWS.
 
 ### 🧒 What this file is (plain English)
 
@@ -1458,6 +1481,14 @@ secrets, invalid account/expiry rejection). No `terraform plan`/`apply` ran agai
 6. **The AWS provider version `6.75.0` is mentioned twice** — once in the tree, once in "3. ... ". It's not in a dedicated "requirements" section. **Gap** — could be more visible.
 7. **"Reference 44 complete"** — a reader without slice 44 has to find it. **The README assumes the earlier slice**. Reasonable for a slice-series doc but could link to it explicitly.
 8. **"reference 52 lifecycle runbook"** — same — the README references a future slice. **Gap** — slice 52 doesn't exist yet in the current run.
+
+### ✅ Updated status (current repository)
+
+- **Resolved in root `05_INFRASTRUCTURE/terraform/README.md`:** rewritten with `## Requirements (locally verified)` (Terraform `>= 1.10.0`, locally validated `1.17.2`; `hashicorp/aws ~> 6.0` pinned `6.75.0`; Python `3.12.12`; optional Docker `28.3.3`; AWS CLI v2 + approved SSO only for a future approved cloud run and absent locally), layout, local-only validation, `## Files to edit before an approved AWS apply`, runtime profiles, gates, and links to docs 44/46/49/52.
+- Items 1, 3, 5, 6, and 7 are addressed: the README links both tfvars examples, gives exact copy/edit/init/validate/plan/approval/apply/teardown steps, and cites the current reference 44 approval checklist/SSO profile. No monthly cost figures are hardcoded (use an approved budget/pricing estimate per reference 44).
+- Item 4 is superseded: current local evidence is **3 bootstrap + 9 env tests = 12 tests** via the hardened script (not the old `3 + 4 = 7`); reproduce with `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` (exit 0; final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`). Reference 49's `./scripts/validate-terraform-policy.sh` adds structure, Conftest/Rego, and TFLint checks.
+- Item 8 is resolved: reference 52 now exists (`04_APPLICATION/ecommerce-platform/docs/52-ENVIRONMENT_LIFECYCLE_UP_DOWN_STATUS_RESIDUAL_FULL_REFERENCE.md`, `06_OPERATIONS/environment-lifecycle/`). The README cites its guarded env vars (`ALLOW_CLOUD_READ=1` for read paths, `ALLOW_CLOUD_LIFECYCLE=1` for up/down mutations, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, approved `AWS_PROFILE`, matching `backend.hcl`). Real AWS commands remain NOT EXECUTED.
+
 
 ### 🎭 Memory hook
 
@@ -1572,6 +1603,12 @@ Both must pass. If a network attacker intercepts the download and replaces the z
 4. **If you delete this file** — `terraform init` would **re-generate it with the latest 6.x**. That's what the .gitignore prevents (the lockfile *is* committed). **Gap:** if someone accidentally ran `git rm .terraform.lock.hcl`, the next `terraform init` would silently upgrade the provider from 6.75.0 to whatever's latest — **a subtle drift**.
 5. **`version = "6.75.0"` uses a semver-3 notation** — `~> 6.0` is a pessimistic constraint ("6.x but not 7"). If the AWS provider team publishes 6.75.1 as a security fix, `terraform init` would NOT auto-upgrade because the lockfile pins exactly 6.75.0. **You must manually edit `versions.tf` (or delete the lockfile + re-init)** to get a security patch. **Trade-off:** reproducibility vs. auto-patches. The slice chose reproducibility.
 
+### ✅ Updated status (current repository)
+
+- Current `05_INFRASTRUCTURE/terraform/bootstrap/.terraform.lock.hcl` is present and committed, pinning `hashicorp/aws 6.75.0` with h1/zh hashes; `bootstrap/versions.tf` declares `>= 1.10.0` and `~> 6.0`; bootstrap tests use `mock_provider "aws" {}` only.
+- Local validation runs `init -backend=false -input=false -lockfile=readonly` so it never rewrites the lockfile or contacts AWS; reference 49's `scripts/verify_terraform_structure.py` fails if the required lockfile/pin/hash contract is broken. The honest limitations above (trust-on-first-download, manual upgrade review, no automatic patch updates, DoS-vs-tamper asymmetry) remain intentional trade-offs, not setup blockers. No cloud action was executed.
+
+
 ### 🎭 Memory hook
 
 **"h1: Terraform hash. zh: zip hash. All OSes."** — what the two hash types mean.
@@ -1671,6 +1708,13 @@ No cloud resource was created by reference 45. Run only after reference 44 appro
 7. **No mention of `deletion_window_in_days`** — the KMS key has a `deletion_window_in_days = 7` default. **Why 7?** Because KMS keys have a **mandatory** waiting period before deletion (7-30 days). **The README doesn't explain** — a reader has to read `variables.tf`. **Gap.**
 8. **No sequence diagram of the bootstrap flow** — the README is text-only. A diagram would help. **Gap.**
 9. **The `terraform fmt -check` on the bootstrap root itself is unusual** — `terraform fmt` typically runs at the top level (`05_INFRASTRUCTURE/terraform`), not per-root. The README's 5-step sequence suggests running `fmt` in bootstrap. **Minor — the validation script handles this.**
+
+### ✅ Updated status (current repository)
+
+- **Resolved in rewritten `05_INFRASTRUCTURE/terraform/bootstrap/README.md`:** defines bootstrap state location `bootstrap/terraform.tfstate` after apply and requires copying it to an operator-chosen encrypted backup outside Git; documents `terraform import` recovery for `aws_s3_bucket.state` and `aws_kms_key.state`/alias; explains `COMP-01`; documents choosing `state_bucket_name` when the default name collides; documents `state_admin_principals` format and SSO admin role ARN lookup; documents `deletion_window_in_days` 7-30 (default 7).
+- **Exact files/inputs before a future approved apply:** copy `bootstrap/terraform.tfvars.example` to ignored `bootstrap/terraform.tfvars`; set approved `aws_account_id`, `aws_region`, `expiry` (`YYYY-MM-DD` or `persistent`), `owner`, `cost_center`, `data_class`, plus optional `state_admin_principals`/`state_bucket_name`/`deletion_window_in_days`; run `aws sso login --profile course-dev`; `export AWS_PROFILE=course-dev`; then reference 44-approved `terraform init`, `validate`, `plan -out=bootstrap.tfplan`, review, separate explicit approval, `apply bootstrap.tfplan`, and `rm -f bootstrap.tfplan`. Copy bootstrap outputs (`backend_bucket`/`state_bucket_name`, `backend_region`, `backend_kms_key_id`) into ignored `environments/aws-dev/backend.hcl`.
+- **Honest remaining limitations:** the "do not destroy bootstrap while environment state exists" rule is a documented warning plus `force_destroy=false` safety net, not a code-enforced destroy guard; empty the bucket manually only after approved teardown. No sequence diagram was added to this README (this document's diagrams remain the visual aid). Per-root formatting is covered by `terraform fmt -check -recursive`. Real AWS bootstrap/apply/import is NOT EXECUTED; AWS CLI v2 is absent locally.
+
 
 ### 🎭 Memory hook
 
@@ -1785,6 +1829,12 @@ locals {
 7. **No `terraform` version tag** — you can't tell from the tags which Terraform version created the resource. **Gap.**
 8. **No `expiry` default is "persistent"** — the reader has to look at `variables.tf` to find the default value. **Not stated in locals.tf**. **Gap.**
 9. **`purpose = "terraform-state-bootstrap"`** is hard-coded — different from `var.environment` which is also `"bootstrap"`. **Slight overlap** — the tags `env=bootstrap` and `purpose=terraform-state-bootstrap` say similar things. **Not a bug** — `purpose` is more specific. But a reader might wonder "why both?"
+
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/locals.tf` keeps its design: 7 common tags exclude `Name` (merged per resource), `purpose` is per-resource/hard-coded, Terraform/module versions are not tagged, `state_bucket_name` override remains a ternary, and `lower()` handles uppercase but not other S3-invalid characters. The rewritten `bootstrap/README.md` and `bootstrap/terraform.tfvars.example` now explain when to set `state_bucket_name` and the `expiry` default.
+- **Honest remaining limitations (not apply blockers with approved values):** no validation on `project`/`environment`/`owner`/`cost_center`/`data_class`/`state_bucket_name`; no `created-at`/`managed-by-version` tags (deliberately avoids spurious diffs); no explicit `expiry` comment in `locals.tf` (default `persistent` is in `variables.tf`). If overriding `project` or `environment` in ignored `bootstrap/terraform.tfvars`, use lowercase S3-safe characters or set `state_bucket_name` explicitly. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -2213,6 +2263,13 @@ The two statements + the KMS key policy look like:
 10. **`bucket_key_enabled = true`** — saves money but **has a subtle caveat**: the bucket key has a **7-day TTL** — if a KMS key is deleted (or its permissions change), the bucket key can't be regenerated. **In practice**: KMS key deletion takes **7 days** (deletion window) — same as bucket key TTL — so no issue. **A reader might worry** — the caveat is not documented.
 11. **No cross-region replication** — the state bucket is **single-region**. **If us-east-1 goes down** — the state is unreachable. **Gap** — a **future slice** could add cross-region replication (costs money). **For a dev lab**, single-region is fine.
 
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/main.tf` still denies non-TLS/non-KMS state writes, uses account-root `kms:*` (including key deletion), has `state_admin_principals=[]` by default, `force_destroy=false`, no ACL resource, no S3 access/data-event logging, and no cross-region replication; `bucket_key_enabled=true`. These are intentional lab choices, not readiness blockers.
+- **Files/inputs before a future approved bootstrap apply:** add any approved SSO admin ARN to `state_admin_principals`, set `aws_account_id`/`aws_region`/`expiry`/`owner`/`cost_center`/`data_class`, optionally `state_bucket_name`/`deletion_window_in_days`, all in ignored `bootstrap/terraform.tfvars` (template in `bootstrap/terraform.tfvars.example`). Authenticate with the reference 44 SSO profile (`aws sso login --profile course-dev`; `export AWS_PROFILE=course-dev`), review the plan, obtain separate approval, then apply as documented in `bootstrap/README.md`.
+- Reference 52 now exists for guarded teardown/residual checks: set `ALLOW_CLOUD_READ=1` for read-only checks, `ALLOW_CLOUD_LIFECYCLE=1` for mutations, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, approved `AWS_PROFILE`, and matching `backend.hcl`. Bootstrap teardown stays manual (`force_destroy=false`) and must wait until environment state is gone. No cloud action executed.
+
+
 ### 🎭 Memory hooks for this file
 
 **"9 resources = 1 KMS key + 1 alias + 1 S3 bucket + 4 bucket protections + 1 lifecycle + 1 policy."** — the file's resources.
@@ -2421,6 +2478,12 @@ output "state_bucket_versioning_enabled" { value = true }
 5. **No `sensitive = true` on any output** — no secrets are output, so **correct**. If a future output contained a secret (e.g., a password), it should be marked `sensitive = true` to prevent `terraform output` from showing it. **Not needed here.**
 6. **No `description` on any output** — `output "state_bucket_name" { description = "..." value = ... }` would document what each output is for. **Gap** — the output names are self-documenting but not documented. **A future improvement** adds descriptions.
 
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/outputs.tf` exposes 9 outputs: `state_bucket_name`, `state_bucket_arn`, `state_kms_key_arn`, `state_kms_alias`, `backend_bucket`, `backend_region`, `backend_kms_key_id` (currently the KMS ARN, not the UUID), `backend_use_lockfile`, and `state_bucket_versioning_enabled`. No sensitive values are output; no `description` fields, separate key UUID output, or object-level ARN output exist — those limitations remain accurate and non-blocking.
+- The rewritten bootstrap README tells the operator to copy `backend_bucket`/`state_bucket_name`, `backend_region`, and `backend_kms_key_id` into ignored `environments/aws-dev/backend.hcl`. `backend_use_lockfile` and `state_bucket_versioning_enabled` remain literal `true` mirrors of config. No cloud action or real output inspection was executed.
+
+
 ---
 
 ## File 8 — `05_INFRASTRUCTURE/terraform/bootstrap/providers.tf`
@@ -2530,6 +2593,12 @@ provider "aws" {
 5. **No `skip_metadata_api_check`** — some CI environments (or EC2 metadata services) could leak metadata. **Default is `true`** (skip check) — **appropriate**. **Not set explicitly** — relies on default. **Gap** — explicit is safer, but not critical.
 6. **No `max_retries` / `assume_role` timeouts** — defaults are fine for most cases. **Gap** — for slow networks, tuning helps. **Not needed here.**
 
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/providers.tf` has one default AWS provider with no `assume_role`, no `default_tags` `Name`, and no explicit retry/timeout tuning (intentional reference 44 SSO delegation); `bootstrap/variables.tf` gives `aws_region` a default `us-east-1` but no validation; the account guard is `allowed_account_ids` in the single-account pattern. These are honest hardening notes, not credential-readiness blockers.
+- **Before a future approved bootstrap apply:** set approved `aws_account_id`/`aws_region` in ignored `bootstrap/terraform.tfvars`, configure the SSO profile from `04_APPLICATION/ecommerce-platform/platform/aws-account/cli-profiles.example`, run `aws sso login --profile course-dev`, and run commands with `AWS_PROFILE=course-dev`. A region typo such as an AZ name fails at AWS/validation time. No cloud call was executed; AWS CLI v2 is absent locally.
+
+
 ---
 
 ## File 9 — `05_INFRASTRUCTURE/terraform/bootstrap/terraform.tfvars.example`
@@ -2638,6 +2707,12 @@ data_class     = "internal"
 5. **No mention of `AWS_PROFILE`** — the example assumes `AWS_PROFILE` or `aws sso login` has been run. **A reader running `terraform apply`** without SSO would get an error ("no credentials"). **Gap** — the `bootstrap/README.md` (Turn 2) mentions this implicitly but not in this file.
 6. **`aws_region` default is `us-east-1`** — if the org uses a different region (e.g., `eu-west-1` for GDPR), the reader must override. **The `variables.tf` default** is also `us-east-1`. **Correct** — but a reader might copy this file without noticing.
 7. **No comment about the "12-digit" requirement** — the account ID `111122223333` is 12 digits. **A reader might enter a role ARN or a shorter string** — the validation catches it. **Gap** — a comment saying "12-digit account ID" would help.
+
+### ✅ Updated status (current repository)
+
+- The rewritten `bootstrap/terraform.tfvars.example` and `bootstrap/README.md` address items 1, 3, 4, 5, 6, and 7: copy to ignored `bootstrap/terraform.tfvars`, replace account/region/expiry/owner/cost-center/data-class, use the commented `state_admin_principals` example with SSO role ARN lookup (`aws iam list-roles`/Console IAM->Roles; not executed), explain `state_bucket_name` collisions, and document `aws sso login --profile course-dev` + `export AWS_PROFILE=course-dev`; the example also notes the 12-digit account ID and `us-east-1` default.
+- **Still open/honest:** `state_admin_principals` remains empty by default, there is no second `-sso` example file, and `expiry` validation accepts lowercase `persistent` or `YYYY-MM-DD` (capital `Persistent` fails in `bootstrap/variables.tf`). Reference 44 account/approval gates remain prerequisites. No real tfvars exists in the repository and no AWS/CLI action was executed.
+
 
 ### 🎭 Memory hook
 
@@ -2852,6 +2927,12 @@ run "reject_invalid_expiry" {
 6. **The `bootstrap_plan_defaults` test doesn't assert the KMS key's rotation** — `aws_kms_key.state.enable_key_rotation == true`. **A reader can't verify from the test that rotation is on.** **Gap** — a test could assert `aws_kms_key.state.enable_key_rotation == true` (via a resource reference in the plan). **Not done.**
 7. **No test asserts the S3 bucket's `force_destroy = false`** — the test doesn't verify that the bucket has deletion protection. **Gap** — a reader must trust the code.
 8. **No test asserts `public_access_block`** — the 4 flags could accidentally be set to `false`. **Not tested.** **Gap.**
+
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/tests/bootstrap_plan.tftest.hcl` still has **3 mocked-provider runs**: `bootstrap_plan_defaults` (lockfile/use, deterministic bucket name, backend region), `reject_invalid_account_id`, and `reject_invalid_expiry`. The listed missing tests (KMS rotation, `force_destroy`, public-access-block, `state_admin_principals`, `state_bucket_name`/`deletion_window_in_days` overrides, bucket policy assertions) remain honest coverage gaps, not setup blockers.
+- Reference 49's `scripts/verify_terraform_structure.py` enforces the current 3-bootstrap/9-env test contract, and `scripts/validate-terraform-policy.sh` adds structure, OPA/Conftest, and TFLint checks. Reproduce locally with `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` (3 bootstrap tests pass) and optionally `./scripts/validate-terraform-policy.sh`. No cloud credentials/actions used.
+
 
 ### 🔑 Why this test file is important
 
@@ -3096,6 +3177,12 @@ variable "deletion_window_in_days" {
 10. **`aws_region` default `us-east-1`** — a reader in another region (EU for GDPR, AP for latency) must override. **The comment** would help but is absent. **Gap.**
 11. **No `nullable = false`** — Terraform 1.1+ has `nullable` attribute. **Without `nullable = false`**, passing `null` would be allowed (and default used) — **the current behavior**. **Not critical** — but explicit `nullable = false` is clearer.
 
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/variables.tf` validates only `aws_account_id` (`^[0-9]{12}$`) and `expiry` (`persistent` or `YYYY-MM-DD`); `aws_region`, `project`, `environment`, `owner`, `cost_center`, `data_class`, `deletion_window_in_days`, `state_bucket_name`, and `state_admin_principals` still lack validation blocks/descriptions/sensitive/nullable annotations. These remain honest hardening gaps; they do not block a future approved apply when documented values are used.
+- **Edit ignored `bootstrap/terraform.tfvars` before approved apply:** approved 12-digit `aws_account_id`, real `aws_region`, approved `expiry` (`YYYY-MM-DD` or `persistent`), and reference 44-approved `owner`/`cost_center`/`data_class` (note bootstrap default `data_class=internal` differs from env default `synthetic`), keeping `deletion_window_in_days` within 7-30. The rewritten README/tfvars example documents these. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"12 variables, 2 mandatory (account ID, expiry), 2 validations (12-digit regex, persistent-or-date)."**
@@ -3225,6 +3312,12 @@ terraform {
 4. **No comment explaining why `>= 1.10`** — a reader might wonder "why 1.10 and not 1.9?" **Gap** — a comment would document the reason (S3 native lockfile).
 5. **No comment explaining `~> 6.0`** — same. **Gap.**
 6. **The lockfile pins `6.75.0`** but **this file says `~> 6.0`** — a reader might wonder **which version is actually used**. **The lockfile wins** — the range is a "ceiling", the lockfile is a "specific version within the range". **Gap** — an explanatory comment would help.
+
+### ✅ Updated status (current repository)
+
+- Current `bootstrap/versions.tf` (and all 14 module `versions.tf` added by reference 49) still declares `required_version = ">= 1.10.0"` and `hashicorp/aws ~> 6.0` without an upper bound or explanatory comment; the lockfile remains the effective pin (`6.75.0`). Reference 49's `verify_terraform_structure.py` enforces these versions and the pinned lockfile. The forward-compatibility/permissive-range trade-off is honest and intentional.
+- The root `05_INFRASTRUCTURE/terraform/README.md` now states Terraform `>= 1.10.0` (validated `1.17.2`), provider `~> 6.0` pinned `6.75.0`, and why (S3 native `use_lockfile=true`). No cloud action executed.
+
 
 ---
 
@@ -3364,6 +3457,11 @@ provider "registry.terraform.io/hashicorp/aws" {
 4. **The `.terraform.lock.hcl` file is 20 lines** — for one provider. If a future slice adds providers (e.g., `random`, `tls`, `local`), the file grows. **Fine for now.**
 5. **Two identical lockfiles = one duplication** — if AWS provider 6.76.0 releases and you want to bump, **you must do it in two places** (both roots). **A monorepo with many roots** could automate this. **Not done here.**
 
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/.terraform.lock.hcl` is committed/present with `hashicorp/aws 6.75.0` hashes, matching `bootstrap/.terraform.lock.hcl`; reference 49's structure validator enforces hash-bearing lockfiles for both roots, and the hardened validation script uses `init -backend=false -input=false -lockfile=readonly` plus dynamic AWS-root lockfile discovery. The trust-anchor and manual-patch-bump observations remain accurate; upgrades require intentional edits in both roots and reference 49 checks/plan review. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"Same lockfile as bootstrap — both pin AWS provider 6.75.0. 17 hashes. Per-root, not shared."**
@@ -3483,6 +3581,12 @@ cd 05_INFRASTRUCTURE/terraform
 7. **No mention of cost estimates** — same as root README. **Gap.**
 8. **The command block only shows one command** — `./scripts/validate-terraform.sh` — but that script runs **multiple** things (fmt, init, validate, test, secret scan). **A reader might wonder** what's inside — they'd have to read the script. **Minor gap.**
 
+### ✅ Updated status (current repository)
+
+- **Resolved in rewritten `05_INFRASTRUCTURE/terraform/environments/aws-dev/README.md`:** documents prerequisites (reference 44 approval checklist/SSO profile, Terraform/Python/Docker, bootstrap applied first; AWS CLI v2/SSO absent locally so cloud steps are NOT EXECUTED), exact `cp` of `backend.hcl.example` to ignored `backend.hcl` and `terraform.tfvars.example` to ignored `terraform.tfvars`, field-by-field edits (`bucket`/`kms_key_id` from bootstrap outputs, `region` matching `aws_region`, `key`, `encrypt=true`, `use_lockfile=true`; `aws_account_id`/`aws_region`/`expiry`/`owner`/`cost_center`/`data_class`/`environment`; `alb_https_ingress_cidrs` warning; keep cost flags false by default; optional topology), reference 46 runtime inputs (`enable_runtime` + non-empty `kafka_bootstrap_servers` and `oauth_issuer_uri`, immutable `runtime_image_tags`/`runtime_image_overrides`, internal ALB, public ALB certificate/TLS policy, full edge Keycloak/CloudFront settings, NAT/interface endpoints cost trade-off), exact command sequence `terraform init -backend-config=backend.hcl` -> `validate` -> `plan -out=tfplan` -> separate approval -> `apply tfplan` -> `rm -f tfplan`, out-of-band secret/database bootstrap (`scripts/bootstrap-service-databases.sql`), and links to docs 43/44/46/49/52 plus reference 52 teardown env vars/flags.
+- `./scripts/validate-terraform.sh` runs formatting, local init/validate/tests, runtime contracts, and secret scan. Remaining honest notes: no fixed monthly cost estimate is hardcoded (cost-bearing surfaces are flagged; use an approved budget/pricing estimate); the README expects operators to consult reference 49/scripts for internal policy details. No cloud plan/apply executed.
+
+
 ### 🎭 Memory hook
 
 **"This root creates: 10 modules. Doesn't create: runtime. Uses S3 backend with lockfile. Local-only validation. No cloud."**
@@ -3597,6 +3701,12 @@ kms_key_id   = "REPLACE_WITH_BOOTSTRAP_KMS_KEY_ARN"
 6. **`use_lockfile = true` requires Terraform 1.10+** — **`versions.tf`** in the environment root enforces `>= 1.10.0` — but the `backend.hcl` is read **before** `versions.tf` is checked. **If Terraform 1.9 reads this**, the flag is ignored or errored — **the lock isn't enforced**. **Gap** — no protection at this layer.
 7. **No `profile` field** — some setups use `profile = "my-sso-profile"` in the backend. **Not needed** if using `AWS_PROFILE` env var. **The convention** — use env var. **Correct not to include.**
 
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/backend.hcl.example` remains a static example; the rewritten env README gives explicit copy/rename/edit mechanics: `cp backend.hcl.example backend.hcl` (ignored), replace bucket/KMS values from bootstrap outputs, keep `region` synchronized with `aws_region`, and keep `key = "env/aws-dev/terraform.tfstate"` unless intentionally using a different environment root/key (backend HCL cannot interpolate Terraform variables). Missing `backend.hcl` makes `terraform init` fail clearly before backend use.
+- **Honest remaining notes:** `use_lockfile=true` requires Terraform `>=1.10.0` (the env `versions.tf` enforces it, but a 1.9 CLI may mis-handle the flag before version enforcement); no `profile` field is used — supply `AWS_PROFILE=course-dev` after `aws sso login --profile course-dev` from the reference 44 profile example. Real `terraform init -backend-config=backend.hcl` is NOT EXECUTED (requires an approved bootstrap apply and credentials).
+
+
 ### 🎭 Memory hook
 
 **"6 fields: bucket, key, region, encrypt=true, use_lockfile=true, kms_key_id. 2 REPLACE_WITH — from bootstrap outputs."**
@@ -3705,6 +3815,11 @@ terraform {
 4. **No `skip_region_validation`** — Terraform will validate that the backend region matches an AWS region. **Fine** — `us-east-1` is valid. **Gap** — for LocalStack or custom regions, `skip_region_validation = true` would be needed. **Not used here.**
 5. **No `shared_credentials_file`** — the old way to specify credentials. **SSO** (via `aws sso login`) is the modern way. **Not needed.**
 6. **`key` is a relative path without leading slash** — `env/aws-dev/terraform.tfstate` (no leading `/`). **This is correct** — S3 backend treats it as a key within the bucket. **A leading slash** would create a bucket called `/env/aws-dev` or fail. **Fine.**
+
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/backend.tf` still sets `encrypt=true`, `use_lockfile=true`, and `key="env/aws-dev/terraform.tfstate"` and relies on ignored `backend.hcl` for bucket/KMS/region. The rewritten env README documents this explicitly (including that `kms_key_id` comes from `backend.hcl`) and gives the exact bootstrap-output mapping. The remaining notes (no `assume_role`, custom endpoints, `skip_region_validation` for LocalStack, or `shared_credentials_file`; relative key is correct) are intentional SSO/safe choices, not blockers. Real backend init/state access is NOT EXECUTED until an approved bootstrap apply and credentials exist.
+
 
 ### 🎭 Memory hook
 
@@ -3832,6 +3947,12 @@ locals {
 6. **No `cost-center` default in locals** — comes from `var.cost_center`. **The default is in `variables.tf`** (Turn 5). **Not obvious** — a reader might think `cost-center` has no default.
 7. **`iac-owner = "terraform"`** — if a resource is created by **manual console click**, it won't have this tag (or a different value). **A future audit** could flag "iac-owner missing or not terraform" — but **not in this slice**.
 8. **`name_prefix` doesn't include `project`** — if a future slice has a **different project** (e.g., `ecommerce-cdk` comparison lab), it could **clash** on resource names. **Gap** — a more specific prefix (e.g., `tf-ecommerce-aws-dev`) would prevent it.
+
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/locals.tf` still uses `name_prefix = "tf-${var.environment}"`, `purpose = "${var.project}-aws-dev-lab"` (reference 49 switched `purpose` to `var.project`, fixing the formerly unused `project` variable), 7 common tags without version tags, `data-class` from variable, and `cost-center` from `var.cost_center`. Remaining notes (no project in prefix, no version/name-length guard, no `iac-owner` audit) remain accurate hardening notes; `data_class` default is `synthetic` in the env variables/example.
+- Before a future approved apply, set approved identity/expiry/tags in ignored `environments/aws-dev/terraform.tfvars` (template `terraform.tfvars.example`); no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -4278,6 +4399,12 @@ module.s3.bucket_arns["invoice-documents"]  # S3 module → bucket_arns map → 
 9. **The `dynamodb` module's `table_suffix = var.dynamodb_table_suffix`** — default `"catalog"`. **The S3 module's buckets are hard-coded names** (`invoice-documents`, `audit-archive`, `flink-checkpoints`). **Slight inconsistency** — DynamoDB table name is parameterized, S3 bucket names aren't. **Gap** — but S3 bucket names are usually fixed (per service).
 10. **`module.iam` is the only module that takes `service_names = var.service_names`** — same list also goes to ECR and Logs. **A change to `service_names`** (e.g., adding `"analytics"` if it wasn't there) propagates to ECR, Logs, and IAM. **DynamoDB, RDS, S3, Secrets** don't need the service list. **Correct wiring.**
 
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/main.tf` wires 14 modules in order (kms -> network -> security_groups -> ecr -> dynamodb -> rds -> s3 -> logs -> secrets -> iam -> optional ingress -> optional ecs_runtime -> optional edge -> optional observability), with provider `default_tags` and module tags. Remaining gap items (hard-coded secrets `recovery_window_in_days=7`, snake_case module names vs hyphen folders, fixed S3 bucket keys, no log names passed to IAM) remain accurate design notes.
+- Reference 46 modules are implemented behind `enable_runtime`, `enable_internal_alb`, `enable_public_alb`, and `enable_edge_full_profile` (all default false), with `runtime_required_inputs` requiring non-empty `kafka_bootstrap_servers` and `oauth_issuer_uri` when runtime is enabled; 5 additional env mock tests cover runtime/ingress/edge/observability (9 env tests total). Before approved apply edit ignored `environments/aws-dev/terraform.tfvars` and `backend.hcl` per the rewritten env README; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"10 modules wired: KMS first (used by all), IAM last (needs 7 of them), others in between."**
@@ -4556,6 +4683,11 @@ output "ecs_task_role_arns" { value = module.iam.task_role_arns }
 9. **`rds_master_secret_arn`** — could be `""` if `manage_master_user_password` is false. **But it's hard-coded true in the RDS module**, so **always present**. **Fine.**
 10. **No `sensitive = true` on any output** — **correct** — no secrets are output. **But** if a future output exposes a secret (e.g., the RDS password directly, if someone changed `manage_master_user_password` to false and passed a `password` variable), it should be marked sensitive. **Gap** — no defense against accidental secret exposure.
 
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/outputs.tf` includes the at-least-45 base outputs plus reference 46 runtime/ingress/edge/observability outputs (null/false-safe when disabled), all without `description` or `sensitive`; `rds_master_secret_arn` remains safe because `manage_master_user_password=true` is hard-coded. The previously noted missing network/endpoint/KMS-ID root outputs (`nat_gateway_ids`, `eip_allocation_ids`, `private_route_table_ids`, `flow_log_group_arn`, `interface_vpc_endpoint_ids`, `kms_key_id`) remain unexported at root (module outputs exist) and no secrets are output. Reference 49's structure validator checks outputs/module wiring. Not a readiness blocker; no cloud output exists until a future approved apply.
+
+
 ### 🎭 Memory hook
 
 **"45 outputs: 4 root identity + 11 network + 3 SG + 3 KMS/ECR + 4 DynamoDB + 8 RDS + 5 S3 + 3 logs + 3 secrets + 2 IAM."**
@@ -4634,6 +4766,12 @@ provider "aws" {
 4. **No `endpoints`** — no custom endpoints (LocalStack would need this).
 5. **No `skip_credentials_validation`** — defaults to `false` — Terraform validates credentials. **Correct.**
 6. **No `region` validation** — `var.aws_region` could be any string. **Gap** — a `contains(["us-east-1", "us-west-2", ...])` validation would catch typos. **The AWS API error** at plan time is clear enough — not critical.
+
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/providers.tf` still has one default AWS provider with `region=var.aws_region`, `allowed_account_ids=[var.aws_account_id]`, and `default_tags { tags = local.common_tags }`; no aliases/assume_role/max_retries/endpoints/skip flags/region validation. These are intentional SSO/reference 44 choices, not blockers.
+- **Before future approved cloud use:** authenticate with an approved SSO profile (`aws sso login --profile course-dev`; `export AWS_PROFILE=course-dev`) and set approved `aws_account_id`/`aws_region` in ignored `environments/aws-dev/terraform.tfvars` (matching `backend.hcl` region); wrong accounts are blocked by `allowed_account_ids`. No credentials were used and no cloud call was made here.
+
 
 ### 🎭 Memory hook
 
@@ -4832,6 +4970,12 @@ alb_https_ingress_cidrs = ["0.0.0.0/0"]
 7. **No mention of `placeholder_secret_names`** — variable exists. **Not in example.** **Gap.**
 8. **`alb_https_ingress_cidrs = ["0.0.0.0/0"]`** — **the whole internet**. **A warning is present** but no `# TODO: tighten for production` marker. **Gap** — a checklist of "before-production" changes would help.
 9. **The `enable_nat_gateway` / `enable_interface_endpoints` comment says "private tasks need one enabled"** — but **doesn't say which**. **If a reader enables NAT** (via `enable_nat_gateway = true`), it works. **If they enable interface endpoints** (`enable_interface_endpoints = true`), they get 6 endpoints (ECR API, ECR DKR, Logs, Secrets, SSM, KMS) — **that might not cover all needs**. **Gap** — the comment is optimistic without specifics.
+
+### ✅ Updated status (current repository)
+
+- The rewritten `environments/aws-dev/terraform.tfvars.example` and README warn to copy to ignored `terraform.tfvars`, replace placeholder account/region/expiry/owner/cost-center/data-class, document optional overrides (topology CIDRs/AZs, `service_names`, retention, placeholder secret names, RDS defaults, and reference 46 runtime/edge inputs), and warn to tighten `alb_https_ingress_cidrs` from `["0.0.0.0/0"]` for anything beyond a controlled demo. Honest remaining gaps: no hardcoded cost estimate, most optional variables still lack validation, commented RDS defaults can drift if defaults change, and NAT-vs-interface-endpoint choice remains operator review (both cost money and default off).
+- Before approved apply edit ignored `environments/aws-dev/terraform.tfvars` + `backend.hcl` per README, keep cost flags false until explicitly approved, and use reference 44 budget/approval plus reference 52 teardown owner/date. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -5274,6 +5418,11 @@ condition = can(regex("^(persistent|[0-9]{4}-[0-9]{2}-[0-9]{2})$", var.expiry))
 12. **Test 1 asserts `rds_skip_final_snapshot == true`** — but `deletion_protection == false` is not asserted. **The two go together** for disposable lab. **Inconsistent coverage.**
 13. **The `expect_failures` tests don't check the *error message* content** — they only verify that failure occurs. **A better test** would assert the message says "must be the approved teardown date YYYY-MM-DD". **`expect_failures` doesn't support this directly.** **Gap** — Terraform's testing framework limitation.
 14. **No test for the `aws_region` invalid value** — there's no validation on `aws_region` in `variables.tf`. **Not a gap in the test** — a gap in the validation. **Noted.**
+
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/tests/plan.tftest.hcl` has **9 mocked-provider tests** (the original 4 plus 5 added by reference 46 for runtime/ingress/edge/observability). Original coverage gaps for explicit assertions on RDS `deletion_protection`/`backup_retention_period`/`multi_az`, bucket versioning/count, DynamoDB table name, non-empty KMS ARN, multi-NAT, `service_names`/`buckets`/ingress overrides, `enable_flow_logs=false`, error-message text, and invalid region remain honest test-coverage gaps (reference 46 added runtime/edge default-off and required-input coverage). Tests use `mock_provider "aws" {}` only; run `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` (3 bootstrap + 9 env tests pass). Real plan/apply NOT EXECUTED.
+
 
 ### 🎭 Memory hook
 
@@ -5808,6 +5957,12 @@ The 8 services were built in earlier slices (from Slice 18+ of the reference ser
 21. **No `type = any` anywhere** — all types are explicit. **Good practice** — implicit `any` types cause subtle bugs.
 22. **The `expiry` variable's `description`** — none. **`variable "expiry" { description = "..." ... }`** would document. **Gap.**
 
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/variables.tf` validates only `aws_account_id` and `expiry`; it now also includes reference 46 variables (runtime/edge/observability flags default false except `enable_cloudfront=true`, runtime image tags/overrides/sizing/autoscaling defaults, `kafka_bootstrap_servers=""`, `oauth_issuer_uri=""`, optional OTel/Vault/Consul endpoints, `service_database_names`, `runtime_extra_service_environment`, `runtime_extra_service_secrets`, `alarm_email`, observability flags true). The many missing validation/description/`nullable=false` gaps listed above remain accurate; they are hardening notes, not apply blockers with approved values.
+- **Before a future approved runtime apply edit ignored `environments/aws-dev/terraform.tfvars`:** approved account/region/expiry/owner/cost_center/data_class/environment; if `enable_runtime=true`, non-empty `kafka_bootstrap_servers` and `oauth_issuer_uri` (otherwise the `runtime_required_inputs` check fails), image tags/overrides, approved internal/public ALB/certificate/TLS/edge Keycloak/CloudFront settings; keep cost flags false until separately approved. Secret values are out-of-band (Secrets Manager), not Terraform variables. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"39 variables: 2 mandatory (aws_account_id, expiry), 37 optional with defaults."**
@@ -5920,6 +6075,11 @@ terraform {
 6. **The lockfile (`environments/aws-dev/.terraform.lock.hcl`) pins 6.75.0** — but **this file says `~> 6.0`** — a reader might wonder "which is the actual version?" **The lockfile wins**. **Gap** — an explanatory comment would help.
 7. **No mention of Terraform minimum "1.10.0"** — the reader has to read `versions.tf` to find the constraint. **A top-level README could state it.** **Gap** (already noted in Turn 4's README analysis).
 8. **The `required_version` is a minimum, not exact** — a future Terraform 1.11 might have different behavior. **The config should work with any 1.10+** — but **no guarantee**. **Standard Terraform semantics** — fine.
+
+### ✅ Updated status (current repository)
+
+- Current `environments/aws-dev/versions.tf` still declares `required_version >= 1.10.0` and `hashicorp/aws ~> 6.0`; the lockfile pins `6.75.0`; no upper bound/comments. Reference 49 added module `versions.tf` contracts and `verify_terraform_structure.py` checks, while the rewritten root README states the verified Terraform 1.17.2/provider 6.75.0 requirements and why S3 native locking needs 1.10+. The maintenance trade-off (no upper bound/manual provider upgrade) remains honest, not a readiness blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -6216,6 +6376,11 @@ GSI1 view (maintained by DynamoDB automatically):
 9. **The `kms_key_arn`** — if this variable is empty (`""`), the `kms_key_arn` attribute in the SSE block is empty — **DynamoDB would use the AWS-managed key (default)**, not the customer-managed key. **The current code** always passes the platform KMS key (from the module wiring). **But** the module doesn't fail if `kms_key_arn` is empty — **silent fallback to default encryption**. **Gap** — a `validation` requiring non-empty `kms_key_arn` would be safer.
 10. **No `deletion_protection` on the GSI** — GSIs are deleted with the table. **No separate protection.** **Correct** — GSIs don't have their own protection.
 
+### ✅ Updated status (current repository)
+
+- Current `modules/dynamodb/main.tf` still hard-codes `PAY_PER_REQUEST`, GSI1 projection `ALL`, stream view `NEW_AND_OLD_IMAGES`, and PK/SK/GSI key names; there is no TTL/warm_throughput/table_class/LSI/restore/deletion_protection-on-GSI. `server_side_encryption` passes `var.kms_key_arn` directly without proving non-empty (no validation), so the blank-ARN fallback note remains a real hardening gap. Reference 49 added module `versions.tf`/README and OPA/Conftest `DynamoDB on-demand/PITR/encryption` checks, not these variables. Not a blocker when the environment passes the platform KMS ARN; alternate table designs require a module code change. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"PK/SK primary + GSI1PK/GSI1SK secondary, PAY_PER_REQUEST, KMS, PITR, stream=NEW_AND_OLD, deletion protection off."**
@@ -6343,6 +6508,11 @@ point_in_time_recovery {
 6. **No `deletion_protection_enabled` in test assertions** — the output exists but **Test 1 doesn't assert it** (Turn 6). **Gap** — a test could add `assert { condition = output.dynamodb_deletion_protection_enabled == false }`. **Not done.**
 7. **No `point_in_time_recovery_enabled` in test assertions** — same. **The output exists; the test doesn't check it.** **Gap.**
 8. **No `billing_mode` in test assertions** — same. **Gap.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/dynamodb/outputs.tf` still has no descriptions/`sensitive`, outputs `stream_arn` (null when stream disabled), has no GSI-name output, and the tests still do not explicitly assert deletion protection/PITR/billing-mode/stream outputs. These coverage/documentation gaps remain accurate; reference 49's structure/policy validation and the 9 env mock tests cover broader contracts but do not close each listed item. Not a cloud-readiness blocker; no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -6512,6 +6682,11 @@ variable "tags" {
 10. **No variable for `stream_view_type`** — hard-coded `NEW_AND_OLD_IMAGES`. **Gap** — could be variable.
 11. **No variable for `hash_key` / `range_key`** — hard-coded `PK` / `SK`. **Gap** — could be variables, but the single-table design usually uses fixed key names. **Reasonable to hard-code.**
 12. **No variable for the GSI name or its key attributes** — hard-coded `GSI1`, `GSI1PK`, `GSI1SK`. **Gap** — some tables have different GSI patterns. **Could be variables.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/dynamodb/variables.tf` has the 8 scalar/typed variables (`name_prefix`, `table_suffix`, `kms_key_arn`, PITR/deletion/stream flags, tags) with no validation blocks/descriptions/`nullable=false`, and no variables for `billing_mode`/projection/stream view/hash/range/GSI names as noted. Reference 49 enforces module contract/versions/README; these remain honest hardening gaps, not blockers for default approved apply. Any alternate table structure requires editing the module, not tfvars. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -6834,6 +7009,11 @@ kms_key         = var.kms_key_arn != "" ? var.kms_key_arn : null
 
 12. **No `scan_on_push` → `scanning_configuration` for enhanced scanning** — ECR has 2 scanning levels: basic (free, on-push) and enhanced (paid, continuous via Inspector). **This slice uses basic** (`scan_on_push = true`). **For prod**, enhanced scanning is more thorough but costs more. **Gap** — the variable could accept `"BASIC"` or `"ENHANCED"` instead of just `true`/`false`.
 
+### ✅ Updated status (current repository)
+
+- Current `modules/ecr/main.tf` still has one lifecycle rule with `tagStatus="any"` while its description says "tagged" (inconsistency remains), hard-coded `force_delete=false`, AES256 fallback when `kms_key_arn=""`, basic scan only, and no repository policy/pull-through cache/replication/per-service tags. Missing validations on `image_tag_mutability`/`kms_key_arn` remain. Reference 49 added module versions/README and policy/structure checks but did not split lifecycle rules or add validations. Defaults are ready for the lab; env-exposed ECR overrides (`ecr_max_image_count`, `service_names`) belong in ignored `environments/aws-dev/terraform.tfvars`, otherwise a module edit is required. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"8 repos, 1 resource block, for_each=toset(services), IMMUTABLE + scan-on-push + force_delete=false + KMS."**
@@ -6992,6 +7172,11 @@ output "repository_count" { value = length(aws_ecr_repository.service) }
 7. **`repository_urls`** — a map of Docker URLs. **These are environment-specific** — they include the account ID and region. **A consumer** (ECS task defs) uses them in `image = "<url>:<tag>"`. **The URL structure** — `<account>.dkr.ecr.<region>.amazonaws.com/<name>` — is standard. **The environment root exports this as `ecr_repository_urls`** (Turn 5, File 19) — so it's visible via `terraform output`.
 
 8. **The `for` expression** — `{ for name, repo in aws_ecr_repository.service : name => repo.arn }` — **if the map is empty** (no repos created), returns `{}` — empty map. **A consumer** iterating over it would do nothing. **No error.** **Fine.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/ecr/outputs.tf` has 4 outputs (`repository_names`, `repository_arns`, `repository_urls`, `repository_count`) with no descriptions/sensitive and no lifecycle/mutability/scan outputs; the notes above remain accurate. The env root re-exports `ecr_repository_urls`/`ecr_repository_count` and tests assert count 8; not a readiness blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -7190,6 +7375,11 @@ variable "tags" {
 9. **`service_names` default matches the environment root's default** — same 8 services. **If a caller overrides `service_names` on the environment root** (Turn 6, `variables.tf`) — they must **also override** `service_names` on the ECR module — otherwise the repos won't match. **Gap** — a "shared default" would prevent drift. **Not done** — the environment root's `main.tf` (Turn 5) **does pass** `service_names = var.service_names` (line: `service_names = var.service_names` in the ECR module block). **So they stay in sync** when the caller overrides.
 
 10. **`max_image_count = 10` default** — a reader might want to know why 10. **No comment** explains. **Gap** — a description would help. **10 = a balance** — enough for rollback, not too much storage.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/ecr/variables.tf` has 7 variables with no validation blocks/descriptions/`nullable=false`; `service_names` default matches the env default 8 services, `max_image_count=10`, `image_tag_mutability=IMMUTABLE`, `scan_on_push=true`, `kms_key_arn=""` sentinel. These remain honest hardening gaps, not setup blockers; reference 49 module contract/policy checks do not add validation blocks. Optional ECR overrides exposed by env (`ecr_max_image_count`, `service_names`) are edited in ignored `environments/aws-dev/terraform.tfvars`; other changes require module code. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -7524,6 +7714,8 @@ resource "aws_iam_role_policy" "service_task" {
 |---|---|---|
 | `s3_services = ["invoice", "audit"]` | **A list — declared but not used elsewhere** | **Honest observation: this local is defined but never referenced.** The `s3_statements` local (below) is a **map** keyed by `"invoice"` and `"audit"` — used via `contains(keys(local.s3_statements), service)` in `task_statements`. **`s3_services`** is redundant. **Gap** — could be removed. **Or** — the author intended it for documentation but forgot to remove it. **A reader** might be confused about why it's there. **Flag.** |
 
+> **✅ Updated status (current repository):** This describes the historical reference-45 snippet only. Current `05_INFRASTRUCTURE/terraform/modules/iam/main.tf` has **no `s3_services` local**; reference 49 removed the unused local. The active permissions remain the `s3_statements` map and `contains(keys(local.s3_statements), service)` in `task_statements`. See the File 31 and gap-31 `### ✅ Updated status` blocks.
+
 #### `secret_arn_by_service`
 
 | Line | Meaning | Why |
@@ -7835,6 +8027,12 @@ resource "aws_iam_role_policy" "service_task" {
 
 24. **The `task_statements` local is a huge single expression** — complex but **evaluated at plan time**. **If a service name were misspelled** (e.g., `"catlog"` instead of `"catalog"` in `service_names`) — **the `service == "catalog"` check would be false** → no DynamoDB permission → the catalog service would fail when accessing DynamoDB. **Gap** — a validation on `service_names` (e.g., must be a subset of known service names) would catch. **Not in variables.tf.**
 
+### ✅ Updated status (current repository — factual corrections)
+
+- **Correction to item 1 and to the `s3_services` dead-code claims elsewhere in this document:** current `05_INFRASTRUCTURE/terraform/modules/iam/main.tf` no longer contains a `s3_services` local — reference 49 removed it as unused code. The old snippet/annotation/memory-hook/audit lines mentioning `s3_services` are historical reference-45 text, not current repository state; the active mechanism is the `s3_statements` map and `contains(keys(local.s3_statements), service)`. Reference 49's TFLint pass caught and removed the unused local.
+- **Remaining honest observations (items 2-24) stay accurate for current IAM:** least-privilege omissions (no Scan/BatchGetItem/etc.), `ecr:GetAuthorizationToken` uses `Resource="*"` (AWS-required), inline policies (no managed attachments), no condition blocks/region restriction, no observability metrics/tracing policy, no `sts:GetCallerIdentity` (not needed), and `task_statements` is a large single expression with no `service_names` validation. Reference 49 added module versions/README plus OPA/Conftest/TFLint structure checks; reference 46 adds runtime compatibility in app configs (default credential chain when keys blank) but does not alter these IAM policies. Not an apply blocker with the 8 default services; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"1 execution role + 8 task roles. 1 execution policy (4 statements) + 8 task role policies (2-3 statements each)."**
@@ -7850,6 +8048,8 @@ resource "aws_iam_role_policy" "service_task" {
 **"The only `Resource: *` is `ecr:GetAuthorizationToken` — required by AWS."**
 
 **"`s3_services` local is dead code — unused."**
+
+> **✅ Updated status (current repository):** Historical only — current IAM module has no `s3_services` local (removed by reference 49); `s3_statements` drives S3 permissions. The rest of this memory hook remains accurate.
 
 ---
 
@@ -7955,6 +8155,11 @@ output "task_role_names" { value = { for name, role in aws_iam_role.service_task
 8. **The `for` expression** — `{ for name, role in aws_iam_role.service_task : name => role.arn }` — **if the map is empty** (no task roles created) — returns `{}`. **A consumer** would fail if it tried to index into it. **The test** — `plan.tftest.hcl` (Turn 6) — doesn't assert on `task_role_arns` — **only on `ecr_repository_count == 8`** — so an empty map wouldn't be caught by tests. **Gap** — a test could assert `length(output.task_role_arns) == 8`.
 
 9. **No `execution_role_policy_arn`** — the inline policy doesn't have an ARN. **Same as #4.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/iam/outputs.tf` still has 4 outputs (`execution_role_arn`, `execution_role_name`, `task_role_arns`, `task_role_names`) with no descriptions/sensitive/policy_arns/role_ids/unique_ids; the missing `task_role_arns` length test and output documentation notes remain accurate. Reference 46 consumes these outputs for ECS runtime; reference 49 checks module contract/structure; neither changes output shape. Not a readiness blocker; no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -8177,6 +8382,11 @@ variable "tags" {
 16. **No `default` for `service_names` that matches the ECR/Logs modules' defaults explicitly** — **actually, the defaults DO match** — all three modules (ecr, logs, iam) have the same default 8 services. **The environment root's `service_names` default** (Turn 6) is the same list. **Consistent.** **But** — if someone changes the default in one module but not the others — **drift**. **Gap** — a shared default in a `.tfvars` would prevent. **Not done.**
 
 17. **The `kms_key_arn` description** — **a reader might wonder** "why one KMS key for the whole module?" — the answer is "the platform uses one key for all encryption". **Gap** — a description would explain.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/iam/variables.tf` still has 12 variables with no descriptions/validations/`nullable=false`, expects valid ARN inputs, shares the 8-service `service_names` default across ecr/logs/iam/env, and lacks `aws_region`/`environment` condition variables; the single KMS/DynamoDB/RDS/S3-secret ARN design notes remain true. Reference 49 removed `s3_services` and enforces module contract/versions/README plus least-privilege/OPA checks; reference 46 adds runtime IAM compatibility in app configs but not these ARN validations. Not a readiness blocker when the environment passes module outputs; no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -8533,6 +8743,11 @@ Condition = {
 
 11. **The `deletion_window_in_days` default is 7** — the minimum. **For production**, you'd want 30 (max). **The variable** (File 36) — has default 7. **Gap** — no comment explaining "for production, set 30".
 
+### ✅ Updated status (current repository)
+
+- Current `modules/kms/main.tf` still uses a single-region symmetric default key, no multi-region/key-spec/bypass-lockout/custom `rotation_period`, hard-coded `enable_key_rotation=true`, account-root `kms:*`, `ArnLike` logs condition, default 7-day deletion window, and `additional_admin_principals` default `[]`. The bootstrap tfvars example documents admin principals only for bootstrap; env KMS `additional_admin_principals` remains a module variable with no env tfvars exposure/example. Reference 49 added module versions/README and OPA policy enforcing rotation; remaining notes are honest hardening choices, not apply blockers. Set approved `aws_account_id`/`aws_region` in ignored env tfvars for approved apply; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"Platform KMS key + alias. 4 fixed policy statements + N additional admins. Rotation=365 days, deletion window=7 days."**
@@ -8620,6 +8835,11 @@ output "alias_name" { value = aws_kms_alias.platform.name }
 6. **`key_id`** — a UUID. **In Terraform**, the `key_id` attribute is sometimes confused with the ARN. **The current output** is the UUID only. **A reader might think `key_id` and `key_arn` are the same**. **A `description`** would clarify.
 
 7. **`alias_name`** — includes the `alias/` prefix. **A consumer** wanting to construct the alias would use this as-is. **Not used by any module in this slice** — all other modules use `key_arn` (via the `kms_key_arn` variable). **The alias is exposed for reference only.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/kms/outputs.tf` exposes `key_arn`, `key_id`, and `alias_name` without descriptions/sensitive (correct: they are not secrets) and has no `key_policy`/rotation/deletion-window outputs; notes remain accurate. Reference 49 structure/policy checks enforce key rotation; not a readiness blocker; no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -8789,6 +9009,11 @@ variable "tags" {
 11. **`aws_account_id` is duplicated** — the environment root also passes `aws_account_id` to the kms module — so it's the **same value as the environment root's variable**. **No drift risk** — the caller uses its own variable. **Fine.**
 
 12. **No `policy` version variable** — the `Version = "2012-10-17"` is hard-coded. **Fine** — this version never changes.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/kms/variables.tf` still lacks validation blocks/descriptions (the inline `description` default is the only explanatory text), `deletion_window_in_days` default 7 has no 7-30 validation, `additional_admin_principals` default `[]` has no ARN validation, `aws_account_id`/`aws_region` are unvalidated, and `enable_key_rotation` is hard-coded in `main.tf`. These remain honest hardening gaps, not apply blockers when the env root passes validated outputs. Additional admins would require a module/root code change (not exposed in `environments/aws-dev/terraform.tfvars`); the description omits some consumers (RDS/ECR/flow logs). No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -8960,6 +9185,11 @@ Condition = {
 
 12. **No `retention_in_days` validation** — could be invalid (e.g., 5 — CloudWatch allows certain values: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653, 0). **A value like `10`** would be rejected by CloudWatch. **Gap** — a validation with the allowed list would catch.
 
+### ✅ Updated status (current repository)
+
+- Current `modules/logs/main.tf` creates one log group per `log_group_names` with shared `retention_days` (default 30), optional KMS key (`null` if empty), and an extra `service` tag; no `skip_destroy`, `log_group_class`, subscription/metric filters, data protection policy, or per-service retention exists. Variables still lack validation on KMS/retention/name_prefix/log_group_names. Reference 49 added module versions/README and policy/lint checks; reference 46 adds log metric filters/alarms in the separate `observability` module without changing retention. Not a readiness blocker; `log_retention_days` / service names overrides via ignored env tfvars, other changes require module code. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"8 log groups via for_each. Name = `/aws/ecs/<prefix>/<service>`. 30-day retention. KMS-encrypted. 9 tags (7 common + Name + service)."**
@@ -9075,6 +9305,11 @@ output "log_group_count" { value = length(aws_cloudwatch_log_group.service) }
 8. **The `for` expression** — if `aws_cloudwatch_log_group.service` is empty (0 log groups) — returns `{}` — empty map. **A consumer** iterating would do nothing. **Fine.**
 
 9. **No `filter_pattern` or `metric_filter` output** — not applicable (no filters configured). **Fine.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/logs/outputs.tf` has 3 outputs (`log_group_names`, `log_group_arns`, `log_group_count`) without descriptions/sensitive and without retention/KMS outputs; notes remain accurate. The env root re-exports them, IAM consumes `log_group_arns`, and tests assert count 8; not a blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -9253,6 +9488,11 @@ variable "tags" {
     **4 places** — **drift risk**. **Gap** — a shared default (e.g., in a `.tfvars`) would prevent. **Not done.**
 
 11. **`kms_key_arn` — some AWS APIs accept the key ID, some the ARN**. **The `kms_key_id` attribute** on `aws_cloudwatch_log_group` accepts **either** (the ARN or the key ID). **The variable** is named `kms_key_arn` — suggests an ARN. **The caller** passes `module.kms.key_arn` — correct. **But** — a caller passing a key ID (not an ARN) would also work at the AWS API level — **the variable name is slightly misleading** (it's really a "key identifier"). **Gap** — minor.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/logs/variables.tf` has no validation/description/nullable blocks on `name_prefix`, `log_group_names` (8-service default), `retention_days=30`, or `kms_key_arn=""` sentinel; per-service retention and shared-default deduplication notes remain accurate. Reference 49 enforces module contract/structure, not these validations. Not a readiness blocker with defaults; override `service_names`/`log_retention_days` in ignored env tfvars or edit the module for other changes. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -9926,6 +10166,12 @@ depends_on = [aws_internet_gateway.main]
 
 25. **The `tags` on subnets** — `merge(var.tags, { Name = ..., tier = ... })` — **2 extra tags** beyond the 7 common. **Good** — `tier` is useful for cost/audit filters.
 
+### ✅ Updated status (current repository)
+
+- Current `modules/network/main.tf` still hard-codes DNS support/hostnames `true` and `map_public_ip_on_launch=false`, is IPv4-only, uses one public route table, has EIP `depends_on` IGW, always creates S3/DynamoDB gateway endpoints, defaults interface endpoints off, sends `ALL` flow logs to CloudWatch, has no custom DHCP/default SG/customer-owned IP, and its flow-logs IAM role has no `Name` tag. Reference 49 fixed the endpoint SG to use an explicit `aws_vpc_security_group_ingress_rule.vpc_endpoints_https` (no inline block).
+- `modules/network/variables.tf` validates only exact lengths (`availability_zones`, `public_subnet_cidrs`, `private_subnet_cidrs` == 2); no CIDR-format/overlap/AZ-region/flow-retention/KMS/name_prefix/account/region validation exists. Remaining notes are honest hardening choices, not blockers. Reference 46 private tasks need NST/interface endpoint egress after explicit cost approval; configure `enable_nat_gateway`/`single_nat_gateway` or `enable_interface_endpoints` in ignored `environments/aws-dev/terraform.tfvars` (defaults off). No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"VPC (10.20.0.0/16) + IGW + 2 public + 2 private subnets + 1 public RT + 2 private RTs + S3/DynamoDB gateway endpoints + optional NAT/EIP/interface endpoints + flow logs."**
@@ -10149,6 +10395,11 @@ alltrue([for value in output.public_subnets_assign_public_ip : value == false])
 12. **No `flow_log_id`** — the flow log resource's ID. **Not exposed.** **Gap** — a consumer wanting to reference the flow log (e.g., to update it) would need it. **Not done.**
 
 13. **`public_subnets_assign_public_ip` / `private_subnets_assign_public_ip`** — **test-only outputs**. **A reader** might wonder "why output these booleans?" — the answer is "for the test assertions". **Gap** — no comment explaining.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/network/outputs.tf` has 21 outputs (including null-safe `flow_log_group_name`/`arn`, `nat_gateway_ids`, `eip_allocation_ids`, `private_route_table_ids`, `public_route_table_id`, `interface_vpc_endpoint_ids`, `vpc_endpoint_security_group_id`, counts, and assign-public-IP flags) without descriptions/sensitive and without `eip_public_ips`/subnet-CIDR maps/`flow_log_id`/`flow_logs_arn`. Remaining notes accurate. The env root re-exports only a subset (documented in gap 19), not a blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -10479,6 +10730,11 @@ Let me count carefully:
 16. **The `name_prefix` validation** — **none**. Could be empty. **Gap.**
 
 17. **The `aws_account_id` and `aws_region` validations** — **none**. Could be invalid. **Gap** — the KMS module has the same pattern — no validation on these — relies on the caller (environment root's variables have validations). **Consistent.** **But** — if the module is called directly (in a test or a different context), invalid values would fail at AWS API time — not a good error message.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/network/variables.tf` validates only the three exact counts (`availability_zones`, `public_subnet_cidrs`, `private_subnet_cidrs` each == 2); `vpc_cidr` (default `10.20.0.0/16`), CIDR formats/overlap, AZ-region match, `interface_endpoint_services` (6-service default), `flow_logs_retention_days`, `flow_logs_kms_key_arn`, `name_prefix`, `aws_account_id`, and `aws_region` remain unvalidated; no flow destination/max-aggregation/output toggles exist. The three validation messages tie to the disposable demo and block 3-AZ production use (honest over-restriction note). Reference 49 checks module contract/versions/README; not blockers for default lab. Before approved apply edit topology/region values in ignored `environments/aws-dev/terraform.tfvars`, keep CIDRs non-overlapping and AZs within `aws_region`. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -10921,6 +11177,12 @@ resource "aws_db_instance" "postgres" {
 
 30. **The `db_name = var.db_name`** — **default `ecommerce`**. **If you have multiple microservices sharing one DB** — they'd all connect to `ecommerce`. **A production setup** would have **per-service databases** (e.g., `order_db`, `payment_db`) — **the current single RDS design** is for a **disposable lab**. **Gap** — the doc's classification block acknowledges this ("treating this single-RDS disposable-lambda lab as final production per-service DB isolation" is a NOT_IN_PRODUCTION warning). **The single DB** — matches the lab scope.
 
+### ✅ Updated status (current repository)
+
+- Current `modules/rds-postgres/main.tf` has hard-coded `storage_type="gp3"`, `port=5432`, `performance_insights_enabled=false`, `monitoring_interval=0`, `apply_immediately=true`, `auto_minor_version_upgrade=true`, and `copy_tags_to_snapshot=true`; it creates no parameter/option group, maintenance/backup window, IAM DB auth, log exports, domain/timezone/character-set, snapshot/replica/PITR restore, or storage throughput/iops/max-allocated-storage. Lab defaults remain `db_name=ecommerce`, `username=ecomadmin`, `multi_az=false`, `backup_retention_period=1`, `deletion_protection=false`, `skip_final_snapshot=true`; `publicly_accessible=false`, `storage_encrypted=true`, and `manage_master_user_password=true` are hard-coded and enforced by validation/policy checks.
+- **Honest remaining limitations:** one shared RDS/DB/master user is disposable-lab-only, not production per-service isolation. The rewritten env README/tfvars example warn about lab defaults/cost-bearing overrides; reference 46 requires running `scripts/bootstrap-service-databases.sql` to create per-service databases out of band and populating secrets in Secrets Manager outside Terraform. Before approved apply edit ignored `environments/aws-dev/terraform.tfvars` (`rds_*` approved values, account/region/expiry) and `backend.hcl`; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"DB subnet group (private subnets) + RDS instance (Postgres 16, db.t4g.micro, 20GB gp3, KMS-encrypted, manage_master_user_password=true, publicly_accessible=false, skip_final_snapshot=true, deletion_protection=false)."**
@@ -11129,6 +11391,11 @@ output "master_user_secret_arn" {
 11. **The `deletion_protection` output** — same — **not asserted**. **Gap.**
 
 12. **The `backup_retention_period` output** — same — **not asserted**. **Gap.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/rds-postgres/outputs.tf` has 12 outputs (`db_instance_id`, `db_instance_arn`, `db_endpoint`, `db_port`, `db_name`, `master_user_secret_arn` via `try(...,"")`, `publicly_accessible`, `storage_encrypted`, `deletion_protection`, `skip_final_snapshot`, `backup_retention_period`, `multi_az`) with no descriptions/sensitive and no DB status/combined endpoint/read-replica/window/auto_minor/latest-restorable outputs. Env tests assert RDS private, storage encrypted, and skip-final-snapshot true, but do not assert `multi_az`, `deletion_protection`, or `backup_retention_period`; those coverage gaps remain honest. Reference 46 consumes `db_endpoint`/`db_port`/`db_name` and IAM consumes `master_user_secret_arn`. Not a blocker; no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -11435,6 +11702,11 @@ variable "tags" {
 18. **`skip_final_snapshot = true`** — **true** — **no final backup on delete**. **A production reader might miss this**. **Gap** — no warning.
 
 **The 4 "lab defaults"** — `multi_az = false`, `backup_retention_period = 1`, `deletion_protection = false`, `skip_final_snapshot = true` — **all are lab-optimized**. **A reader deploying to production** must flip all 4. **The variables allow it** — **but no in-code warning** reminds them. **Gap** — the classification block mentions this ("disposable-lambda lab") — but the reader of `variables.tf` alone might miss it.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/rds-postgres/variables.tf` has 14 variables with no validation blocks/descriptions/`nullable=false`; `multi_az=false`, `backup_retention_period=1`, `deletion_protection=false`, `skip_final_snapshot=true`, `db_name=ecommerce`, and `username=ecomadmin` lab defaults remain, and reference 49 enforces module versions/README plus OPA rules for private/encrypted/managed password but not these range/format validations. The 4 lab defaults and single-database/master-user limitation remain intentional disposable-lab warnings, not production readiness; the rewritten env README/tfvars example warn about teardown/cost overrides and reference 46 requires out-of-band SQL/secret setup. Before approved apply edit ignored `environments/aws-dev/terraform.tfvars` (`rds_*` approved values, account/region/expiry); no cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -11902,6 +12174,11 @@ bucket = "${var.name_prefix}-${each.key}-${var.aws_account_id}"
 
 15. **No bucket-name length validation** — S3 bucket names must be 3-63 chars. **The current pattern** — `tf-aws-dev-invoice-documents-111122223333` = 43 chars — fine. **Gap** — if `name_prefix` were longer, could hit 63 chars. **Not validated.**
 
+### ✅ Updated status (current repository)
+
+- Current `modules/s3/main.tf` creates the 3 empty buckets via `for_each = var.buckets` with all 4 public-access-block flags true, `BucketOwnerEnforced`, versioning from input, SSE-KMS + bucket key, lifecycle expiration/multipart abort, and `DenyInsecureTransport`; it has no acceleration, logging, notification, replication, CORS, website, objects, object lock, or intelligent tiering, and no `lower()`/name-length validation. Remaining notes are accurate lab choices. Reference 49 enforces module contract/versions/README and OPA S3 public-access/KMS rules; reference 46 runtime references these buckets, not new S3 features. To change retention/versioning/force_destroy edit the `buckets` map in ignored `environments/aws-dev/terraform.tfvars`; adding logging/replication/etc. requires module code. No cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"3 buckets × 7 resources = 21 resources. All via `for_each = var.buckets` (map-based loop)."**
@@ -12019,6 +12296,11 @@ alltrue([for blocked in values(output.bucket_public_access_blocked) : blocked ==
 8. **No `lifecycle_days` output** — the retention days. **Gap** — the caller passed it in. **Not needed.**
 
 9. **`bucket_arns`** — the **critical output** — consumed by IAM module. **Not explicitly described** as critical. **Gap** — a description would help.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/s3/outputs.tf` has 5 outputs (`bucket_names`, `bucket_arns`, `bucket_ids`, `versioning_enabled`, `public_access_blocked`) with no descriptions/sensitive; `public_access_blocked` computes the AND of all 4 flags and `versioning_enabled` reads input config rather than state. Notes remain accurate. The env root re-exports bucket count/names/arns/public-access flags and tests assert 3 buckets/all blocked; not a readiness blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -12173,6 +12455,11 @@ variable "buckets" {
 8. **`tags` default `{}`** — same as other modules — the caller passes 7 common tags. **The module merges** Name + purpose. **Fine.**
 
 9. **The `buckets` type is inline** — the object shape is defined **inline in the variable declaration**. **A reader** must read the variable declaration to understand the shape. **An alternative** — a shared `type` definition or a named type. **Gap** — for a single module, inline is fine.
+
+### ✅ Updated status (current repository)
+
+- Current `modules/s3/variables.tf` has 5 variables (`name_prefix`, `aws_account_id`, `kms_key_arn`, typed `buckets` map object, `tags`) with no validation blocks/descriptions/`nullable=false`; bucket key/name format/length and `lifecycle_days` validation are absent, and an empty map would fail the env test expecting 3 buckets. Inline object type remains. These are honest hardening gaps, not blockers with the default 3-bucket map; override `buckets` only with S3-safe lowercase keys and positive `lifecycle_days` in ignored env tfvars. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -12358,6 +12645,11 @@ resource "aws_secretsmanager_secret" "payment_webhook" {
 
 12. **The `description` is long** — `"Placeholder secret container (no secret value stored in Terraform state) for ${each.value}"`. **A reader** might think it's verbose. **But** — it's **honest** — explicitly says what this is. **Good.**
 
+### ✅ Updated status (current repository)
+
+- Current `modules/secrets/main.tf` creates placeholder secret containers only (no `aws_secretsmanager_secret_version`; description explicitly says no secret value is stored in Terraform state), KMS-keyed, recovery window 7 default, with no replication/rotation/resource policy; variables have no validation/descriptions. Reference 49 added module contract/versions/README and secret-hygiene/policy checks; reference 46 requires populating values out of band (`aws secretsmanager put-secret-value` for `tf-aws-dev/payment-webhook-secret` and `tf-aws-dev/notification-receipt-secret`, plus extra secret ARNs mapped via `runtime_extra_service_secrets`). Remaining notes are intentional no-secrets-in-Terraform choices plus honest validation gaps. Before approved runtime apply create/populate secrets outside Terraform and pass only ARNs/references in ignored `environments/aws-dev/terraform.tfvars`; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"2 empty secret containers. Names = tf-aws-dev/<secret>. NO secret values. KMS-encrypted. 7-day recovery window."**
@@ -12444,6 +12736,11 @@ output "secret_count" { value = length(aws_secretsmanager_secret.placeholder) }
 7. **No `secret_rotation_enabled` output** — not configured. **Gap** — not needed.
 
 8. **No `secret_kms_key_id` output** — the KMS key used. **Gap** — the caller passed it in. **Not needed.**
+
+### ✅ Updated status (current repository)
+
+- Current `modules/secrets/outputs.tf` has 3 outputs (`secret_arns`, `secret_names`, `secret_count`) without descriptions/sensitive and no versions/rotation/KMS outputs; notes remain accurate and safe (ARNs are not secret values). Env root consumes ARNs in IAM; tests assert count 2; not a blocker. No cloud action executed.
+
 
 ### 🎭 Memory hook
 
@@ -12575,6 +12872,11 @@ variable "tags" {
 
 7. **`tags` default `{}`** — same as other modules — the caller passes 7 common tags. **Fine.**
 
+### ✅ Updated status (current repository)
+
+- Current `modules/secrets/variables.tf` has 5 variables (`name_prefix`, `secret_names` default `[]`, `kms_key_arn`, `recovery_window_in_days` default 7, `tags`) with no validation blocks/descriptions/`nullable=false`; name format and recovery-window 7-30 range are unvalidated. Reference 49 structure/policy checks do not add these validations. Honest hardening notes, not blockers for the env's 2 approved names/default 7. Name override is exposed as `placeholder_secret_names` in env tfvars; actual values must stay out of Terraform; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"5 variables: 2 mandatory (name_prefix, kms_key_arn), 3 optional (secret_names=[], recovery_window_in_days=7, tags={})."**
@@ -12683,6 +12985,8 @@ resource "aws_vpc_security_group_ingress_rule" "rds_from_service" {
 ### 🧒 What this file is (plain English)
 
 **3 security groups + 7 rules = 10 resources** — the **network firewall** for the environment.
+
+> **✅ Updated status (current repository — corrected):** Current `modules/security-groups/main.tf` has **4 SGs (public `alb`, `internal_alb`, `ecs_service`, `rds`) and 10 explicit rule resources** (14 SG/rule resources); reference 46 added the internal ALB SG and rules. `var.vpc_cidr` is used by the internal-ALB HTTP rule. The 3-SG/7-rule description above is the historical reference-45 snapshot; see gap-52/53 updated-status blocks.
 
 **Security Groups** = stateful virtual firewalls. **Rules** specify: *who* (CIDR or another SG) can reach *what* (port + protocol) on *which* resource.
 
@@ -12979,9 +13283,17 @@ assert not re.search(r'resource\s+"aws_security_group_rule"[\s\S]*?to_port\s*=\s
 
 16. **No `aws_vpc_security_group_egress_rule` for RDS → ECS** — **the RDS doesn't initiate** — the response to ECS's query is allowed by stateful SG rules. **Correct.**
 
+### ✅ Updated status (current repository — corrected)
+
+- **Correction:** current `05_INFRASTRUCTURE/terraform/modules/security-groups/main.tf` now has **4 SGs and 10 explicit rule resource blocks** after reference 46: public `alb`, `internal_alb`, `ecs_service`, and `rds` SGs; HTTPS ingress for_each approved CIDRs; HTTP redirect; internal ALB HTTP from VPC CIDR; internal-ALB->service egress; ALB->service egress; service ingress from public ALB; service ingress from internal ALB; service->RDS egress; service HTTPS egress; RDS ingress from service. Every rule already has a `description`. `var.vpc_cidr` **is used** by `aws_vpc_security_group_ingress_rule.internal_alb_http_from_vpc` (and network's endpoint SG), so the old "dead code/unused" claim in item 2 is **false for the current repository**.
+- **Still honest:** HTTP redirect uses `alb_https_ingress_cidrs[0]` only (no empty-list validation, no per-CIDR redirect), no IPv6/prefix-list/`self=true` rules, no tags on rule resources, and no design comment explaining the no-SG-cycle pattern (though rule descriptions exist). Reference 46 added internal ALB compatibility, reference 49 validates with OPA/Conftest/TFLint; defaults remain cost-safe. Real apply NOT EXECUTED.
+
+
 ### 🎭 Memory hook
 
 **"3 SGs (ALB, ECS, RDS) + 7 rules. No SG cycles — rules are separate resources."**
+
+> **✅ Updated status (current repository — corrected):** Current module has **4 SGs (public `alb`, `internal_alb`, `ecs_service`, `rds`) + 10 rules = 14 SG/rule resources** and uses `vpc_cidr` for internal-ALB HTTP ingress; the historical 3-SG/7-rule hook is superseded by reference 46.
 
 **"Traffic chain: Internet → ALB (443/80) → ECS (8080) → RDS (5432)."**
 
@@ -13101,9 +13413,16 @@ output "rds_security_group_id" { value = module.security_groups.rds_security_gro
 
 7. **`alb_security_group_id` + `ecs_service_security_group_id`** — **not consumed in this slice**. **Gap** — exposed for future slice 46. **A reader** might see them and wonder "who uses these?" — the answer is "future slices". **No comment** explains. **Gap.**
 
+### ✅ Updated status (current repository — corrected)
+
+- Current `modules/security-groups/outputs.tf` has **7 outputs**: `alb_security_group_id`, `internal_alb_security_group_id`, `ecs_service_security_group_id`, `rds_security_group_id`, `alb_https_ingress_cidrs`, `alb_http_redirect_enabled`, and `service_port`. The old "6 outputs / 3 echoes" and "future slice 46" wording is superseded by reference 46's internal ALB output. Outputs still have no descriptions/sensitive and no `sg_rule_ids`/rule-description outputs; echo outputs lack comments. The env root re-exports public/ECS/RDS SG IDs and reference 46 ingress consumes `internal_alb_security_group_id`/SG wiring. Remaining notes are honest minor documentation gaps, not blockers; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"6 outputs: 3 SG IDs + 3 echoes of input config."**
+
+> **✅ Updated status (current repository — corrected):** Current `modules/security-groups/outputs.tf` has **7 outputs**: public/internal ALB, ECS service, and RDS SG IDs plus `alb_https_ingress_cidrs`, `alb_http_redirect_enabled`, and `service_port`; reference 46 added the internal ALB SG output/wiring.
 
 **"SG IDs → downstream modules (RDS now, ALB/ECS in future slices)."**
 
@@ -13157,6 +13476,8 @@ variable "tags" {
 | `tags` | Optional | `map(string)` | `{}` | 7 common tags |
 
 **Note on `vpc_cidr`:** — **declared but not used in `main.tf`**. **The rules use `referenced_security_group_id`** — **SG-to-SG references — not CIDR-based**. **The `vpc_cidr`** — a leftover from an earlier design. **A reader** might wonder why it's there — **it's unused**. **Gap** — could be removed or a comment added.
+
+> **✅ Updated status (current repository — corrected):** In the current repository `var.vpc_cidr` is **not dead code**: `modules/security-groups/main.tf` uses it in `aws_vpc_security_group_ingress_rule.internal_alb_http_from_vpc` (HTTP 80 from the VPC CIDR to the internal ALB), and `modules/network/main.tf` uses its own `var.vpc_cidr` for the VPC endpoint SG rule. Current security-groups has 4 SGs + 10 rules and 7 outputs; the "unused/dead" wording in this historical section is superseded. See the gap 52/54 updated-status blocks.
 
 **Actually**, let me double-check — **is `vpc_cidr` used anywhere in `security-groups/main.tf`?** — **No**. **The rules are:**
 - `alb_https_v4` — uses `var.alb_https_ingress_cidrs`
@@ -13265,11 +13586,19 @@ variable "tags" {
 
 10. **`alb_https_ingress_cidrs = ["0.0.0.0/0"]`** — **the whole internet**. **A production reader** might miss this default. **Gap** — no warning that this should be tightened for prod.
 
+### ✅ Updated status (current repository — corrected)
+
+- Current `modules/security-groups/variables.tf` has 7 variables (`name_prefix`, `vpc_id`, `vpc_cidr`, `alb_https_ingress_cidrs` default `["0.0.0.0/0"]`, `alb_http_redirect_enabled` default true, `service_port` default 8080, `tags` default `{}`) with no validation blocks/descriptions/`nullable=false`. **Correction to item 1:** `vpc_cidr` is **not dead code** in the current repository — `main.tf` uses it in `aws_vpc_security_group_ingress_rule.internal_alb_http_from_vpc` (HTTP 80 from VPC CIDR to internal ALB).
+- **Still accurate:** no empty-list validation on `alb_https_ingress_cidrs` (HTTP redirect `[0]` would fail), no CIDR/port/name_prefix/vpc_id validation, no warnings in variable descriptions, and whole-internet default must be tightened for anything beyond controlled demo. Set approved `alb_https_ingress_cidrs`/`service_port` and identity inputs in ignored `environments/aws-dev/terraform.tfvars` before a future approved apply; no cloud action executed.
+
+
 ### 🎭 Memory hook
 
 **"7 variables: 3 mandatory (name_prefix, vpc_id, vpc_cidr), 4 optional."**
 
 **"vpc_cidr is mandatory but UNUSED — dead code."**
+
+> **✅ Updated status (current repository — corrected):** Historical claim only — `vpc_cidr` is used for the internal-ALB HTTP ingress rule in current `security-groups/main.tf`; current module also has 4 SGs + 10 rules and 7 outputs. See the correction blocks for gaps 52–54.
 
 **"alb_https_ingress_cidrs default = 0.0.0.0/0 — whole internet — tighten for prod."**
 
@@ -13283,6 +13612,8 @@ variable "tags" {
 
 **Path:** `05_INFRASTRUCTURE/terraform/scripts/validate-terraform.sh`
 **Status:** `NEW` — Offline validation script: fmt check, static safety checks, bootstrap/env init -backend=false/validate/terraform test (mock AWS), secret scan; explicitly no terraform plan/apply.
+
+> **✅ Updated status (current repository — supersedes the historical dump below):** The script code and annotations in File 55 are the original reference-45 snapshot. Current `05_INFRASTRUCTURE/terraform/scripts/validate-terraform.sh` is rewritten/hardened and locally validated (exit 0, final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`): explicit `fail()`/`SystemExit` (not `assert`), anchored regexes that reject true/false flips, modern `aws_vpc_security_group_ingress_rule`/`egress_rule` parsing plus legacy `aws_security_group_rule`, checks for runtime/ingress/edge contracts, dynamic AWS-root lockfile discovery requiring hashes, **3 bootstrap + 9 env mocked tests**, `verify_runtime_contracts.py`, and `verify_secrets_scan.py`. Reference 49's `scripts/validate-terraform-policy.sh` adds structure, pinned Conftest/Rego and TFLint checks. No cloud action was executed.
 
 ```bash
 #!/usr/bin/env bash
@@ -13639,6 +13970,14 @@ OK: reference 45 local Terraform validation passed. NO terraform plan/apply agai
 
 17. **The success message** — `"OK: reference 45 local Terraform validation passed. NO terraform plan/apply against AWS was executed."` — **the exact string** the verification checklist expects. **CI** would grep for this.
 
+### ✅ Updated status (current repository — script rewritten; supersedes the historical dump above)
+
+The old script dump and annotations above describe the earlier reference-45 version. Current `05_INFRASTRUCTURE/terraform/scripts/validate-terraform.sh` is hardened and locally validated (exit 0; final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`):
+- Uses explicit `fail()`/`SystemExit` instead of `assert`, so `python3 -O` cannot disable checks; anchored regexes check RDS `publicly_accessible=false`, `storage_encrypted=true`, `manage_master_user_password=true` and reject true/false flips; parses modern `aws_vpc_security_group_ingress_rule`/`egress_rule` and legacy `aws_security_group_rule`, rejecting public non-HTTP ingress and PostgreSQL 5432 CIDR ingress; validates S3/DynamoDB gateway endpoints, subnet `map_public_ip_on_launch=false` (>=2), bootstrap state bucket TLS/KMS/public-access-block/KMS rotation, IAM no `iam:*`/`Action="*"`, runtime `assign_public_ip=false`/circuit breaker/autoscaling, edge `VPC_LINK`/JWT/WAF 429/CloudFront redirect, and ingress internal/TLS13/ALB log bucket; dynamically scans AWS root lockfiles (skips `.terraform`, detects `hashicorp/aws` in sibling `versions.tf`) and requires bootstrap + aws-dev lockfiles with hashes; summary line updated.
+- Runs `terraform fmt -check -recursive`, bootstrap/env `init -backend=false -input=false -lockfile=readonly`/validate/test (**3 bootstrap + 9 env tests**), `scripts/verify_runtime_contracts.py` (static contracts + local 429 harness), and `scripts/verify_secrets_scan.py` (external dependency now documented in root/env READMEs). Reference 46 added runtime/edge checks; reference 49 `scripts/validate-terraform-policy.sh` adds `verify_terraform_structure.py`, pinned Conftest/Rego (18 rules) + negative fixture, pinned TFLint, and this gate.
+- **Still honest remaining limits:** no Checkov/tfsec/infracost and no real AWS plan/apply/console test; `terraform test` is mocked; `.terraform` provider caches created by init must remain untracked and are not cleaned by the script; no cloud action was executed. The full exact current file lives in the repository (the dump above is historical).
+
+
 ### ⚠️ Honest gaps — extra (from the closing sections the user pasted)
 
 The user's message also included the closing sections:
@@ -13654,6 +13993,11 @@ The user's message also included the closing sections:
 **"Turn record / chat transcript"** — the preserved turn output.
 
 **These are covered in Turn 10e (final) — next turn.** I'll summarize them there.
+
+### ✅ Updated status (current repository)
+
+- The closing sections (production impact/warnings, validation evidence, honest limitations/deferred items, next flow, turn record, appendix) are preserved below and remain valid for reference 45's local-only scope. Reference 46 now exists and implements the runtime/ingress/edge/observability layer previously deferred; reference 49 adds Terraform structure/policy/TFLint validation; reference 52 implements guarded lifecycle/teardown; reference 44 provides account/approval/SSO setup; the root, bootstrap, and aws-dev READMEs/tfvars examples were rewritten with exact future-apply steps. Real AWS plan/apply/deploy/teardown and cloud verification remain **NOT EXECUTED**; no cloud resource or cost was created. Before any future approved apply edit only ignored `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars` (plus SSO `AWS_PROFILE`, out-of-band Secrets Manager values, and `scripts/bootstrap-service-databases.sql` as described in the READMEs).
+
 
 ### 🎭 Memory hook
 
@@ -13674,6 +14018,8 @@ The user's message also included the closing sections:
 ## Turn-10d wrap-up
 
 ### 🧠 Memory hooks for these 10 files
+
+> **✅ Updated status (current repository):** Items 7–10 in this historical wrap-up are superseded by current repository state: `security-groups` now has **4 SGs + 10 rules (14 SG/rule resources), 7 outputs, and uses `vpc_cidr`**; `validate-terraform.sh` is rewritten/hardened with **3 bootstrap + 9 env mocked tests**, `verify_runtime_contracts.py`, dynamic lockfile discovery, anchored regexes and explicit fail handling (the old 17-assert/7-phase/7-test description is historical). Reference 46 added runtime/edge/observability modules and 5 env tests; reference 49 added structure/OPA/TFLint gates.
 
 1. **`s3/main.tf` — "3 buckets × 7 resources = 21 resources via `for_each = var.buckets`. Each bucket: 4 public-access flags, BucketOwnerEnforced, versioning, SSE-KMS + bucket_key, lifecycle + multipart abort, DenyInsecureTransport."**
 2. **`s3/outputs.tf` — "5 map outputs: names, arns, ids, versioning_enabled, public_access_blocked (computed all-4-flags-on)."**
@@ -13886,6 +14232,8 @@ Reply **"next"** (or **"continue"**) for Turn 10e — the FINAL turn of Referenc
 
 ## 2. Production impact, choices, pros/cons and warnings
 
+> **✅ Updated status (current repository):** Later references 44/46/49/52 now exist and local validation currently runs **12 mocked tests (3 bootstrap + 9 env)** plus the runtime contract harness and secret scan; the 7-test count and "reference 46 owns..." future tense below are historical reference-45 wording. Real AWS plan/apply/destroy remains **NOT EXECUTED**.
+
 ### Original content
 
 ## Production impact, choices, pros/cons and warnings
@@ -14023,6 +14371,8 @@ cd 05_INFRASTRUCTURE/terraform
 - Final line → `OK: reference 45 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`
 - Mermaid diagrams in this doc were rendered offline with `mmdc` (validated); file sections (all Terraform files listed) match actual workspace files; no Java/Gradle changes.
 - **NOT EXECUTED:** `terraform plan`, `terraform apply`, `terraform destroy`, AWS SSO login, provider API calls, state bucket creation, cloud deployment, or cost verification. No AWS credentials/account used; no cloud resource created.
+
+> **✅ Updated status (current repository):** The 2026-12-17 evidence above is historical. Current local validation (`cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh`) passes **3 bootstrap + 9 aws-dev mocked tests = 12 tests** plus `scripts/verify_runtime_contracts.py` and `scripts/verify_secrets_scan.py`, ending with `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.` Reference 49's `./scripts/validate-terraform-policy.sh` adds `verify_terraform_structure.py`, pinned Conftest/Rego (18 rules) with a negative fixture, and pinned TFLint; current `./scripts/validate-terraform-policy.sh` passes structure/Conftest but TFLint exits 2 on 3 pre-existing `aws_region` unused-variable warnings in reference-58 modules (not touched by reference 45). Real AWS `terraform plan`/`apply`/`destroy`, AWS SSO login, cloud credentials and cloud-dependent verification remain **NOT EXECUTED**; no cloud resource or cost was created.
 
 ---
 
@@ -14177,6 +14527,8 @@ cd 05_INFRASTRUCTURE/terraform
 
 ---
 
+> **✅ Updated status (current repository):** The historical deferred list above remains preserved. Reference 46 now implements the runtime/ingress/edge/observability layer behind opt-in defaults (`enable_runtime` and related flags default `false`; `enable_cloudfront=true` but edge profile default off), reference 49 adds structure/Conftest/TFLint policy checks, and reference 52 provides guarded teardown/residual checks. Before any future explicitly approved apply, edit only ignored `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars` per the rewritten READMEs/tfvars examples, authenticate via reference-44 SSO (`aws sso login --profile course-dev`; `export AWS_PROFILE=course-dev`), and populate secrets/databases out of band. Real AWS plan/apply/destroy and cloud verification remain **NOT EXECUTED**.
+
 ### 🧒 Plain-English of the deferred items
 
 **The 5 deferred items:**
@@ -14307,6 +14659,8 @@ cd 05_INFRASTRUCTURE/terraform
 ## Next flow
 
 Reference **46** (`46-AWS_TERRAFORM_RUNTIME_INGRESS_CONFLUENT_OBSERVABILITY_FULL_REFERENCE.md`) — Terraform runtime/ingress/observability (ECS Fargate services/task definitions, internal/public ALB/API Gateway/CloudFront+WAF, autoscaling/rollback, Consul/Vault references, OTel/CloudWatch/X-Ray/ELK alarms/dashboards) building on this foundation; real plan/apply requires completed reference 44 approval + reference 45 bootstrap/environment plan review + explicit budget/region/teardown approval. Do not skip approval or claim cloud deployment without executed evidence.
+
+> **✅ Updated status (current repository):** Reference 46 now exists and implements runtime/ingress/edge/observability behind explicit opt-in flags and required runtime inputs; reference 49 adds structure/policy/TFLint validation; reference 52 implements guarded environment lifecycle/teardown/residual checks; reference 44 provides the account/approval/SSO checklist. Real plan/apply/deploy/teardown and cloud verification remain **NOT EXECUTED**; use the rewritten root/bootstrap/env READMEs and tfvars examples for the exact ignored files, SSO profile (`AWS_PROFILE=course-dev` after `aws sso login --profile course-dev`), out-of-band secret/database setup, and reference-52 guarded teardown env vars (`ALLOW_CLOUD_READ=1`, `ALLOW_CLOUD_LIFECYCLE=1`, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, matching `backend.hcl`).
 
 ---
 
@@ -14771,6 +15125,8 @@ environments/aws-dev/backend.tf (state connection)
 
 **A:** — **The RDS subnet group** — **must contain ≥ 2 subnets** — **RDS requires it**. **The subnet IDs** — from the network module — **mandatory**. **The `vpc_cidr`** — **declared** in `modules/security-groups/variables.tf` — **but not used** in the module's `main.tf` — **dead code**. **Why?** — **A leftover** from an earlier design where the rules used CIDRs. **The current design** uses SG-to-SG references — **no CIDR needed**. **Gap** — could be removed.
 
+> **✅ Updated status (current repository — corrected):** `vpc_cidr` is required and **used** in current `modules/security-groups/main.tf` for the internal-ALB HTTP ingress rule (reference 46); it is not dead code.
+
 **Q9: What does `mock_provider "aws" {}` do in `terraform test`?**
 
 **A:** — **The `terraform test` framework's way of faking AWS**. **When `terraform test` runs** — **it plans the configuration** — **but instead of calling real AWS** — **the mock provider** fakes all the API responses. **Result**: — **no cloud calls, no cost, no credentials needed**. **The plan output** — shows the resources that *would* be created — **the assertions** check the attributes. **The `mock_provider` is declared once** at the top of the test file. **All test runs in that file use the mock**.
@@ -14783,7 +15139,11 @@ environments/aws-dev/backend.tf (state connection)
 
 **The 45 outputs** — **half are IDs/ARNs** — **half are safety facts**. **Both needed** — for different consumers.
 
+> **✅ Updated status (current repository — corrected):** The current `environments/aws-dev/outputs.tf` exposes **90 outputs**: the base outputs plus reference-46 runtime/ingress/edge/observability outputs (null/false-safe when disabled), all still without `description`/`sensitive`; the "45 outputs" count is the historical reference-45 snapshot.
+
 ### E. Master list of honest gaps (across all 55 files)
+
+> **✅ Updated status (current repository — corrected):** This historical master list is preserved verbatim; consult each file's `### ✅ Updated status` block (and the top correction notice) for the current repository. Key deltas: `.gitignore` now ignores `.env`, `.envrc`, `*.pem`, `*.key`, `*.crt`, `*.cer`; bootstrap/env/root READMEs and tfvars examples are rewritten with requirements, exact future-apply edits, SSO/reference-44 gates and reference-52 teardown; IAM no longer has `s3_services`; `security-groups` has 4 SGs + 10 rules (14 SG/rule resources) and 7 outputs and uses `vpc_cidr`; the validation script is hardened (explicit fail handling, anchored regexes, dynamic lockfile discovery, runtime contract harness, 12 mocked tests) and reference 49 adds structure/Conftest/TFLint checks. Current environment root has 76 variables and 90 outputs. Real AWS plan/apply/destroy remains NOT EXECUTED.
 
 **Bootstrap root:**
 1. `.gitignore` — no `.env` / `*.pem` / `*.key` patterns
@@ -14935,5 +15295,7 @@ environments/aws-dev/backend.tf (state connection)
 **End of series — Turn 10e of 10 (FINAL).** The Reference 45 upgrade is complete. **All 55 files + 14 sections are documented** across 14 turns (Turn 1 + 10a–10e + intermediate turns 2–9).
 
 ---
+
+> **✅ Updated status (current repository):** Reference 45's local-only scope remains intact; later references 44/46/49/52 now exist. Current local validation is `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` (exit 0; **3 bootstrap + 9 env tests = 12 mocked tests**, runtime contract harness, secret scan, final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`) plus note `./scripts/validate-terraform-policy.sh` currently passes structure/Conftest but stops at TFLint with 3 pre-existing unused-`aws_region` warnings in reference-58 modules. Before a future explicitly approved apply edit only ignored `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars` as documented in the rewritten root/bootstrap/env READMEs and tfvars examples; use `aws sso login --profile course-dev` + `AWS_PROFILE=course-dev`, populate secrets/databases out of band, and apply reference-52 guarded teardown env vars (`ALLOW_CLOUD_READ=1`, `ALLOW_CLOUD_LIFECYCLE=1`, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, matching `backend.hcl`). Real AWS plan/apply/destroy remains **NOT EXECUTED**; no cloud resource or cost was created.
 
 **End of Turn 10e of N (FINAL).**
