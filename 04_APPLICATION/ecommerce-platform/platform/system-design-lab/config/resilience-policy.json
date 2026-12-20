@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "reference": "60",
+  "status": "LOCAL LAB POLICY + REPO BASELINE REVIEW ONLY",
+  "cloud_actions": "NOT EXECUTED",
+  "local_lab": {
+    "bind_host": "127.0.0.1",
+    "rate_limit": {
+      "capacity": 10,
+      "refill_per_second": 0.1,
+      "response_status": 429,
+      "retry_after_seconds": 1,
+      "body": {
+        "error": "rate_limited",
+        "message": "Too many requests"
+      }
+    },
+    "upstream": {
+      "timeout_ms": 80,
+      "default_delay_ms": 5
+    },
+    "retry": {
+      "max_attempts": 3,
+      "base_delay_ms": 15,
+      "max_delay_ms": 120,
+      "jitter": "full",
+      "total_budget_ms": 600
+    },
+    "circuit_breaker": {
+      "failure_threshold": 3,
+      "open_ms": 120,
+      "half_open_max_calls": 1,
+      "open_status": 503
+    },
+    "bulkhead": {
+      "max_concurrent": 2,
+      "max_queue": 2,
+      "queue_timeout_ms": 250,
+      "reject_status": 503
+    },
+    "graceful_shutdown": {
+      "readiness_during_drain_status": 503,
+      "liveness_during_drain_status": 200,
+      "new_work_during_drain_status": 503,
+      "drain_deadline_ms": 1500
+    },
+    "autoscaling_sim": {
+      "simulation_only": true,
+      "aws_autoscaling_executed": "NOT EXECUTED",
+      "min_capacity": 1,
+      "max_capacity": 4,
+      "cpu_target": 60,
+      "cpu_scale_in_floor": 25,
+      "alb_request_step_threshold": 50,
+      "step_out_adjustment": 2,
+      "step_in_adjustment": -1,
+      "scale_out_cooldown_ms": 50,
+      "scale_in_cooldown_ms": 150
+    }
+  },
+  "repo_baseline": {
+    "python": "3.12.12",
+    "terraform": "1.17.2",
+    "order_service_application_yml": {
+      "hikari_maximum_pool_size": 10,
+      "hikari_connection_timeout_ms": 3000,
+      "shutdown_graceful": true,
+      "shutdown_timeout_per_phase": "20s",
+      "health_probes_enabled": true,
+      "saga_connect_timeout_ms": 2000,
+      "saga_request_timeout_ms": 5000,
+      "saga_max_attempts": 3,
+      "saga_retry_backoff_ms": 200,
+      "saga_circuit_failure_threshold": 5,
+      "saga_circuit_open_ms": 10000
+    },
+    "order_service_source_review": {
+      "idempotency_key_present": true,
+      "retryable_statuses_include_429_and_5xx": true,
+      "circuit_breaker_present": true,
+      "retry_jitter_present": false,
+      "retry_backoff_mode": "linear attempt * retryBackoffMs",
+      "bulkhead_present": false,
+      "application_level_rate_limit_present": false
+    },
+    "edge_and_waf": {
+      "api_throttle_rate_limit": 50,
+      "api_throttle_burst_limit": 100,
+      "waf_rate_limit": 2000,
+      "critical_waf_rate_limit": 200,
+      "waf_evaluation_window_sec": 300,
+      "critical_route_prefix": "/v1/payments"
+    },
+    "ecs_autoscaling": {
+      "enable_autoscaling_default": true,
+      "min_capacity_default": 1,
+      "max_capacity_default": 4,
+      "cpu_target_value": 60,
+      "cpu_scale_out_cooldown_sec": 60,
+      "cpu_scale_in_cooldown_sec": 300,
+      "alb_request_step_threshold": 50,
+      "step_out_adjustment": 2,
+      "step_in_adjustment": -1,
+      "step_cooldown_sec": 120,
+      "alarm_period_sec": 60,
+      "alarm_evaluation_periods": 2
+    },
+    "rds_postgres": {
+      "max_connections_assumed_for_planning": 100,
+      "reserved_admin_connections": 5,
+      "safety_margin_ratio": 0.2,
+      "service_count": 8,
+      "per_service_min_idle": 2,
+      "per_service_max_pool_budget": 9,
+      "laboratory_configured_hikari_max_pool": 10,
+      "planning_note": "The order service lab config sets maximum-pool-size=10, which exceeds the calculated 9-connection per-service budget for 8 services on a max_connections=100 instance; verify the real RDS max_connections and pool plan before cloud apply. This is a planning warning, not a production measurement."
+    },
+    "dynamodb_catalog": {
+      "billing_mode": "PAY_PER_REQUEST",
+      "gsi_count": 1,
+      "gsi_projection": "ALL",
+      "planning_basis": "If switching to provisioned capacity, use explicit item size/read/write rate/GSI/hot-partition assumptions from reference 55 capacity calculator; no provisioned numbers are claimed for production."
+    },
+    "kafka_outbox": {
+      "repository_outbox_poll_interval_default_ms": 2000,
+      "repository_outbox_max_attempts": 10,
+      "repository_outbox_batch_size": 50,
+      "repository_outbox_send_timeout_ms": 10000,
+      "partitions_assumed": 12,
+      "consumer_concurrency_per_instance_assumed": 2,
+      "max_outbox_lag_events_lab_target": 1000,
+      "note": "No broker is started or configured by this lab; partition counts, consumer concurrency and outbox lag require the approved Kafka/Confluent/runtime labs and real metrics."
+    }
+  },
+  "production_actions": {
+    "cloud_load_test": "NOT EXECUTED",
+    "aws_waf_api_gateway_429_live": "NOT EXECUTED",
+    "aws_ecs_autoscaling_live": "NOT EXECUTED",
+    "rds_connection_pool_replica_failover_live": "NOT EXECUTED",
+    "dynamodb_capacity_gsi_hot_partition_live": "NOT EXECUTED",
+    "kafka_partitions_consumer_lag_live": "NOT EXECUTED",
+    "canary_blue_green_cloud_deploy": "NOT EXECUTED",
+    "cloud_teardown_residual_cost": "NOT EXECUTED"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "targets": [
+    {
+      "name": "cert-order-db-operator-target",
+      "type": "tcp",
+      "address": "127.0.0.1",
+      "default_port": 2222,
+      "session_max_seconds": 300,
+      "credential_library": {
+        "type": "vault-generic",
+        "vault_path": "database/creds/cert-order-readonly",
+        "vault_address": "https://vault.ecom.internal:8200",
+        "vault_token_ref": "env://BOUNDARY_VAULT_TOKEN"
+      },
+      "description": "Synthetic local operator-access drill target only; never on the application request path."
+    }
+  ],
+  "not_application_auth": true,
+  "application_oidc_jwt_unchanged": true,
+  "notes": "Runtime Vault token and brokered lease values are resolved from environment/approved secret storage. Session duration is deliberately bounded for time-boxed drills; revoke the session/lease and stop controller/worker during teardown."
+}

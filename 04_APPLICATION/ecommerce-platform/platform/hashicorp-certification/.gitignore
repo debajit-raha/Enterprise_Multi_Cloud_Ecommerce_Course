@@ -1,0 +1,17 @@
+# Local caches, runtime state, audit logs and rendered drill evidence stay local.
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+terraform.tfvars
+backend.hcl
+crash.log
+packer-manifest.json
+*.log
+*.sqlite
+*.sqlite3

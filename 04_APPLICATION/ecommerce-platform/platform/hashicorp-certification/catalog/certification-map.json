@@ -1,0 +1,138 @@
+{
+  "reference": "59",
+  "title": "HashiCorp Certification Hands-On Path — Vault, Consul, Packer, Boundary and Nomad",
+  "status": "LOCAL_OFFLINE_HANDS_ON_PATH_ONLY",
+  "official_source_verification": {
+    "required_before_study_or_lab": true,
+    "status": "NOT EXECUTED",
+    "exam_versions_claimed": false,
+    "note": "Exam names, versions, domain weights, prerequisites and product versions must be verified against official HashiCorp certification and product documentation before study or any lab execution. This catalog maps practice domains only; it is not a question dump, does not guarantee an exam outcome and makes no current-exam-version claim.",
+    "official_urls": [
+      "https://developer.hashicorp.com/certifications",
+      "https://developer.hashicorp.com/vault/docs",
+      "https://developer.hashicorp.com/consul/docs",
+      "https://developer.hashicorp.com/packer/docs",
+      "https://developer.hashicorp.com/boundary/docs",
+      "https://developer.hashicorp.com/nomad/docs"
+    ]
+  },
+  "runtime_decision": {
+    "primary_runtime": "ecs-fargate",
+    "vault_secret_manager": "Vault reference 43 remains the only secret manager",
+    "consul_kv": "non-secret feature/config data only",
+    "packer_scope": "immutable EC2 AMI for EC2-hosted platform components only; never ECS Fargate container images",
+    "boundary_scope": "advanced operator access and Vault credential brokering only; never OIDC/JWT application authentication",
+    "nomad_scope": "comparison-only teaching lab; adopting Nomad as primary runtime requires a new ADR",
+    "aws_cloud_actions": "NOT EXECUTED"
+  },
+  "products": {
+    "vault": {
+      "certification_area": "Vault Associate/Operations-style domains (verify current official exam guide/version)",
+      "required_practice_domains": [
+        "dev server and configuration model",
+        "auth methods and least-privilege policies",
+        "KV v2 versioning and metadata",
+        "database secrets engine dynamic credentials",
+        "lease issuance, renewal and revocation",
+        "token revocation",
+        "audit devices and log redaction",
+        "seal/unseal and auto-unseal concepts"
+      ],
+      "configs": [
+        "vault/policies/order-service-readonly.hcl",
+        "vault/policies/payment-service-isolated.hcl",
+        "vault/database-config-drill.json",
+        "vault/database-roles.json",
+        "vault/audit-device.json"
+      ],
+      "drill": "drills/vault.json",
+      "terraform_integration": "future modules/hashicorp-vault is NOT CREATED in this slice; cloud Vault remains approval-gated per reference 43 CLOUD_VAULT_LAB.md and COMP-01 HC-01..HC-03"
+    },
+    "consul": {
+      "certification_area": "Consul Associate-style domains (verify current official exam guide/version)",
+      "required_practice_domains": [
+        "server and agent configuration",
+        "service registration and HTTP health checks",
+        "non-secret KV configuration",
+        "ACL default-deny and token scoping",
+        "service intentions and optional Connect mesh/mTLS concepts",
+        "UI disabled and local script checks disabled for the isolated lab"
+      ],
+      "configs": [
+        "consul/consul.hcl",
+        "consul/agent-service.hcl",
+        "consul/kv-non-secret.json",
+        "consul/intentions.hcl"
+      ],
+      "drill": "drills/consul.json",
+      "terraform_integration": "05_INFRASTRUCTURE/terraform/modules/consul (reference 58 existing private module; not applied here)"
+    },
+    "packer": {
+      "certification_area": "Packer-style image build domains (verify current official exam guide/version and certification availability)",
+      "required_practice_domains": [
+        "HCL2 template and pinned required plugin",
+        "builder and source image/checksum inputs",
+        "immutable AMI naming, tags and manifest",
+        "provisioner script with pinned archive SHA-256 verification",
+        "encrypted boot, IMDSv2 and no public IP",
+        "validate/build/inspect and image scan contract",
+        "Fargate image exclusion"
+      ],
+      "configs": [
+        "packer/cert-ami.pkr.hcl",
+        "packer/install-cert-components.sh"
+      ],
+      "drill": "drills/packer.json",
+      "terraform_integration": "05_INFRASTRUCTURE/terraform/modules/hashicorp-packer (reference 58 existing private builder/IAM/scan contract module; not applied here)"
+    },
+    "boundary": {
+      "certification_area": "Boundary-style operator access domains (verify current official exam guide/version and certification availability)",
+      "required_practice_domains": [
+        "controller and worker configuration",
+        "target and session-access boundaries",
+        "Vault credential brokering through environment references",
+        "authorization and audit evidence",
+        "bounded session duration and revocation",
+        "explicit separation from application OIDC/JWT authentication"
+      ],
+      "configs": [
+        "boundary/controller.hcl",
+        "boundary/worker.hcl",
+        "boundary/targets.json"
+      ],
+      "drill": "drills/boundary.json",
+      "terraform_integration": "05_INFRASTRUCTURE/terraform/modules/boundary (reference 58 existing private module; not applied here)"
+    },
+    "nomad": {
+      "certification_area": "Nomad Associate-style domains (verify current official exam guide/version)",
+      "required_practice_domains": [
+        "server and client configuration",
+        "ACL enabled and runtime secret references only",
+        "job specification with pinned digest image",
+        "scheduler/placement comparison concepts",
+        "comparison-only boundary with ECS Fargate primary runtime"
+      ],
+      "configs": [
+        "nomad/server.hcl",
+        "nomad/client.hcl",
+        "nomad/cert-probe.nomad.hcl"
+      ],
+      "drill": "drills/nomad.json",
+      "terraform_integration": "05_INFRASTRUCTURE/terraform/modules/nomad-lab (reference 58 existing comparison-only private module; not applied here)"
+    }
+  },
+  "forbidden_claims": [
+    "exam version verified",
+    "exam pass guaranteed",
+    "product binaries executed",
+    "docker drills executed",
+    "packer build or AMI scan executed",
+    "cloud resource created",
+    "zero cost",
+    "feature parity",
+    "cross-cloud equivalence",
+    "Vault replaced",
+    "Boundary replaces OIDC or JWT",
+    "Nomad is primary runtime"
+  ]
+}

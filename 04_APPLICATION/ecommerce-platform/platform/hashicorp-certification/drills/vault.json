@@ -1,0 +1,145 @@
+{
+  "product": "vault",
+  "title": "Vault certification drills: KV v2, least-privilege policies, dynamic database credentials, leases, revocation and audit",
+  "reference": "59",
+  "status": "NOT EXECUTED",
+  "local_only": true,
+  "time_box_minutes": 45,
+  "official_exam_version": "VERIFY_OFFICIAL_HASHICORP_SOURCE_BEFORE_STUDY",
+  "prerequisites": [
+    "Read reference 43 local Vault lab and 02_ARCHITECTURE/HASHICORP_ECOSYSTEM.md non-negotiable rules.",
+    "Docker daemon running locally with a verified pinned Vault image digest (reference 43 verified digest may be reused after re-verification) and loopback-only ports.",
+    "No AWS/Azure/GCP credentials, cloud profiles or production secrets; only synthetic local lab values and ephemeral runtime tokens.",
+    "Use a disposable local time-box and remove containers, volumes, audit logs and shell variables during teardown."
+  ],
+  "domains": [
+    "dev server versus server configuration and in-memory limits",
+    "auth methods and least-privilege policy paths",
+    "KV v2 versioning, metadata and rollback",
+    "database secrets engine configuration and dynamic credential roles",
+    "lease renewal, lease revocation and immediate credential invalidation",
+    "token creation and revocation",
+    "file audit device with log_raw=false and HTTP audit access log disabled",
+    "seal/unseal and auto-unseal concepts verified from official documentation"
+  ],
+  "steps": [
+    {
+      "id": "V1",
+      "goal": "Start an isolated loopback Vault dev server and keep the ephemeral root token only in shell memory.",
+      "commands": [
+        "export VAULT_CERT_IMAGE=\"hashicorp/vault@sha256:dfa48c2fa2b0099ccb47681ec5c4804bf5aec9d6879ecfee07ad4b92a5427ad6\"",
+        "export VAULT_ROOT_REF=\"$(openssl rand -hex 24)\"",
+        "docker network create ecom-cert-lab",
+        "docker run -d --name ecom-cert-vault --network ecom-cert-lab -p 127.0.0.1:18200:8200 --log-driver none -e VAULT_DEV_ROOT_TOKEN_ID=\"$VAULT_ROOT_REF\" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 \"$VAULT_CERT_IMAGE\" server -dev",
+        "export VAULT_ADDR=\"http://127.0.0.1:18200\"",
+        "export VAULT_TOKEN=\"$VAULT_ROOT_REF\"",
+        "vault status"
+      ],
+      "expected": "Vault dev server responds only on 127.0.0.1:18200 (no 0.0.0.0 host publish) on the disposable ecom-cert-lab bridge; root token is not printed or written into the repository; container logs use --log-driver none."
+    },
+    {
+      "id": "V2",
+      "goal": "Enable an audit device with raw logging disabled, then write and version a synthetic KV v2 record.",
+      "commands": [
+        "vault audit enable file file_path=/tmp/ecom-cert-vault-audit.log log_raw=false hmac_accessor=true mode=0600",
+        "vault kv put secret/ecom/cert/order/config checkout_enabled=false synthetic_only=true",
+        "vault kv put secret/ecom/cert/order/config checkout_enabled=false synthetic_only=true revision=2",
+        "vault kv get -version=1 secret/ecom/cert/order/config",
+        "vault kv metadata get secret/ecom/cert/order/config"
+      ],
+      "expected": "Audit device is enabled; KV v2 shows two versions and metadata; only synthetic non-secret flags are stored."
+    },
+    {
+      "id": "V3",
+      "goal": "Write scoped policies and create child tokens to verify allow/deny boundaries.",
+      "commands": [
+        "vault policy write cert-order-readonly vault/policies/order-service-readonly.hcl",
+        "vault policy write cert-payment-isolated vault/policies/payment-service-isolated.hcl",
+        "export ORDER_CERT_TOKEN=\"$(vault token create -policy=cert-order-readonly -ttl=10m -field=token)\"",
+        "VAULT_TOKEN=\"$ORDER_CERT_TOKEN\" vault kv get secret/ecom/cert/order/config",
+        "vault token lookup \"$ORDER_CERT_TOKEN\""
+      ],
+      "expected": "Order child token reads only the order path and has a bounded TTL; no root token is used for policy tests."
+    },
+    {
+      "id": "V4",
+      "goal": "Configure the PostgreSQL database secrets engine and issue short-lived dynamic credentials.",
+      "commands": [
+        "export POSTGRES_CERT_IMAGE=\"postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328\"",
+        "docker run -d --name ecom-cert-postgres --network ecom-cert-lab --network-alias cert-postgres -p 127.0.0.1:15436:5432 -e POSTGRES_USER=\"$CERT_DB_ADMIN_REF\" -e POSTGRES_PASSWORD=\"$CERT_DB_ADMIN_PASSWORD_REF\" -e POSTGRES_DB=cert_lab \"$POSTGRES_CERT_IMAGE\"",
+        "docker exec -e PGPASSWORD=\"$CERT_DB_ADMIN_PASSWORD_REF\" ecom-cert-postgres psql -U \"$CERT_DB_ADMIN_REF\" -d cert_lab -v ON_ERROR_STOP=1 -c \"CREATE TABLE cert_items (id INT PRIMARY KEY, name TEXT NOT NULL); INSERT INTO cert_items VALUES (1, 'synthetic');\"",
+        "vault secrets enable database",
+        "vault write database/config/cert-postgres plugin_name=postgresql-database-plugin allowed_roles=cert-order-readonly,cert-payment-owner connection_url='postgresql://{{username}}:{{password}}@cert-postgres:5432/cert_lab?sslmode=disable' username=\"$CERT_DB_ADMIN_REF\" password=\"$CERT_DB_ADMIN_PASSWORD_REF\"",
+        "vault write database/roles/cert-order-readonly db_name=cert-postgres default_ttl=5m max_ttl=15m creation_statements=@vault/order-role.sql revocation_statements=@vault/order-revoke.sql",
+        "vault read database/creds/cert-order-readonly",
+        "vault lease renew \"$CERT_ORDER_LEASE_ID\"",
+        "vault lease revoke \"$CERT_ORDER_LEASE_ID\""
+      ],
+      "expected": "Pinned PostgreSQL container seeds only synthetic cert_items data; dynamic order credentials have bounded TTL; renewal returns a bounded lease; revoking the lease invalidates the generated database credential and drops the role."
+    }
+  ],
+  "negative_drills": [
+    {
+      "id": "VN1",
+      "goal": "Order token must be denied payment path and payment token must be denied order path.",
+      "commands": [
+        "VAULT_TOKEN=\"$ORDER_CERT_TOKEN\" vault kv get secret/ecom/cert/payment/config",
+        "VAULT_TOKEN=\"$PAYMENT_CERT_TOKEN\" vault kv get secret/ecom/cert/order/config"
+      ],
+      "expected": "Both requests return HTTP 403 permission denied; no fallback to root token."
+    },
+    {
+      "id": "VN2",
+      "goal": "Revoked token and revoked lease can no longer be used.",
+      "commands": [
+        "vault token revoke \"$ORDER_CERT_TOKEN\"",
+        "VAULT_TOKEN=\"$ORDER_CERT_TOKEN\" vault token lookup",
+        "vault lease revoke \"$CERT_ORDER_LEASE_ID\"",
+        "psql \"$CERT_REVOKED_DB_URL\" -c 'select 1'"
+      ],
+      "expected": "Token lookup fails after revocation; database login with revoked dynamic credentials fails with authentication error."
+    },
+    {
+      "id": "VN3",
+      "goal": "Unsafe policy/admin bypass mutations are rejected by repository validation.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-policy-mutations"
+      ],
+      "expected": "Validator fails if a policy grants wildcard admin, payment/order isolation is removed, TTL exceeds bound, or revocation statements are missing."
+    }
+  ],
+  "revocation_and_teardown": [
+    {
+      "step": "Revoke all child tokens and outstanding database leases before stopping Vault.",
+      "commands": [
+        "vault lease revoke -prefix database/creds/",
+        "vault token revoke -mode=accessor \"$ORDER_CERT_TOKEN\" || true",
+        "vault audit disable cert-file",
+        "docker rm -f ecom-cert-vault",
+        "docker rm -f ecom-cert-postgres",
+        "docker network rm ecom-cert-lab",
+        "docker volume prune --filter label=ecom-cert-lab=true || true",
+        "unset VAULT_TOKEN VAULT_ROOT_REF ORDER_CERT_TOKEN PAYMENT_CERT_TOKEN CERT_DB_ADMIN_PASSWORD_REF",
+        "rm -f /tmp/ecom-cert-vault-audit.log"
+      ],
+      "expected": "No Vault or PostgreSQL container, network, audit log, token or lease remains; loopback ports 18200 and 15436 are closed."
+    }
+  ],
+  "residual_checks": [
+    "docker ps -a --filter name=ecom-cert-vault returns no container.",
+    "docker ps -a --filter name=ecom-cert-postgres returns no container and docker network ls shows no ecom-cert-lab network.",
+    "ss -ltn or lsof shows no listener on 127.0.0.1:18200 or 127.0.0.1:15436.",
+    "No token, password, connection string or audit log is present in the workspace or shell history.",
+    "No cloud resource or cloud cost was created; zero cost is never claimed for any later approved cloud lab."
+  ],
+  "ui_cli_navigation": [
+    "CLI: vault status -> vault kv metadata get -> vault policy read -> vault token lookup -> vault list sys/leases -> vault lease revoke.",
+    "UI (loopback only, if enabled): Secrets Engines -> secret -> ecom/cert/order/config -> Version history; Policies -> cert-order-readonly/cert-payment-isolated; Access -> Leases -> revoke; Access -> Tokens -> revoke; Audit -> file device.",
+    "Seal/unseal: treat auto-unseal and production seal/unseal as official-documentation concepts for an approved server lab; dev mode is in-memory and not production evidence."
+  ],
+  "honest_limits": [
+    "Dev mode is in-memory, single-node and local teaching only; it does not verify production storage, HA, seal/unseal, KMS auto-unseal, upgrades or performance.",
+    "Dynamic database credential execution requires a local PostgreSQL container and a runtime admin credential supplied out of band; the executable variant uses pinned PostgreSQL and Vault images, and this file remains a command plan whose planner status is NOT EXECUTED.",
+    "No cloud Vault deployment or HCP Vault offering is verified; modules/hashicorp-vault is not created in this slice."
+  ]
+}

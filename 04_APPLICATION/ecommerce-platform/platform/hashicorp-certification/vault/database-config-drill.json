@@ -1,0 +1,13 @@
+{
+  "name": "cert-postgres",
+  "plugin_name": "postgresql-database-plugin",
+  "allowed_roles": [
+    "cert-order-readonly",
+    "cert-payment-owner"
+  ],
+  "connection_url": "postgresql://{{username}}:{{password}}@cert-postgres:5432/cert_lab?sslmode=disable",
+  "username": "cert_vault_admin",
+  "verify_connection": true,
+  "rotation_period": "0",
+  "notes": "Synthetic local drill only. The database is reached by the pinned PostgreSQL container's network alias cert-postgres on the disposable ecom-cert-lab bridge; no host 0.0.0.0 exposure. Runtime database admin credential is supplied during an approved local drill and is never committed; sslmode=disable is a loopback-only teaching exception, not a production setting."
+}

@@ -1,0 +1,11 @@
+{
+  "type": "file",
+  "path": "cert-file",
+  "options": {
+    "file_path": "/tmp/ecom-cert-vault-audit.log",
+    "log_raw": "false",
+    "hmac_accessor": "true",
+    "mode": "0600"
+  },
+  "notes": "Local file audit device for certification drills only. Raw secret logging is disabled and log_raw=false; remove local audit logs during teardown and never commit them."
+}

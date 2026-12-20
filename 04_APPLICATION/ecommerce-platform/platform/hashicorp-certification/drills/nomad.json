@@ -1,0 +1,114 @@
+{
+  "product": "nomad",
+  "title": "Nomad certification drills: server/client, ACL, pinned-digest probe job and comparison-only cleanup",
+  "reference": "59",
+  "status": "NOT EXECUTED",
+  "local_only": true,
+  "time_box_minutes": 30,
+  "official_exam_version": "VERIFY_OFFICIAL_HASHICORP_SOURCE_BEFORE_STUDY",
+  "prerequisites": [
+    "Read reference 58 Nomad comparison-only configs and 02_ARCHITECTURE/HASHICORP_ECOSYSTEM.md non-negotiable rules.",
+    "Docker daemon running locally only with verified pinned Nomad image digest supplied through NOMAD_CERT_IMAGE; loopback-only ports.",
+    "ECS Fargate remains the primary platform runtime; Nomad is comparison-only and adopting it as primary requires a new ADR.",
+    "Disposable local time-box with job stop/purge, ACL token revoke and container/volume cleanup."
+  ],
+  "domains": [
+    "server and client agent configuration with loopback bind",
+    "ACL enabled and runtime token references only",
+    "job specification, task group, network port and resources",
+    "pinned digest image and scheduler/placement comparison concepts",
+    "job stop/purge, allocation cleanup and ACL token revocation",
+    "explicit comparison-only boundary keeping ECS Fargate primary"
+  ],
+  "steps": [
+    {
+      "id": "N1",
+      "goal": "Review comparison-only server/client configs and submit a synthetic pinned-digest probe job in a later approved local drill.",
+      "commands": [
+        "grep -nE 'comparison-only|127.0.0.1|acl \\{|enabled = true' nomad/server.hcl nomad/client.hcl",
+        "export NOMAD_CERT_IMAGE=\"${NOMAD_CERT_IMAGE:?pin verified Nomad image digest before running}\"",
+        "docker run -d --name ecom-cert-nomad -p 127.0.0.1:4646:4646 \"$NOMAD_CERT_IMAGE\" agent -dev -bind=127.0.0.1",
+        "nomad status",
+        "nomad job run nomad/cert-probe.nomad.hcl"
+      ],
+      "expected": "Single local comparison agent starts; job ecom-cert-probe is accepted using the pinned digest image; no primary-runtime claim."
+    },
+    {
+      "id": "N2",
+      "goal": "Inspect allocation placement, logs and bounded resources, then stop and purge the comparison job.",
+      "commands": [
+        "nomad job status ecom-cert-probe",
+        "nomad alloc status \"$NOMAD_ALLOC_ID\"",
+        "nomad alloc logs \"$NOMAD_ALLOC_ID\"",
+        "nomad job stop ecom-cert-probe",
+        "nomad job stop -purge ecom-cert-probe"
+      ],
+      "expected": "One bounded allocation runs then stops and purges; no residual job or allocation remains."
+    },
+    {
+      "id": "N3",
+      "goal": "Confirm local Terraform module contract preserves ECS Fargate primary and comparison-only guardrails.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-terraform-integration"
+      ],
+      "expected": "nomad-lab module rejects primary_runtime other than ecs-fargate and requires comparison_only=true; aws-dev root is not wired to this lab."
+    }
+  ],
+  "negative_drills": [
+    {
+      "id": "NN1",
+      "goal": "Reject latest tag/unpinned image and primary-runtime language mutations.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-policy-mutations"
+      ],
+      "expected": "Validator fails for :latest or missing digest in job image, missing comparison-only statement, ACL disabled, or Nomad claimed as primary runtime."
+    },
+    {
+      "id": "NN2",
+      "goal": "Job stopped/purged and allocation no longer present.",
+      "commands": [
+        "nomad job status ecom-cert-probe",
+        "nomad node status"
+      ],
+      "expected": "Job status reports no active job; allocation stopped; only local comparison client remains until container teardown."
+    },
+    {
+      "id": "NN3",
+      "goal": "ACL token invalid after revocation.",
+      "commands": [
+        "nomad acl token delete \"$NOMAD_TOKEN_ACCESSOR\"",
+        "NOMAD_TOKEN=\"$NOMAD_CERT_TOKEN\" nomad job status"
+      ],
+      "expected": "Revoked token is rejected; no anonymous fallback to ACL management."
+    }
+  ],
+  "revocation_and_teardown": [
+    {
+      "step": "Purge comparison job, revoke ACL token, delete container and temporary local data.",
+      "commands": [
+        "nomad job stop -purge ecom-cert-probe || true",
+        "docker rm -f ecom-cert-nomad",
+        "rm -rf /tmp/ecom-cert-nomad-server /tmp/ecom-cert-nomad-client",
+        "unset NOMAD_CERT_IMAGE NOMAD_TOKEN NOMAD_CERT_TOKEN NOMAD_ALLOC_ID"
+      ],
+      "expected": "No Nomad container, job, allocation, ACL token or local data directory remains."
+    }
+  ],
+  "residual_checks": [
+    "docker ps -a --filter name=ecom-cert-nomad returns no container.",
+    "No listener remains on 127.0.0.1:4646.",
+    "No job, allocation, ACL token or local data directory remains; ECS Fargate remains primary.",
+    "No cloud resource or cloud cost was created; any future approved comparison cluster requires separate timeout/budget/residual approval."
+  ],
+  "ui_cli_navigation": [
+    "CLI: nomad status -> nomad job run/status -> nomad alloc status/logs -> nomad job stop -purge -> nomad acl token delete.",
+    "UI (loopback only): Jobs -> ecom-cert-probe -> Allocations -> allocation -> Logs/Task Events; Clients -> local client; ACL Tokens; Servers.",
+    "Comparison boundary: record scheduler/placement teaching observations only; never migrate the ecommerce runtime contract from ECS Fargate without a new ADR."
+  ],
+  "honest_limits": [
+    "Candidate Nomad config/job syntax and CLI commands must be verified against official Nomad version documentation; no Nomad binary, server/client join, job allocation, ACL bootstrap or comparison cluster was executed.",
+    "Dev mode is single-node local teaching only and does not prove production HA/ACL/TLS/CSI/CNI behavior.",
+    "No cloud Nomad deployment or cost is created or verified; reference 58 Terraform module nomad-lab is existing local artifact only and is not applied.",
+    "Local/offline command plan only; all Docker, product-binary, Packer build/scan, product-runtime and cloud actions are NOT EXECUTED."
+  ]
+}

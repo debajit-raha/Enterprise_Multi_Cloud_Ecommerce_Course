@@ -1,0 +1,142 @@
+{
+  "product": "consul",
+  "title": "Consul certification drills: registration, health checks, non-secret KV, ACL default-deny, intentions and optional Connect",
+  "reference": "59",
+  "status": "NOT EXECUTED",
+  "local_only": true,
+  "time_box_minutes": 35,
+  "official_exam_version": "VERIFY_OFFICIAL_HASHICORP_SOURCE_BEFORE_STUDY",
+  "prerequisites": [
+    "Read reference 58 Consul configs and 02_ARCHITECTURE/HASHICORP_ECOSYSTEM.md non-negotiable rules.",
+    "Docker daemon running locally with a verified pinned Consul image digest supplied through CONSUL_CERT_IMAGE; loopback-only ports.",
+    "No cloud credentials, no production services, no secrets in Consul KV, no local script checks, UI disabled.",
+    "Disposable local time-box with container/network/KV/token cleanup at the end."
+  ],
+  "domains": [
+    "server and agent config with loopback bind",
+    "service registration and HTTP health check",
+    "non-secret KV feature/config data",
+    "ACL bootstrap, default-deny and token-scoped reads",
+    "service intentions with bounded allow and wildcard deny",
+    "optional Connect mTLS/mesh concepts verified from official documentation",
+    "DNS/HTTP discovery CLI and UI navigation"
+  ],
+  "steps": [
+    {
+      "id": "C1",
+      "goal": "Start an isolated loopback Consul dev container using a verified pinned digest.",
+      "commands": [
+        "export CONSUL_CERT_IMAGE=\"${CONSUL_CERT_IMAGE:?pin verified Consul image digest before running}\"",
+        "docker run -d --name ecom-cert-consul -p 127.0.0.1:8510:8500 \"$CONSUL_CERT_IMAGE\" agent -dev -bind=127.0.0.1 -client=127.0.0.1 -ui=false",
+        "export CONSUL_HTTP_ADDR=\"http://127.0.0.1:8510\"",
+        "consul members"
+      ],
+      "expected": "Single local dev member visible at 127.0.0.1; UI disabled; no listener on 0.0.0.0."
+    },
+    {
+      "id": "C2",
+      "goal": "Register a synthetic service and verify HTTP health check status.",
+      "commands": [
+        "mkdir -p /tmp/ecom-cert-probe/health && printf 'ready' > /tmp/ecom-cert-probe/health/ready",
+        "python3 -m http.server 8089 --bind 127.0.0.1 --directory /tmp/ecom-cert-probe &",
+        "docker cp consul/agent-service.hcl ecom-cert-consul:/tmp/agent-service.hcl",
+        "docker exec ecom-cert-consul consul services register /tmp/agent-service.hcl",
+        "consul catalog services",
+        "curl -fsS \"$CONSUL_HTTP_ADDR/v1/health/service/ecom-cert-probe?passing=true\""
+      ],
+      "expected": "Service ecom-cert-probe appears; /health/ready check passes when the synthetic listener responds and becomes critical when stopped."
+    },
+    {
+      "id": "C3",
+      "goal": "Write only non-secret feature flags to KV and verify read-back.",
+      "commands": [
+        "consul kv put ecom/cert/feature/order/checkout_enabled false",
+        "consul kv put ecom/cert/feature/probe/readiness_path /health/ready",
+        "consul kv get -detailed ecom/cert/feature/order/checkout_enabled",
+        "consul kv get -recurse ecom/cert/"
+      ],
+      "expected": "Only synthetic feature/config values are present in KV; no password, token, key or connection string is written."
+    },
+    {
+      "id": "C4",
+      "goal": "Exercise ACL default-deny and service intention allow/deny checks.",
+      "commands": [
+        "consul acl bootstrap > /tmp/ecom-cert-consul-bootstrap.txt",
+        "export CONSUL_HTTP_TOKEN=\"$(awk '/SecretID:/ {print $2}' /tmp/ecom-cert-consul-bootstrap.txt)\"",
+        "consul acl policy create -name cert-read-only -rules='service_prefix \"\" { policy = \"read\" } key_prefix \"ecom/cert/\" { policy = \"read\" }'",
+        "consul acl token create -policy-name cert-read-only -ttl 10m",
+        "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8510/v1/agent/services",
+        "consul intention check ecom-cert-probe ecom-cert-order",
+        "consul intention check ecom-cert-probe ecom-cert-other"
+      ],
+      "expected": "Unauthenticated API call returns 403 under ACL default-deny; bounded token reads allowed paths; intention check allows ecom-cert-order and denies ecom-cert-other."
+    },
+    {
+      "id": "C5",
+      "goal": "Study optional Connect service mesh/mTLS configuration without claiming runtime mTLS verification.",
+      "commands": [
+        "consul connect envoy -help",
+        "consul intention match ecom-cert-order"
+      ],
+      "expected": "Command help and intention match output reviewed against official Consul documentation; no production mesh or certificate authority claim is made."
+    }
+  ],
+  "negative_drills": [
+    {
+      "id": "CN1",
+      "goal": "Default-deny ACL must refuse requests without a valid token.",
+      "commands": [
+        "CONSUL_HTTP_TOKEN= curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8510/v1/kv/ecom/cert/feature/order/checkout_enabled"
+      ],
+      "expected": "HTTP 403 permission denied; no anonymous read."
+    },
+    {
+      "id": "CN2",
+      "goal": "Health check must transition to critical when the synthetic health endpoint stops.",
+      "commands": [
+        "pkill -f 'http.server 8089' || true",
+        "sleep 12",
+        "curl -fsS \"$CONSUL_HTTP_ADDR/v1/health/service/ecom-cert-probe\""
+      ],
+      "expected": "Check reports critical and passing=true returns no healthy instance."
+    },
+    {
+      "id": "CN3",
+      "goal": "Unsafe config mutations are rejected by repository validation.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-policy-mutations"
+      ],
+      "expected": "Validator fails for non-loopback bind, UI enabled, local script checks enabled, ACL default allow, secret-like KV key/value, or missing default-deny intention."
+    }
+  ],
+  "revocation_and_teardown": [
+    {
+      "step": "Revoke ACL tokens, leave KV cleanup, stop containers and remove local files.",
+      "commands": [
+        "consul acl token delete \"$CONSUL_ACL_TOKEN_ACCESSOR\" || true",
+        "docker rm -f ecom-cert-consul",
+        "pkill -f 'http.server 8089' || true",
+        "rm -rf /tmp/ecom-cert-probe /tmp/ecom-cert-consul /tmp/ecom-cert-consul-bootstrap.txt",
+        "unset CONSUL_HTTP_TOKEN CONSUL_CERT_IMAGE CONSUL_HTTP_ADDR"
+      ],
+      "expected": "No Consul container, token, KV data directory, probe process or bootstrap file remains."
+    }
+  ],
+  "residual_checks": [
+    "docker ps -a --filter name=ecom-cert-consul returns no container.",
+    "No listener remains on 127.0.0.1:8510 or 127.0.0.1:8089.",
+    "No ACL bootstrap file or service token remains under /tmp or the workspace.",
+    "No cloud resource or cloud cost was created."
+  ],
+  "ui_cli_navigation": [
+    "CLI: consul members -> consul services register -> consul catalog services -> consul health checks -> consul kv put/get -> consul acl bootstrap/policy/token -> consul intention check -> consul connect envoy -help.",
+    "UI (if explicitly enabled for a later approved session on loopback only): Services -> ecom-cert-probe -> Health Checks; Key/Value -> ecom/cert/feature; Access Controls -> Policies/Tokens; Intentions -> ecom-cert-probe; Services -> Connect -> intentions.",
+    "Mesh/mTLS: certificate and Envoy sidecar concepts are official-documentation study items; no mTLS handshake or CA runtime is executed here."
+  ],
+  "honest_limits": [
+    "Consul dev mode is single-node in-memory teaching only; no consensus, gossip encryption, production ACL bootstrap, TLS or mesh runtime is verified.",
+    "Candidate service/intention HCL syntax must be checked against the official Consul version selected for an approved lab.",
+    "No cloud deployment or production mesh is claimed; reference 58 Terraform module consul is existing local artifact only and is not applied.",
+    "Local/offline command plan only; all Docker, product-binary, Packer build/scan, product-runtime and cloud actions are NOT EXECUTED."
+  ]
+}

@@ -15298,4 +15298,30 @@ environments/aws-dev/backend.tf (state connection)
 
 > **✅ Updated status (current repository):** Reference 45's local-only scope remains intact; later references 44/46/49/52 now exist. Current local validation is `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` (exit 0; **3 bootstrap + 9 env tests = 12 mocked tests**, runtime contract harness, secret scan, final line `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`) plus note `./scripts/validate-terraform-policy.sh` currently passes structure/Conftest but stops at TFLint with 3 pre-existing unused-`aws_region` warnings in reference-58 modules. Before a future explicitly approved apply edit only ignored `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars` as documented in the rewritten root/bootstrap/env READMEs and tfvars examples; use `aws sso login --profile course-dev` + `AWS_PROFILE=course-dev`, populate secrets/databases out of band, and apply reference-52 guarded teardown env vars (`ALLOW_CLOUD_READ=1`, `ALLOW_CLOUD_LIFECYCLE=1`, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, matching `backend.hcl`). Real AWS plan/apply/destroy remains **NOT EXECUTED**; no cloud resource or cost was created.
 
+### ✅ Update validation record (2026-12-20) — reference 45 local-only pass
+
+**Scope recorded:** the reference-45 upgraded explanation plus seven related Terraform documentation/validation files were updated locally. The original 14,939 lines of explanation remain preserved (no original explanation removed or narrowed); this update added **56 `### ✅ Updated status` blocks** to the honest-gap sections and **22 correction/addendum notes**, with no new Terraform code.
+
+**Files modified (all uncommitted; no commit made):**
+1. `04_APPLICATION/ecommerce-platform/docs/45-Explanation-AWS_TERRAFORM_BOOTSTRAP_NETWORK_PLATFORM_DATA_FULL_REFERENCE.md`
+2. `05_INFRASTRUCTURE/terraform/scripts/validate-terraform.sh`
+3. `05_INFRASTRUCTURE/terraform/.gitignore`
+4. `05_INFRASTRUCTURE/terraform/README.md`
+5. `05_INFRASTRUCTURE/terraform/bootstrap/README.md`
+6. `05_INFRASTRUCTURE/terraform/bootstrap/terraform.tfvars.example`
+7. `05_INFRASTRUCTURE/terraform/environments/aws-dev/README.md`
+8. `05_INFRASTRUCTURE/terraform/environments/aws-dev/terraform.tfvars.example`
+
+**Local validation evidence (no cloud credentials/actions):**
+- `cd 05_INFRASTRUCTURE/terraform && ./scripts/validate-terraform.sh` → **exit 0**: formatting, static safety contracts, bootstrap `init -backend=false`/`validate`/`test`, aws-dev `init -backend=false`/`validate`/`test` (**3 bootstrap + 9 aws-dev = 12 mocked tests**), runtime contract + local 429 harness, and secret scan all passed. Exact final line: `OK: reference 45+46 local Terraform validation passed. NO terraform plan/apply against AWS was executed.`
+- `bash 04_APPLICATION/ecommerce-platform/platform/hashicorp-ecosystem/scripts/run-local-validation.sh` → **exit 0**: reference-58 local validation passed with 8 Terraform mock tests, 489 ecosystem checks, secret scans, and no cache/state residue.
+- `python3 04_APPLICATION/ecommerce-platform/platform/hashicorp-ecosystem/scripts/verify_reference_58.py` → **exit 0**: 47/47 exact full-file sections, 10 numbered Mermaid diagrams, map row 58/pointer 59 preserved.
+- `./scripts/validate-terraform-policy.sh` → structure and Conftest/Rego stages passed (2,196 policy tests), but **TFLint exits 2** on **3 pre-existing `terraform_unused_declarations` warnings** for `aws_region` in reference-58 `modules/boundary`, `modules/consul`, and `modules/nomad-lab`. Those reference-58 modules were intentionally left untouched to preserve the prior reference; no reference-45 file caused those warnings.
+
+**Hygiene and status:** generated `.terraform` provider-cache directories were removed after validation; no `.tfstate`, `.tfplan`, `terraform.tfvars`, `backend.hcl`, `__pycache__`, or secret residue remains. This update itself modified only the eight intended files listed above; no commit, reset, or unrelated-file deletion was performed.
+
+**Before any future explicitly approved AWS apply:** edit only the ignored files `bootstrap/terraform.tfvars`, `environments/aws-dev/backend.hcl`, and `environments/aws-dev/terraform.tfvars`; authenticate with `aws sso login --profile course-dev` and `AWS_PROFILE=course-dev`; populate Secrets Manager values and per-service databases out of band; and use the reference-52 guarded lifecycle settings (`ALLOW_CLOUD_READ=1`, `ALLOW_CLOUD_LIFECYCLE=1`, `LIFECYCLE_EXPECTED_ACCOUNT_ID`, `LIFECYCLE_EXPIRY`, matching `backend.hcl`).
+
+**Cloud status:** all real AWS `terraform plan`/`apply`/`destroy`, AWS credential/SSO use, cloud resource verification, and cost-bearing operations remain **NOT EXECUTED**. No cloud resource or cost was created.
+
 **End of Turn 10e of N (FINAL).**

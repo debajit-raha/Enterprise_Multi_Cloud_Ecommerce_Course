@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "reference": "60",
+  "status": "LOCAL/STATIC TOPOLOGY CONTRACT ONLY",
+  "cloud_actions": "NOT EXECUTED",
+  "boundaries": {
+    "public_entry": "edge HTTP API + WAF + VPC link into private internal ALB, or a minimal public ALB only when explicitly approved; no direct public ECS task IP",
+    "data_plane": "RDS PostgreSQL private only; S3 and DynamoDB via gateway endpoints on private route tables; interface endpoints in private subnets",
+    "admin_plane": "no public SSH/RDP/database/admin ingress; advanced operator access follows approved Boundary references 58/59 only",
+    "primary_runtime": "ECS Fargate remains the primary runtime; Vault reference 43 remains the only secret manager"
+  },
+  "network": {
+    "public_subnet_map_public_ip_on_launch": false,
+    "private_subnet_map_public_ip_on_launch": false,
+    "gateway_endpoints": [
+      "s3",
+      "dynamodb"
+    ],
+    "interface_endpoint_private_subnets": true,
+    "interface_endpoint_private_dns": true,
+    "flow_logs_optional": true
+  },
+  "security_groups": {
+    "public_alb_ingress_ports": [
+      443,
+      80
+    ],
+    "public_alb_http_redirect_to_https": true,
+    "ecs_service_ingress_from": [
+      "alb",
+      "internal_alb"
+    ],
+    "ecs_service_port": 8080,
+    "rds_ingress_port": 5432,
+    "rds_ingress_from": [
+      "ecs_service"
+    ],
+    "forbidden_public_ports": [
+      22,
+      3306,
+      3389,
+      5432,
+      6379,
+      9092
+    ],
+    "service_https_egress_443": true
+  },
+  "ecs": {
+    "launch_type": "FARGATE",
+    "network_mode": "awsvpc",
+    "assign_public_ip": false,
+    "subnets": "private_subnet_ids",
+    "deployment_circuit_breaker": true,
+    "rollback": true,
+    "deployment_minimum_healthy_percent": 50,
+    "deployment_maximum_percent": 200,
+    "readiness_path": "/health/ready",
+    "liveness_path": "/health/live",
+    "alb_health_check_path": "/health/live",
+    "graceful_shutdown": true,
+    "grace_period_seconds": 60,
+    "autoscaling": {
+      "enable_default": true,
+      "min_capacity_default": 1,
+      "max_capacity_default": 4,
+      "cpu_target_value_default": 60,
+      "cpu_scale_out_cooldown_sec": 60,
+      "cpu_scale_in_cooldown_sec": 300,
+      "alb_request_step_threshold_default": 50,
+      "step_out_adjustment": 2,
+      "step_in_adjustment": -1,
+      "step_cooldown_sec": 120,
+      "alarm_period_sec": 60,
+      "alarm_evaluation_periods": 2
+    }
+  },
+  "rds": {
+    "engine": "postgres",
+    "publicly_accessible": false,
+    "subnet_group": "private",
+    "storage_encrypted": true,
+    "manage_master_user_password": true,
+    "multi_az_default": false,
+    "backup_retention_default_days": 1,
+    "deletion_protection_default": false,
+    "skip_final_snapshot_default": true,
+    "read_replica_defined": false,
+    "performance_insights_enabled": false,
+    "note": "aws-dev is a cost-guarded lab baseline; production requires approved HA/read-replica/failover/backup/performance-insights decisions and cloud verification NOT EXECUTED."
+  },
+  "dynamodb": {
+    "table": "catalog",
+    "billing_mode": "PAY_PER_REQUEST",
+    "hash_key": "PK",
+    "range_key": "SK",
+    "gsi": "GSI1",
+    "gsi_projection": "ALL",
+    "server_side_encryption": true,
+    "point_in_time_recovery_default": true,
+    "stream_enabled_default": true,
+    "deletion_protection_default": false,
+    "note": "On-demand baseline avoids provisioned capacity planning, but GSI write amplification and hot-partition behavior require approved real load evidence."
+  },
+  "edge": {
+    "api_protocol": "HTTP",
+    "vpc_link_subnets": "private_subnet_ids",
+    "jwt_authorizer": "keycloak-jwt",
+    "protected_route": "ANY /v1/{proxy+}",
+    "health_route": "GET /health auth NONE",
+    "stage_rate_limit_default": 50,
+    "stage_burst_limit_default": 100,
+    "waf_global_limit_default": 2000,
+    "waf_critical_limit_default": 200,
+    "waf_evaluation_window_sec_default": 300,
+    "waf_critical_route_prefix_default": "/v1/payments",
+    "waf_429_body": {
+      "error": "rate_limited",
+      "message": "Too many requests"
+    },
+    "cloudfront_caching_disabled": true,
+    "cloudfront_https_only_origin": true,
+    "cloudfront_redirect_to_https": true
+  },
+  "event_plane": {
+    "kafka_partition_and_consumer_contract": "not provisioned by this local lab; validate partitions/consumer concurrency/outbox lag only in the approved streaming/runtime labs",
+    "local_outbox_boundary": "reference 55 loopback SQLite outbox is not Kafka"
+  }
+}

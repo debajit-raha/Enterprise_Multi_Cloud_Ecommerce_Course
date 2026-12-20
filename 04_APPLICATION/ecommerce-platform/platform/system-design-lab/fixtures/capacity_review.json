@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "reference": "60",
+  "status": "ASSUMPTION-BASED CAPACITY REVIEW FIXTURE — NOT A CLOUD BENCHMARK OR MARKETPLACE QUOTE",
+  "cloud_actions": "NOT EXECUTED",
+  "rds_review": {
+    "max_connections": 100,
+    "reserved_admin_connections": 5,
+    "safety_margin_ratio": 0.2,
+    "service_count": 8,
+    "per_service_min_idle": 2,
+    "configured_hikari_max_pool": 10
+  },
+  "dynamodb_review": {
+    "item_size_bytes": 4096,
+    "reads_per_second": 500,
+    "writes_per_second": 200,
+    "gsi_count": 1,
+    "partition_key_cardinality": 100,
+    "provisioned_target_utilization": 0.7,
+    "hot_partition_write_threshold_per_key_per_second": 1.0
+  },
+  "kafka_review": {
+    "partitions": 12,
+    "consumer_instances": 3,
+    "consumer_concurrency_per_instance": 2,
+    "outbox_poll_interval_ms": 2000,
+    "outbox_batch_size": 50,
+    "outbox_max_attempts": 10,
+    "outbox_send_timeout_ms": 10000,
+    "max_outbox_lag_events_target": 1000
+  }
+}

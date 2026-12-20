@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "reference": "60",
+  "local_only": true,
+  "cloud_actions": "NOT EXECUTED",
+  "status": "CHECKLIST OF LOCAL EVIDENCE AND APPROVAL-GATED CLOUD PROOF",
+  "areas": [
+    "public_private_topology",
+    "edge_rate_limit_429",
+    "ecs_autoscaling",
+    "rds_resilience",
+    "dynamodb_resilience",
+    "kafka_outbox_lag",
+    "timeouts_retries_circuit",
+    "bulkhead_backpressure",
+    "graceful_shutdown_readiness",
+    "canary_blue_green_rollback",
+    "load_failure_evidence"
+  ],
+  "items": [
+    {
+      "id": "SD-01",
+      "area": "public_private_topology",
+      "requirement": "ECS Fargate service tasks run in private subnets with assign_public_ip=false and awsvpc networking",
+      "local_evidence": "validate_topology_and_resilience.py static Terraform check; validate steps",
+      "local_status": "VERIFIED_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS describe-tasks/ENI and route-table evidence showing no public task IP"
+    },
+    {
+      "id": "SD-02",
+      "area": "public_private_topology",
+      "requirement": "RDS PostgreSQL is private: publicly_accessible=false, private subnet group, encrypted storage, managed master secret",
+      "local_evidence": "validate_topology_and_resilience.py static RDS module/env check",
+      "local_status": "VERIFIED_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS RDS describe and subnet/route evidence showing no public endpoint path"
+    },
+    {
+      "id": "SD-03",
+      "area": "public_private_topology",
+      "requirement": "Public entry is edge HTTP API/WAF/VPC link into private internal ALB, or a minimal public TLS ALB only when explicitly approved; no direct public service/admin/DB path",
+      "local_evidence": "validate_topology_and_resilience.py static ingress/edge/security-group checks",
+      "local_status": "VERIFIED_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS ALB/API Gateway/security-group inventory plus external port scan from approved probe"
+    },
+    {
+      "id": "SD-04",
+      "area": "public_private_topology",
+      "requirement": "Security groups least privilege: ALB only 443/80 from approved CIDRs; service port only from ALB security groups; RDS 5432 only from ECS service security group; no public 22/3389/5432/3306/6379/9092",
+      "local_evidence": "validate_topology_and_resilience.py static security-group checks",
+      "local_status": "VERIFIED_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS security-group rule inventory and negative connection tests"
+    },
+    {
+      "id": "SD-05",
+      "area": "public_private_topology",
+      "requirement": "Private data access uses S3/DynamoDB gateway endpoints on private route tables and private interface endpoints when enabled",
+      "local_evidence": "validate_topology_and_resilience.py static network endpoint checks",
+      "local_status": "VERIFIED_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS VPC endpoint/route-table inventory and private-payload connectivity test"
+    },
+    {
+      "id": "SD-06",
+      "area": "edge_rate_limit_429",
+      "requirement": "API Gateway stage throttling and WAF global plus tighter /v1/payments rate rules return HTTP 429 JSON rate_limited with Retry-After semantics proven locally",
+      "local_evidence": "run_local_lab.py rate_limit_burst; validate_topology_and_resilience.py edge/waf static check",
+      "local_status": "VERIFIED_LOCAL_AND_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved live burst against deployed edge/WAF showing 429, rate_limited body, CloudWatch metrics and no backend overload"
+    },
+    {
+      "id": "SD-07",
+      "area": "ecs_autoscaling",
+      "requirement": "ECS target tracking and ALB request step scaling stay within min/max bounds, honor cooldowns and block unsafe scale-in while requests are in flight",
+      "local_evidence": "run_local_lab.py autoscaling_policy_simulation; validate_topology_and_resilience.py Terraform autoscaling check",
+      "local_status": "VERIFIED_LOCAL_SIMULATION_AND_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS load test with Application Auto Scaling activities, desired-count, CPU/ALB metrics, cooldown and scale-in drain evidence"
+    },
+    {
+      "id": "SD-08",
+      "area": "rds_resilience",
+      "requirement": "RDS max_connections, per-service Hikari pool budget, read-replica decision, multi-AZ/failover and backup/restore plan are reviewed before production",
+      "local_evidence": "validate_topology_and_resilience.py RDS/Hikari planning check; local lab connection pool warning",
+      "local_status": "GAP_RECORDED_LOCAL_PLANNING_ONLY",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS RDS parameter/connection metrics, pool saturation test, replica/failover and restore evidence"
+    },
+    {
+      "id": "SD-09",
+      "area": "dynamodb_resilience",
+      "requirement": "DynamoDB billing mode, GSI projection, partition-key hot-key risk and on-demand/provisioned capacity decision are explicit",
+      "local_evidence": "validate_topology_and_resilience.py DynamoDB module check; reference 55 capacity calculator review",
+      "local_status": "GAP_RECORDED_LOCAL_PLANNING_ONLY",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved AWS DynamoDB consumed capacity/throttle/hot-key/GSI load evidence and capacity-mode decision"
+    },
+    {
+      "id": "SD-10",
+      "area": "kafka_outbox_lag",
+      "requirement": "Kafka partitions, consumer scaling, outbox relay attempts/batch/timeout and consumer lag thresholds are confirmed with real broker metrics",
+      "local_evidence": "validate_topology_and_resilience.py static service outbox config check only",
+      "local_status": "GAP_RECORDED_LOCAL_STATIC_ONLY",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved Kafka/Confluent topic partition, consumer-group lag, outbox relay and replay/DLQ evidence"
+    },
+    {
+      "id": "SD-11",
+      "area": "timeouts_retries_circuit",
+      "requirement": "Bounded timeouts, retries with bounded exponential full jitter, idempotency keys and circuit breaker open/half-open/closed behavior are verified",
+      "local_evidence": "run_local_lab.py timeout_retry_recovery, downstream_timeout_bounded, circuit_open_and_recovery; source review of order-service linear backoff gap",
+      "local_status": "VERIFIED_LOCAL_PATTERN_WITH_SOURCE_GAP_RECORDED",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved fault-injection against deployed services showing timeout budgets, jittered retry metrics, circuit state and idempotent recovery"
+    },
+    {
+      "id": "SD-12",
+      "area": "bulkhead_backpressure",
+      "requirement": "Bulkhead bounds concurrent downstream calls and queue; excess load is shed quickly with explicit 503/Retry-After instead of unbounded queues",
+      "local_evidence": "run_local_lab.py bulkhead_saturation; validate_topology_and_resilience.py source gap review",
+      "local_status": "VERIFIED_LOCAL_PATTERN_WITH_SOURCE_GAP_RECORDED",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved overload test against deployed services showing bounded concurrency/queue, rejection rate and recovery"
+    },
+    {
+      "id": "SD-13",
+      "area": "graceful_shutdown_readiness",
+      "requirement": "During drain readiness returns 503 while liveness stays 200, new work is rejected and in-flight work completes before shutdown within deadline",
+      "local_evidence": "run_local_lab.py graceful_drain; validate_topology_and_resilience.py Spring graceful shutdown/probe config check",
+      "local_status": "VERIFIED_LOCAL_AND_STATIC",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved ECS deployment/scale-in drain test with ALB target deregistration delay, readiness and zero dropped in-flight requests"
+    },
+    {
+      "id": "SD-14",
+      "area": "canary_blue_green_rollback",
+      "requirement": "Canary/blue-green/rollback gate is defined: staged health verification, abort thresholds and ECS deployment circuit breaker rollback",
+      "local_evidence": "validate_topology_and_resilience.py ECS circuit-breaker check and documented approval-gated procedure; reference 56 release gate",
+      "local_status": "VERIFIED_STATIC_AND_DOCUMENTED",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved canary/blue-green deployment, failed revision rollback evidence, smoke status and release-gate report"
+    },
+    {
+      "id": "SD-15",
+      "area": "load_failure_evidence",
+      "requirement": "Real local loopback load/failure evidence is captured with statuses, timings, retry/circuit/bulkhead/drain decisions and no external calls",
+      "local_evidence": "run_local_lab.py --output <temp evidence.json>; validated in scripts/run-local-validation.sh stage 4",
+      "local_status": "VERIFIED_LOCAL_LOOPBACK",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved cloud load/failure evidence with real AWS metrics, dashboards, logs, traces, teardown and residual checks"
+    },
+    {
+      "id": "SD-16",
+      "area": "load_failure_evidence",
+      "requirement": "This lab runs after reference 46 runtime assumptions and before the reference 56 release/deployment gate; no cloud deployment is allowed until approval and evidence exist",
+      "local_evidence": "README/doc sequence and local validation; reference 46 static runtime contract and reference 56 release gate remain independent",
+      "local_status": "VERIFIED_SEQUENCING_ONLY",
+      "cloud_status": "NOT EXECUTED",
+      "cloud_proof_required": "approved runtime apply/verification followed by this lab's approved cloud checks and reference 56 PASS evidence before release"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "roles": {
+    "cert-order-readonly": {
+      "db_name": "cert-postgres",
+      "default_ttl": "5m",
+      "max_ttl": "15m",
+      "creation_statements": [
+        "CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';",
+        "GRANT CONNECT ON DATABASE cert_lab TO \"{{name}}\";",
+        "GRANT USAGE ON SCHEMA public TO \"{{name}}\";",
+        "GRANT SELECT ON TABLE cert_items TO \"{{name}}\";"
+      ],
+      "revocation_statements": [
+        "DROP OWNED BY \"{{name}}\";",
+        "DROP ROLE IF EXISTS \"{{name}}\";"
+      ]
+    },
+    "cert-payment-owner": {
+      "db_name": "cert-postgres",
+      "default_ttl": "5m",
+      "max_ttl": "15m",
+      "creation_statements": [
+        "CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';",
+        "GRANT CONNECT ON DATABASE cert_payment TO \"{{name}}\";",
+        "GRANT USAGE ON SCHEMA public TO \"{{name}}\";",
+        "GRANT SELECT, INSERT, UPDATE ON TABLE cert_payments TO \"{{name}}\";"
+      ],
+      "revocation_statements": [
+        "DROP OWNED BY \"{{name}}\";",
+        "DROP ROLE IF EXISTS \"{{name}}\";"
+      ]
+    }
+  },
+  "notes": "Placeholders are Vault template inputs resolved at runtime. No real password, username suffix or token is stored in this file."
+}

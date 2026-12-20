@@ -1,0 +1,117 @@
+{
+  "product": "boundary",
+  "title": "Boundary certification drills: controller/worker, targets, bounded sessions and Vault credential brokering",
+  "reference": "59",
+  "status": "NOT EXECUTED",
+  "local_only": true,
+  "time_box_minutes": 40,
+  "official_exam_version": "VERIFY_OFFICIAL_HASHICORP_SOURCE_BEFORE_STUDY",
+  "prerequisites": [
+    "Read reference 58 Boundary configs and 02_ARCHITECTURE/HASHICORP_ECOSYSTEM.md non-negotiable rules.",
+    "Verify official Boundary version/config semantics; Docker daemon running locally only with verified pinned Boundary image digest supplied through BOUNDARY_CERT_IMAGE and a loopback PostgreSQL controller database.",
+    "Runtime database URL and Vault token/credential references are supplied from shell/approved secret storage, never literals in repository files.",
+    "Boundary is advanced operator access only and never replaces OIDC/JWT application authentication; time-box and revoke sessions/leases during teardown."
+  ],
+  "domains": [
+    "controller and worker config, listeners and upstream connection",
+    "database URL and KMS/worker auth runtime references",
+    "target and credential library definition",
+    "Vault credential brokering through env references",
+    "session authorization with bounded maximum duration",
+    "session cancellation, token/lease revocation and audit evidence",
+    "explicit operator-access-only boundary separate from application auth"
+  ],
+  "steps": [
+    {
+      "id": "B1",
+      "goal": "Verify required runtime references exist without printing their values and review static controller/worker configs.",
+      "commands": [
+        "test -n \"${BOUNDARY_DATABASE_URL_REF:?runtime database reference required}\"",
+        "test -n \"${BOUNDARY_VAULT_TOKEN_REF:?runtime Vault reference required}\"",
+        "grep -nE 'env://|https://|purpose|session_max_seconds' boundary/controller.hcl boundary/worker.hcl boundary/targets.json"
+      ],
+      "expected": "Configs reference env:// runtime values and HTTPS Vault address; no literal database password, Vault token or private key appears; target session max is bounded to 300 seconds."
+    },
+    {
+      "id": "B2",
+      "goal": "Start isolated loopback controller/worker only in a later approved local drill and verify health.",
+      "commands": [
+        "export BOUNDARY_CERT_IMAGE=\"${BOUNDARY_CERT_IMAGE:?pin verified Boundary image digest before running}\"",
+        "docker run -d --name ecom-cert-boundary-db -p 127.0.0.1:15437:5432 \"${POSTGRES_CERT_IMAGE:?pin verified Postgres image digest}\"",
+        "docker run -d --name ecom-cert-boundary-controller -p 127.0.0.1:9210:9210 -e BOUNDARY_DATABASE_URL_REF=\"$BOUNDARY_DATABASE_URL_REF\" -e BOUNDARY_VAULT_TOKEN_REF=\"$BOUNDARY_VAULT_TOKEN_REF\" \"$BOUNDARY_CERT_IMAGE\" server -config=/etc/boundary.d/controller.hcl",
+        "boundary health"
+      ],
+      "expected": "Controller reaches healthy state only when runtime DB/Vault references and approved config are present; loopback-only listeners; no health/authorization claim if prerequisites are missing."
+    },
+    {
+      "id": "B3",
+      "goal": "Create a broker-backed target, authorize a bounded session and inspect audit/session state.",
+      "commands": [
+        "boundary targets create tcp -name cert-order-db-operator-target -default-port 2222 -scope-id \"$BOUNDARY_SCOPE_ID\"",
+        "boundary credential-libraries create vault-generic -name cert-order-readonly -vault-path database/creds/cert-order-readonly -credential-store-id \"$BOUNDARY_CREDENTIAL_STORE_ID\"",
+        "boundary targets add-host-sources -id \"$BOUNDARY_TARGET_ID\" -host-source 127.0.0.1",
+        "boundary targets authorize-session -id \"$BOUNDARY_TARGET_ID\"",
+        "boundary sessions read -id \"$BOUNDARY_SESSION_ID\"",
+        "boundary sessions cancel -id \"$BOUNDARY_SESSION_ID\""
+      ],
+      "expected": "Session is authorized only through Boundary/Vault brokering; credentials remain short-lived and are revoked when session is cancelled; operator access is not application login."
+    }
+  ],
+  "negative_drills": [
+    {
+      "id": "BN1",
+      "goal": "Missing runtime reference must fail closed rather than fall back to a literal secret.",
+      "commands": [
+        "env -u BOUNDARY_VAULT_TOKEN_REF boundary server -config=boundary/controller.hcl"
+      ],
+      "expected": "Startup/config validation fails; no embedded token fallback is used."
+    },
+    {
+      "id": "BN2",
+      "goal": "Cancelled session and revoked Vault lease cannot be reused.",
+      "commands": [
+        "boundary sessions read -id \"$BOUNDARY_SESSION_ID\"",
+        "vault lease revoke \"$BOUNDARY_VAULT_LEASE_ID\""
+      ],
+      "expected": "Cancelled session is no longer usable; revoked Vault lease cannot issue or reuse brokered credentials."
+    },
+    {
+      "id": "BN3",
+      "goal": "Unsafe operator-access/auth-boundary mutations are rejected by repository validation.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-policy-mutations"
+      ],
+      "expected": "Validator fails for literal Vault token, non-HTTPS Vault address, unbounded session max, missing env references, or claim that Boundary replaces OIDC/JWT authentication."
+    }
+  ],
+  "revocation_and_teardown": [
+    {
+      "step": "Cancel sessions, revoke brokered leases/tokens, remove local containers and temporary files.",
+      "commands": [
+        "boundary sessions cancel -id \"$BOUNDARY_SESSION_ID\" || true",
+        "docker rm -f ecom-cert-boundary-controller ecom-cert-boundary-worker ecom-cert-boundary-db",
+        "rm -f /tmp/ecom-cert-boundary-*",
+        "unset BOUNDARY_DATABASE_URL_REF BOUNDARY_VAULT_TOKEN_REF BOUNDARY_CERT_IMAGE POSTGRES_CERT_IMAGE"
+      ],
+      "expected": "No Boundary controller/worker/database container, active session, brokered lease or runtime variable remains."
+    }
+  ],
+  "residual_checks": [
+    "docker ps -a --filter name=ecom-cert-boundary returns no containers.",
+    "No listener remains on 127.0.0.1:9210, 127.0.0.1:9212 or 127.0.0.1:15437.",
+    "Vault leases/tokens related to Boundary brokering are revoked; no database volume or secret file remains.",
+    "Application OIDC/JWT configuration is unchanged; Boundary never sits on the customer request path.",
+    "No cloud resource or cloud cost was created by this local offline slice; Boundary controller/worker/database containers and brokered Vault leases are removed."
+  ],
+  "ui_cli_navigation": [
+    "CLI: boundary health -> boundary scopes list -> boundary targets list -> boundary targets authorize-session -> boundary sessions read -> boundary sessions cancel -> boundary roles list.",
+    "UI (loopback admin listener only): Targets -> cert-order-db-operator-target -> Authorize Session -> Sessions -> session details -> Cancel; Credential Stores -> Vault store -> credential library; Auth Methods/Roles review; Scopes review.",
+    "Vault linkage: confirm brokered credentials come from database/creds/cert-order-readonly and verify lease revocation in the Vault lab; never paste brokered credentials into notes."
+  ],
+  "honest_limits": [
+    "Candidate Boundary controller/worker configs and CLI flags must be verified against official Boundary version documentation before an approved local drill; no Boundary binary, database, KMS root key, worker auth, session or Vault brokering was executed.",
+    "Loopback TLS is disabled only for the isolated local teaching exception; production-style TLS/KMS/worker auth is not proven and remains approval-gated.",
+    "No cloud Boundary deployment is created or verified; reference 58 Terraform module boundary is existing local artifact only and is not applied.",
+    "Local/offline command plan only; all Docker, product-binary, Packer build/scan, product-runtime and cloud actions are NOT EXECUTED."
+  ]
+}

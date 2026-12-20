@@ -1,0 +1,108 @@
+{
+  "product": "packer",
+  "title": "Packer certification drills: HCL2 template, pinned plugin, immutable AMI contract, manifest, tags and scan gate",
+  "reference": "59",
+  "status": "NOT EXECUTED",
+  "local_only": true,
+  "time_box_minutes": 30,
+  "official_exam_version": "VERIFY_OFFICIAL_HASHICORP_SOURCE_BEFORE_STUDY",
+  "prerequisites": [
+    "Read reference 58 Packer template/installer and 02_ARCHITECTURE/HASHICORP_ECOSYSTEM.md non-negotiable rules.",
+    "Verify official Packer version/plugin compatibility, base AMI/checksum, archive SHA-256 values and scan policy from official sources before any approved build.",
+    "For any later build: disposable approved AWS account/build subnet/SG/KMS key/builder profile, isolated backend/tfvars outside Git, time-box, budget and teardown owner; no production/shared resources.",
+    "Packer is never used for ECS Fargate container images; Fargate images remain registry container builds."
+  ],
+  "domains": [
+    "HCL2 template structure and required_plugins with exact pinned amazon plugin",
+    "source block, variables, locals, validation blocks and template inspection",
+    "provisioner checksum verification for official HashiCorp archives",
+    "immutable AMI naming, KMS/encrypted boot, IMDSv2, no public IP and required tags",
+    "manifest post-processor and image scan PASS contract",
+    "rejecting non-EC2/Fargate targets and failed scans in Terraform module integration"
+  ],
+  "steps": [
+    {
+      "id": "P1",
+      "goal": "Inspect and format-check the Packer template without downloading plugins or building an image.",
+      "commands": [
+        "packer version",
+        "packer inspect packer/",
+        "packer fmt -check packer/"
+      ],
+      "expected": "Inspect lists amazon-ebs builder and all required variables; fmt check passes; no plugin download or cloud call is made by these static commands."
+    },
+    {
+      "id": "P2",
+      "goal": "Validate the template with an approved out-of-Git variable file and verify immutable hardening inputs.",
+      "commands": [
+        "packer validate -var-file=\"$APPROVED_PACKER_VAR_FILE\" packer/",
+        "grep -E 'associate_public_ip_address|encrypt_boot|http_tokens|kms_key_id|version = \"= 1.8.4\"' packer/cert-ami.pkr.hcl"
+      ],
+      "expected": "Validation succeeds only with approved source AMI, base checksum, three archive SHA-256 checksums, KMS key, private subnet, SG, builder profile and unique immutable AMI prefix."
+    },
+    {
+      "id": "P3",
+      "goal": "Review the documented build/inspect/scan workflow; do not execute without separate approval.",
+      "commands": [
+        "python3 scripts/plan_drills.py --product packer"
+      ],
+      "expected": "Planner prints the local/offline steps and clearly marks build/AMI/scan/cloud actions NOT EXECUTED."
+    }
+  ],
+  "negative_drills": [
+    {
+      "id": "PN1",
+      "goal": "Reject unpinned plugin, missing checksum, public IP, optional IMDSv2, unencrypted boot or latest-tag mutations.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-policy-mutations"
+      ],
+      "expected": "Validator fails for plugin version range instead of exact pin, missing SHA-256 variable, public IP, IMDSv2 optional, encrypt_boot false, or :latest naming."
+    },
+    {
+      "id": "PN2",
+      "goal": "Confirm Fargate image builds and failed scan results are rejected by Terraform module contract.",
+      "commands": [
+        "python3 scripts/validate_certification_lab.py --check-terraform-integration"
+      ],
+      "expected": "Integration contract confirms hashicorp-packer module rejects non-EC2 target_workload, failed scan_result, source/build AMI equality and wildcard IAM actions."
+    },
+    {
+      "id": "PN3",
+      "goal": "Confirm archive checksum mismatch aborts installer before installing a binary.",
+      "commands": [
+        "bash -n packer/install-cert-components.sh",
+        "grep -n 'sha256sum --check --status' packer/install-cert-components.sh"
+      ],
+      "expected": "Installer requires exact 64-hex SHA-256 per archive and aborts on mismatch; no credentials or runtime config values are embedded."
+    }
+  ],
+  "revocation_and_teardown": [
+    {
+      "step": "Local static drill cleanup; for any later approved build destroy builder resources, deregister AMI, delete snapshots and residual-check.",
+      "commands": [
+        "rm -rf /tmp/ecom-cert-packer-*",
+        "unset APPROVED_PACKER_VAR_FILE",
+        "python3 scripts/scan_project.py"
+      ],
+      "expected": "No plugin cache, manifest, var file or build artifact remains in repository; later cloud build teardown follows approval and residual procedure in doc 59."
+    }
+  ],
+  "residual_checks": [
+    "No .terraform, packer cache, packer-manifest.json, var file, private key or credential exists in repository paths.",
+    "No AMI, snapshot, EC2 builder instance, security group, IAM role/profile, KMS key or cloud cost is created by this local slice.",
+    "Any later approved build requires independent residual audit of AMIs, snapshots, volumes, instances and IAM artifacts.",
+    "docker ps -a --filter name=ecom-cert- returns no local certification container; no Packer builder container, plugin cache, manifest or temporary build directory remains.",
+    "No cloud resource or cloud cost is created by this local offline slice; no AMI, snapshot, EC2 builder instance, security group, IAM role/profile or KMS key exists."
+  ],
+  "ui_cli_navigation": [
+    "CLI: packer version -> packer inspect packer/ -> packer fmt -check packer/ -> packer validate -var-file=... packer/ -> (approval-gated build only) packer build -var-file=... packer/.",
+    "Packer CLI output review: Builder amazon-ebs -> provisioner shell hardening -> checksum installer -> manifest post-processor -> scan gate PASS before Terraform image_id/scan_result inputs are accepted.",
+    "HCP Packer registry is not required and not used or verified in this local path; no cloud registry/account claim."
+  ],
+  "honest_limits": [
+    "Only static template/installer inspection and local validation helpers are planned here; no packer init/validate/build, plugin download, archive download, checksum verification against real archives, AMI creation, scan or cloud call was executed.",
+    "Candidate Packer/plugin/product versions and checksums must be verified from official sources in an approved lab before build.",
+    "No parity, PQC, managed registry or zero-cost claim is made; ECS Fargate remains primary and Packer is EC2 AMI only.",
+    "Local/offline command plan only; all Docker, product-binary, Packer build/scan, product-runtime and cloud actions are NOT EXECUTED."
+  ]
+}
