@@ -1,0 +1,262 @@
+{
+  "contractVersion": 1,
+  "reference": "62",
+  "title": "Confluent Cloud Topics, Schemas, ACLs and Private Network Lab",
+  "status": "LOCAL_OFFLINE_PACKAGE_VALIDATED_CLOUD_NOT_EXECUTED",
+  "scope": "Approval-gated Confluent Cloud hands-on lab package prepared from repository contracts and reference 61 rather than executed against Confluent Cloud. The package provides pinned Terraform templates for an environment, Kafka cluster, eleven catalog topics (seven primary Confluent Cloud lab topics plus four catalog extension/DLQ topics), twenty-one Schema Registry subjects with BACKWARD_TRANSITIVE subject configs, nine least-privilege service accounts with explicit Kafka ACL rows, conditional PrivateLink/peering networking, secret-manager boundaries, teardown order, residual checks, deterministic offline validators, CLI/Console plans and an honest gap register. Every Confluent Cloud/CLI/Console, Terraform init/validate/plan/apply/destroy and cloud cost action remains NOT EXECUTED.",
+  "cloudActions": "NOT EXECUTED",
+  "localValidationOnly": true,
+  "provider": {
+    "source": "confluentinc/confluent",
+    "pinnedVersion": "2.97.0",
+    "registryMetadataCheckedOn": "2026-12-20",
+    "registryMetadataSource": "https://registry.terraform.io/v1/providers/confluentinc/confluent/versions",
+    "initExecuted": false,
+    "validateExecuted": false,
+    "planExecuted": false,
+    "applyExecuted": false,
+    "destroyExecuted": false,
+    "note": "Version is pinned from public Terraform Registry metadata observed on 2026-12-20. Provider download, terraform init, validate, plan, apply and destroy are NOT EXECUTED in this offline package; confirm provider/version compatibility and tier/region constraints during the approved lab."
+  },
+  "sequencing": {
+    "follows": ["19", "20", "21", "22", "23", "24", "25", "26", "27", "37", "43", "46", "49", "52", "61"],
+    "requiresApprovalBeforeAnyCloudOrPaidAction": true,
+    "certificationDrillsReference": "63",
+    "boundaries": {
+      "ecsFargatePrimary": true,
+      "vaultReference": "43",
+      "vaultRole": "only secret manager",
+      "consulRole": "non-secret only",
+      "boundaryRole": "operator access only",
+      "nomadRole": "comparison-only",
+      "packerRole": "EC2 AMIs only, never Fargate images"
+    }
+  },
+  "approvalGate": {
+    "requiredFields": [
+      "approvalReference",
+      "approvedBy",
+      "accountOrOrganization",
+      "cloudProvider",
+      "region",
+      "clusterTier",
+      "budgetCap",
+      "budgetCurrency",
+      "budgetOwner",
+      "timeBoxHours",
+      "stopConditions",
+      "teardownOwner",
+      "billingLagAcknowledged",
+      "officialDocsVerifiedOn",
+      "privateNetworkDecision",
+      "operatorReplayDecision"
+    ],
+    "mustBeExplicit": [
+      "no cloud apply before written approval",
+      "no Confluent Cloud credential in repository, tfvars, plan or state",
+      "no production data, production customer records or live PII",
+      "no paid connector, Flink, ksqlDB or paid lab without separate budget line",
+      "teardown order and residual owner named before apply",
+      "billing can lag teardown; zero cost never claimed"
+    ],
+    "status": "NOT EXECUTED"
+  },
+  "tierVerification": [
+    {
+      "tier": "Basic",
+      "featuresToVerify": [
+        "topic partitions and retention/cleanup settings allowed by tier",
+        "Schema Registry availability and subject quota/compatibility",
+        "service account and ACL support",
+        "private networking availability",
+        "connector availability and billing"
+      ],
+      "officialDocsVerified": false,
+      "regionAvailabilityVerified": false,
+      "pricingVerified": false,
+      "status": "NOT EXECUTED"
+    },
+    {
+      "tier": "Standard",
+      "featuresToVerify": [
+        "topic partitions and retention/cleanup settings allowed by tier",
+        "Schema Registry availability and subject quota/compatibility",
+        "service account and ACL support",
+        "private networking availability",
+        "connector availability and billing"
+      ],
+      "officialDocsVerified": false,
+      "regionAvailabilityVerified": false,
+      "pricingVerified": false,
+      "status": "NOT EXECUTED"
+    },
+    {
+      "tier": "Dedicated",
+      "featuresToVerify": [
+        "CKU sizing and topic limits",
+        "topic configs including min.insync.replicas and schema validation options",
+        "Schema Registry availability and subject quota/compatibility",
+        "service account and ACL/RBAC support",
+        "PrivateLink/peering region and availability-zone support",
+        "connector availability and billing"
+      ],
+      "officialDocsVerified": false,
+      "regionAvailabilityVerified": false,
+      "pricingVerified": false,
+      "status": "NOT EXECUTED"
+    },
+    {
+      "tier": "Enterprise",
+      "featuresToVerify": [
+        "enterprise cluster feature availability",
+        "topic configs and schema validation options",
+        "Schema Registry availability and subject quota/compatibility",
+        "service account and ACL/RBAC support",
+        "PrivateLink/peering/transit gateway region support",
+        "connector availability and billing"
+      ],
+      "officialDocsVerified": false,
+      "regionAvailabilityVerified": false,
+      "pricingVerified": false,
+      "status": "NOT EXECUTED"
+    }
+  ],
+  "officialDocsVerification": {
+    "status": "NOT EXECUTED",
+    "rule": "Before any approval, verify current official Confluent Cloud docs for cluster tiers, topic config support, Schema Registry compatibility packages/quotas, service-account/ACL/RBAC behavior, private networking region/tier support, connector pricing and billing lag. Store only URL/date/operator initials in an approved evidence record; do not store credentials, account identifiers or price quotes in this repository.",
+    "checkedOn": null,
+    "priceQuotesStored": false,
+    "slaClaimed": false,
+    "featureParityClaimed": false,
+    "zoneAvailabilityClaimed": false,
+    "customers": [
+      "Confluent Cloud cluster tiers and managed replication/availability",
+      "Confluent Cloud topic configuration support by tier",
+      "Schema Registry compatibility and subject limits by Stream Governance package",
+      "Kafka ACL and RBAC behavior for service accounts",
+      "PrivateLink, VPC/VNet peering and DNS prerequisites by cloud/region/tier",
+      "Connector availability and separate billing",
+      "Billing lag and residual-cost handling after teardown"
+    ]
+  },
+  "secretBoundary": {
+    "vaultReference": "43",
+    "secretManager": "HashiCorp Vault reference 43 only; no credentials committed or emitted",
+    "runtimeInjection": "Approved operator injects short-lived cloud/control-plane credentials from Vault or approved secret manager into process environment after approval; never writes them to tfvars, repository files, plans, logs or committed state.",
+    "forbiddenInRepository": [
+      "cloud API keys or secrets",
+      "Kafka key/secret pairs",
+      "Schema Registry key/secret pairs",
+      "private keys or service-account JSON",
+      "tfvars, tfstate, tfplan, backend.hcl",
+      "shell history with credentials",
+      "Connector secrets or SASL credentials"
+    ],
+    "terraformProviderCredentialSource": "environment variables populated by Vault/approved secret injection at approved apply time only",
+    "statePolicy": "No state is created or stored by this package. An approved apply must use a separately approved encrypted remote backend with least privilege, no local state, sensitive values protected and keys rotated/revoked after teardown. Reference 52 lifecycle/teardown and residual rules apply.",
+    "outputsContainSecrets": false
+  },
+  "privateNetwork": {
+    "defaultMode": "disabled",
+    "modes": ["disabled", "privatelink", "peering"],
+    "requiresExplicitApproval": true,
+    "requiresVerifiedTierAndRegion": true,
+    "requiresDnsDecision": true,
+    "status": "NOT EXECUTED",
+    "notes": [
+      "Private networking is not assumed available on every tier or region; verify official docs and provider schema during approval.",
+      "Templates are conditional and produce no cloud resources unless private networking is explicitly enabled.",
+      "DNS/private endpoint verification and client connectivity are approval-gated and NOT EXECUTED.",
+      "Fallback to public networking must be a new explicit approval decision, never a silent default.",
+      "VPC/VNet peering CIDRs must not overlap; customer-side route table/firewall changes require separate cloud approval."
+    ]
+  },
+  "connectors": {
+    "optional": true,
+    "enabledByDefault": false,
+    "status": "NOT EXECUTED",
+    "note": "No connector is created or billed by default. Any connector requires separate approval, official pricing/limits verification, connector-specific credentials in Vault, and inclusion in teardown cost/residual sign-off."
+  },
+  "teardownOrder": [
+    "connectors-optional",
+    "kafka-topics",
+    "schema-subjects",
+    "kafka-acls",
+    "service-accounts",
+    "network-dns-attachments",
+    "kafka-cluster",
+    "environment",
+    "residual-check"
+  ],
+  "residualChecklist": [
+    "approved cloud/CLI inventory of environments, clusters, topics, subjects, service accounts, ACLs, API keys, networks, attachments/peerings and DNS records shows no lab resources",
+    "any intentionally retained resource has recorded owner, expiry and cost approval",
+    "API keys and service accounts used by the lab are revoked/deleted and Vault leases/credentials rotated",
+    "connector and other optional paid resources are absent or explicitly approved/retained",
+    "billing/usage review is scheduled because billing lag can hide charges after teardown; zero cost never claimed",
+    "local temp evidence contains no credentials, state, plan, tfvars, broker data or customer data",
+    "reference 52 lifecycle/teardown/residual rules and reference 61 local/loopback evidence remain preserved"
+  ],
+  "recordedGaps": [
+    {
+      "id": "GAP-CONFLUENT-CLOUD-EXECUTION",
+      "status": "NOT EXECUTED",
+      "finding": "No Confluent Cloud environment, cluster, topic, schema subject, service account, ACL, network, connector or API call was executed; package is local/offline only.",
+      "impact": "Cloud provisioning, tier behavior, latency, quotas, real ACL enforcement and real cost are unverified."
+    },
+    {
+      "id": "GAP-OFFICIAL-DOCS-TIER-PRICE-VERIFY",
+      "status": "NOT EXECUTED",
+      "finding": "Official Confluent Cloud tier/feature/region/pricing verification was not executed in this offline package and no price quotes are stored.",
+      "impact": "Tier choice, feature availability and budget require approval-time official verification."
+    },
+    {
+      "id": "GAP-PROVIDER-INIT-VALIDATE",
+      "status": "NOT EXECUTED",
+      "finding": "Terraform provider 2.97.0 was pinned from registry metadata and templates were formatted/static-audited, but terraform init/validate/plan were not executed because provider download and cloud credentials are absent.",
+      "impact": "Schema/argument compatibility with the pinned provider and selected cluster tier must be confirmed at approval time."
+    },
+    {
+      "id": "GAP-PRIVATENET-VERIFY",
+      "status": "NOT EXECUTED",
+      "finding": "PrivateLink/peering/DNS templates are conditional and not applied; tier/region/zone support, IP overlap, routes, endpoint service/alias and DNS resolution were not verified.",
+      "impact": "Private connectivity must be verified against official docs and cloud networking approvals before enabling."
+    },
+    {
+      "id": "GAP-RBAC-SCHEMA-VERIFY",
+      "status": "NOT EXECUTED",
+      "finding": "Terraform models Kafka ACL rows for runtime services; Schema Registry RBAC/API-key permissions and exact provider support are documented but not applied or verified.",
+      "impact": "Schema Registry permissions and least-privilege checks must be validated in the approved cloud lab."
+    },
+    {
+      "id": "GAP-AUTOCREATE-CONTROL",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "The repository does not contain an approved cluster-level Terraform setting that disables Kafka auto-topic creation for Confluent Cloud; topics are explicitly enumerated and verified by static checks, but broker-side auto-create remains subject to approval-time cluster configuration.",
+      "impact": "Operator must verify/disable auto-create for approved clusters before producing; do not rely on implicit topic creation."
+    },
+    {
+      "id": "GAP-CONNECTOR-OPTIONAL",
+      "status": "NOT EXECUTED",
+      "finding": "No connector is created by default; connector tier availability, credentials, separate billing and teardown were not verified.",
+      "impact": "Connectors remain optional and require separate approval and cost sign-off."
+    },
+    {
+      "id": "GAP-KEY-ROTATION-OWNERSHIP",
+      "status": "NOT EXECUTED",
+      "finding": "Service-account API keys are intentionally not created by Terraform; out-of-band creation in Vault/secret manager, rotation and revocation are approval-time operator duties.",
+      "impact": "Approved lab must follow Vault 43 secret handling and revoke keys at teardown; templates contain no keys."
+    },
+    {
+      "id": "GAP-BILLING-LAG-COST",
+      "status": "NOT EXECUTED",
+      "finding": "No billing/usage API was called; Confluent Cloud charges, connector charges, private networking charges and billing lag after teardown are unverified.",
+      "impact": "Residual cost review must be scheduled after teardown; zero cost is never claimed."
+    },
+    {
+      "id": "GAP-OPERATOR-REPLAY-POLICY",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "DLQ operator replay is not granted to runtime service accounts or an always-on operator service account; approved time-boxed operator replay/ACL workflow must be defined before any cloud DLQ replay.",
+      "impact": "Replay remains approval-gated and must not be simulated by wildcard permissions."
+    }
+  ]
+}

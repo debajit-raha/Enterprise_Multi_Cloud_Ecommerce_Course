@@ -1,0 +1,471 @@
+{
+  "catalogVersion": 1,
+  "reference": "63",
+  "title": "Confluent/Kafka Certification Hands-On Data Streaming Drills and Troubleshooting",
+  "studyDate": "2026-12-21",
+  "status": "LOCAL_SIMULATOR_DRILLS_READY_OFFICIAL_GUIDE_AND_CLOUD_NOT_EXECUTED",
+  "cloudActions": "NOT EXECUTED",
+  "localSimulatorOnly": true,
+  "honesty": {
+    "officialGuideVerification": "NOT EXECUTED",
+    "officialGuideVerifiedOn": null,
+    "officialGuideVerifiedBy": null,
+    "officialGuideNote": "The learner or operator must fetch the current official Confluent/Kafka certification guides on the study date, record guide title/revision/URL/date/initials in an approved evidence file and re-check every domain, eligibility rule, duration, format and policy before booking. This catalog stores no exam version, blueprint weight, question bank, passing score, price quote or guarantee.",
+    "examVersionsClaimed": [],
+    "questionBankIncluded": false,
+    "blueprintWeightsClaimed": false,
+    "passGuarantee": false,
+    "priceQuotesStored": false,
+    "slaClaimed": false,
+    "vendorBenchmarksClaimed": false,
+    "featureParityClaimed": false,
+    "zeroCostClaimed": false
+  },
+  "tracksToVerify": [
+    {
+      "id": "confluent-kafka-developer",
+      "displayName": "Confluent certified developer track (verify current official name and version)",
+      "officialGuideLookup": "Fetch the current official Confluent certification page and developer exam guide on the study date; record guide title, revision, URL, date and operator initials outside secrets.",
+      "verified": false,
+      "examVersionClaimed": null,
+      "blueprintWeightsClaimed": false,
+      "questionBankIncluded": false,
+      "passGuarantee": false,
+      "passingScoreClaimed": null,
+      "priceClaimed": null,
+      "slaClaimed": false
+    },
+    {
+      "id": "confluent-kafka-administrator",
+      "displayName": "Confluent certified administrator track (verify current official name and version)",
+      "officialGuideLookup": "Fetch the current official Confluent certification page and administrator exam guide on the study date; record guide title, revision, URL, date and operator initials outside secrets.",
+      "verified": false,
+      "examVersionClaimed": null,
+      "blueprintWeightsClaimed": false,
+      "questionBankIncluded": false,
+      "passGuarantee": false,
+      "passingScoreClaimed": null,
+      "priceClaimed": null,
+      "slaClaimed": false
+    }
+  ],
+  "studyAllocationNote": "localStudyPercent is a local study-time allocation for this hands-on lab, not an official exam blueprint weight. Verify current official domains and weights on the study date.",
+  "drills": [
+    {
+      "id": "DRILL-01",
+      "title": "Topic creation, partitions, retention and cleanup configuration",
+      "domain": "Topics and cluster configuration",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Create and validate all eleven repository catalog topics with partitions, retention, cleanup and key ownership, and reject invalid configuration.",
+      "handsOnSteps": [
+        "Load reference 61 topic catalog read-only and validate local and production-proposal topic configs.",
+        "Confirm 8 event topics and 3 DLQ topics, 66 total partitions, positive retention and delete cleanup for every topic.",
+        "Submit invalid min.insync.replicas, replication factor, retention and event-compaction cases to the validator and confirm rejection.",
+        "Run drill DRILL-01 and record the eight redacted check results in the evidence template."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-01",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "catalog topic count and partition sum",
+        "invalid configuration rejection messages",
+        "cleanup policy and retention confirmation"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-02",
+      "title": "Replication factor, ISR, min.insync.replicas and broker loss",
+      "domain": "Availability and durability",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Reason about RF3 and min.insync.replicas=2 under one and two broker losses for acks=0, 1 and all.",
+      "handsOnSteps": [
+        "Start from the RF3/minISR2 production proposal and simulate all brokers alive.",
+        "Lose one broker and confirm acks=all still accepts when two replicas remain in ISR.",
+        "Lose two brokers and confirm acks=all rejects while acks=1/0 show weaker durability.",
+        "Compare with minISR3 and record why acks=all plus minISR2 bounds durability versus availability."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-02",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "RF3/minISR2 broker-loss matrix",
+        "acks=all rejection detail when ISR is below minISR",
+        "unclean leader election policy confirmation"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-03",
+      "title": "Producer acks, retries, idempotence and ordering",
+      "domain": "Producers and delivery semantics",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Show how idempotent producer sequence tracking removes retry duplicates while non-idempotent retries duplicate records.",
+      "handsOnSteps": [
+        "Validate idempotence requires acks=all, transactional.id implies idempotence and max.in.flight<=5 for ordering.",
+        "Send three records, retry two with the same sequence numbers and confirm idempotent duplicates are acknowledged without new offsets.",
+        "Send the retry against a non-idempotent path and observe duplicate appends.",
+        "Send a sequence gap and observe the out-of-order error; state that application idempotency is still required."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-03",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "producer settings validation result",
+        "appended offset count versus duplicate acknowledgements",
+        "out-of-order sequence error"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-04",
+      "title": "Kafka transactions, commit/abort and read_committed isolation",
+      "domain": "Producers and exactly-once boundaries",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 7,
+      "localObjective": "Distinguish broker log contents from isolation-level visibility and explain commit versus abort visibility.",
+      "handsOnSteps": [
+        "Validate transactional settings require transactional.id, idempotence and acks=all.",
+        "Write one committed and one aborted transaction; inspect all physical records.",
+        "Compare read_committed visibility with read_uncommitted visibility.",
+        "Commit a retry of the aborted business keys and confirm only committed data is visible."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-04",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "transactional settings validation",
+        "committed versus aborted record counts",
+        "read_committed and read_uncommitted visible counts"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-05",
+      "title": "Consumer groups, offset commits, lag and reset planning",
+      "domain": "Consumers and offset management",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Compute committed offsets and lag, then plan earliest/latest resets without executing them.",
+      "handsOnSteps": [
+        "Produce 40 keyed records to 12 partitions and assign them across three consumers.",
+        "Confirm same-key partition affinity and per-key order.",
+        "Commit 24 of 40 records, compute lag 16, then catch up and compute lag 0.",
+        "Plan earliest and latest offset resets and confirm every plan reports executed=false."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-05",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "partition assignment sizes",
+        "committed offsets and lag before/after catch-up",
+        "earliest/latest reset plan with executed=false"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-06",
+      "title": "Consumer rebalance and range assignment transitions",
+      "domain": "Consumers and rebalance behaviour",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 7,
+      "localObjective": "Compare balanced range assignment across 2-5 members and count moved partitions for eager versus cooperative rebalance.",
+      "handsOnSteps": [
+        "Assign 12 partitions to 2, 3, 4 and 5 members and verify complete balanced coverage.",
+        "Add a fifth member and compare eager revocation with cooperative revocation of only moved partitions.",
+        "Count unchanged owners and moved partitions during the transition.",
+        "Record why static membership, session timeouts and cooperative assignment affect rebalance impact."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-06",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "assignment sizes for 2-5 members",
+        "moved partition count cooperative versus eager",
+        "unchanged owner count and balance verification"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-07",
+      "title": "Poison messages, retry, DLQ headers and approved replay",
+      "domain": "Error handling and DLQ operations",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Quarantine poison records after bounded retries with lineage headers, commit source progress and replay only one fixed record with dedupe.",
+      "handsOnSteps": [
+        "Process 12 records including two poison messages with three bounded attempts each.",
+        "Write two DLQ records with dlq-error, source topic, partition, offset and attempts headers.",
+        "Commit source progress after DLQ acknowledgement and confirm lag 0.",
+        "Replay one fixed record twice: first replay is ingested, second duplicate is deduped; leave one DLQ pending and gate replay on separate approval."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-07",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "retry counts and DLQ header list",
+        "source committed offsets and lag",
+        "replay dedupe counts and remaining DLQ count"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-08",
+      "title": "Retention, log compaction and tombstones",
+      "domain": "Storage and retention semantics",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Differentiate delete retention from compaction and show tombstone behavior inside and after delete.retention.ms.",
+      "handsOnSteps": [
+        "Apply time retention to records older and newer than the retention cutoff.",
+        "Compact twenty updates across five keys to the latest value per key.",
+        "Observe a recent tombstone retained during delete-retention grace and an expired tombstone removing the key entirely.",
+        "Confirm every repository event topic stays delete-cleanup and compaction is never treated as immediate or a substitute for an event log."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-08",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "retained versus expired record counts",
+        "compacted keys and tombstone counts",
+        "repository cleanup policy confirmation"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-09",
+      "title": "Schema Registry compatibility, evolution and subject strategy",
+      "domain": "Schemas and data contracts",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Evaluate the 21 repository subjects under BACKWARD_TRANSITIVE, test 8 evolution cases and compare subject naming strategies.",
+      "handsOnSteps": [
+        "Load contracts/subjects.json and all 21 event schemas read-only and confirm composite subject names.",
+        "Run 3 compatible and 5 breaking evolution cases against the in-memory BACKWARD_TRANSITIVE registry.",
+        "Confirm a rejected breaking change does not advance the subject version.",
+        "Compare TopicNameStrategy, RecordNameStrategy and TopicRecordNameStrategy counts for the repository topics."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-09",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "subject and schema counts by topic",
+        "compatible/breaking case counts and rejection reasons",
+        "subject naming strategy comparison"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-10",
+      "title": "ACL least privilege, SASL/TLS settings and private-network gate",
+      "domain": "Security and networking concepts",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Simulate explicit allow ACLs from the reference 62 identity plan and reject insecure SASL/TLS or incomplete private-network decisions.",
+      "handsOnSteps": [
+        "Evaluate owned produce/consume actions and cross-service denials against 63 explicit ALLOW ACL rows.",
+        "Confirm no wildcard topic ACL, ALL operation, standing operator replay principal or Terraform-created API key.",
+        "Validate SASL_SSL with SCRAM-SHA-512 and TLS hostname verification while rejecting PLAINTEXT, SASL_PLAINTEXT and disabled hostname verification.",
+        "Keep private networking disabled by default and reject PrivateLink/peering without verified tier/region, DNS decision and reference 62 cloud approval."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-10",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "identity counts and ACL aggregate flags",
+        "allow/deny simulation results",
+        "SASL/TLS validation and private-network gate decision"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-11",
+      "title": "Connect, ksqlDB and Flink comparison boundaries",
+      "domain": "Ecosystem scope and certification judgement",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 6,
+      "localObjective": "Choose between Kafka clients, Connect, ksqlDB and Flink for a scenario while stating what this lab does not execute or claim.",
+      "handsOnSteps": [
+        "Review the eight ecosystem boundary rows and identify the problem each component solves.",
+        "State the certification trap for each boundary and the features not executed here.",
+        "Confirm connectors stay optional/disabled by default and no parity, pricing or SLA claim is made.",
+        "Answer the four decision prompts in the reference document and cite the gap IDs for anything unverified."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-11",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "eight component boundaries reviewed",
+        "non-equivalence warnings recorded",
+        "connector default-disabled confirmation"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-12",
+      "title": "Lag, replay and reconciliation troubleshooting",
+      "domain": "Operations troubleshooting",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 8,
+      "localObjective": "Diagnose lag growth from an outage and poison retry loop, then reconcile produced versus applied plus DLQ counts.",
+      "handsOnSteps": [
+        "Produce 120 events, consume and commit 80, then measure lag 40.",
+        "Encounter one poison record, retry three times, DLQ it and commit the partition to reach lag 0.",
+        "Reconcile produced 120 with applied 119 plus DLQ 1 and zero missing events.",
+        "Replay all events with dedupe: 119 duplicates are ignored, sink uniqueness holds and poison remains quarantined."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-12",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "lag before/after poison handling",
+        "produced/applied/DLQ reconciliation",
+        "replay duplicate suppression result"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-13",
+      "title": "Capacity, storage and cost reasoning with billing-lag honesty",
+      "domain": "Capacity and cost troubleshooting",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 4,
+      "localObjective": "Calculate event rate and replicated storage from explicit assumptions without claiming vendor benchmarks, price quotes, SLAs or zero cost.",
+      "handsOnSteps": [
+        "Compute average and peak event rates from 100000 events/day and an assumed 10x peak.",
+        "Compute raw and replicated daily bytes for 600-byte records with RF3, then 14-day storage.",
+        "Translate peak rate to consumer count under a teaching throughput assumption and mark all inputs as assumptions.",
+        "Record that no price quote, capacity certification, SLA or billing API result exists and billing can lag teardown."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-13",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "assumption list and formulas",
+        "event-rate and storage arithmetic",
+        "cost/price quote absence and billing-lag acknowledgement"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    },
+    {
+      "id": "DRILL-14",
+      "title": "CLI/Console navigation, redacted evidence and teardown/residual checks",
+      "domain": "Operations, evidence and teardown",
+      "mode": "LOCAL_SIMULATOR",
+      "localStudyPercent": 4,
+      "localObjective": "Produce plan-only local and cloud command templates, a 12-stage Console path, a redacted evidence template and an ordered teardown/residual review.",
+      "handsOnSteps": [
+        "Generate 14 local runnable commands, 14 optional local-broker command templates and 14 approved-cloud templates with REPLACE_WITH_* tokens.",
+        "Confirm every cloud command is NOT EXECUTED and requires reference 62 written approval and real cloud evidence.",
+        "Inspect the 14 redacted evidence entries and confirm no forbidden secret/state fields.",
+        "Verify the 11-step teardown order preserves the reference 62 sequence, adds consumer-group cleanup, removes local temp evidence and schedules billing review."
+      ],
+      "localCommand": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_certification_drills.py --drill DRILL-14",
+      "expectedChecks": 8,
+      "evidenceFields": [
+        "local/cloud command counts and NOT EXECUTED status",
+        "Console path and verification-date note",
+        "teardown order and residual checklist"
+      ],
+      "cloudLabRequiresReference62Approval": true,
+      "cloudStatus": "NOT EXECUTED",
+      "status": "RUNS_LOCALLY_OFFLINE"
+    }
+  ],
+  "recordedGaps": [
+    {
+      "id": "GAP-OFFICIAL-GUIDE-VERIFY",
+      "status": "NOT EXECUTED",
+      "finding": "Current official Confluent/Kafka certification guides were not fetched or verified on the study date and no guide revision is recorded.",
+      "impact": "Exam names, domains, eligibility, duration, format, policies and registration details must be verified from official sources before booking or planning."
+    },
+    {
+      "id": "GAP-EXAM-VERSION-BLUEPRINT",
+      "status": "NOT EXECUTED",
+      "finding": "No exam version, question count, passing score, price, validity period or official blueprint weight is claimed; localStudyPercent is only local study allocation.",
+      "impact": "Do not treat this lab's percentages or topic list as an official exam blueprint or use it to predict pass probability."
+    },
+    {
+      "id": "GAP-REF62-CLOUD-EXECUTION",
+      "status": "NOT EXECUTED",
+      "finding": "Reference 62 Confluent Cloud lab is local/offline validated only; no environment, cluster, topic, subject, ACL, service account, network or connector exists or was verified.",
+      "impact": "Every approved-cloud certification drill is blocked until reference 62 written approval and real cloud evidence are recorded; the cloud gate stays closed."
+    },
+    {
+      "id": "GAP-REAL-BROKER-DRILLS",
+      "status": "NOT EXECUTED",
+      "finding": "This package executes deterministic in-process simulator drills only; no Docker, Apache Kafka broker, Schema Registry, Confluent CLI, Console, curl endpoint or broker client was run in this reference.",
+      "impact": "Local simulator outputs prove algorithm/contract discipline, not broker timing, wire protocol, serialization, security handshake, throughput or production behavior."
+    },
+    {
+      "id": "GAP-SCHEMA-SUBSET-SIMULATION",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "Schema evolution checks implement a compact JSON Schema draft 2020-12 subset and structural compatibility rules, not a complete registry or Avro/Protobuf/JSON Schema compatibility engine.",
+      "impact": "Use real Schema Registry compatibility checks in an approved lab before relying on any schema decision; do not claim full specification support."
+    },
+    {
+      "id": "GAP-SCHEMA-RBAC-ACL",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "ACL simulation covers explicit Kafka topic/group/cluster rows from reference 62 and does not model full Schema Registry RBAC, API-key scopes or control-plane IAM.",
+      "impact": "Schema Registry permissions, service-account scopes and cloud IAM must be verified separately in an approved lab."
+    },
+    {
+      "id": "GAP-CONNECT-KSQLDB-FLINK",
+      "status": "NOT EXECUTED",
+      "finding": "Kafka Connect, ksqlDB and Flink are covered only by conceptual comparison boundaries; no connector, query engine, Flink job, cluster or resource was created or executed.",
+      "impact": "Do not claim Connect/ksqlDB/Flink capability, performance, pricing, parity or operational verification from this lab."
+    },
+    {
+      "id": "GAP-PRIVATENET-DNS",
+      "status": "NOT EXECUTED",
+      "finding": "PrivateLink, peering and DNS behavior is a decision gate only; tier/region availability, IP overlap, routes, DNS delegation, endpoint resolution and client connectivity were not verified.",
+      "impact": "Private connectivity needs official-doc verification, separate cloud-network approval and DNS/client tests before use."
+    },
+    {
+      "id": "GAP-TRANSACTION-EDGE-CASES",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "The transaction simulator models commit/abort visibility and read_committed filtering but not real broker transaction timeouts, coordinator failover, fencing epochs or cross-partition atomicity timing.",
+      "impact": "Exactly-once reasoning needs real broker and consumer isolation tests under failures in an approved lab."
+    },
+    {
+      "id": "GAP-CAPACITY-COST-METRICS",
+      "status": "NOT EXECUTED",
+      "finding": "Capacity and cost drills use explicit teaching arithmetic only; no vendor benchmark, SLA, price quote, billing API, usage export, throughput measurement or storage measurement was obtained.",
+      "impact": "Capacity and cost decisions need approved real metrics, current official prices and budget review; zero cost is never claimed."
+    },
+    {
+      "id": "GAP-CONSOLE-UI-LABELS",
+      "status": "NOT EXECUTED",
+      "finding": "The Console navigation path is a plan-only study sequence; Confluent Cloud Console labels and available pages vary by tier, region and UI release and were not inspected.",
+      "impact": "Verify current Console navigation on the approval date and adapt labels without treating the path as tested UI evidence."
+    },
+    {
+      "id": "GAP-OPERATOR-REPLAY-APPROVAL",
+      "status": "RECORDED - NOT FIXED",
+      "finding": "No standing operator replay identity or wildcard ACL exists; DLQ replay remains time-boxed and approval-gated, with no live replay executed.",
+      "impact": "Replay in an approved cloud lab requires separate written approval and must never be simulated by broadening runtime ACLs."
+    },
+    {
+      "id": "GAP-BILLING-LAG",
+      "status": "NOT EXECUTED",
+      "finding": "No billing, usage or cost API was called and billing can lag teardown; no zero-cost claim is made.",
+      "impact": "Schedule a post-teardown billing/usage review and keep a named residual owner before any approved cloud drill."
+    }
+  ]
+}

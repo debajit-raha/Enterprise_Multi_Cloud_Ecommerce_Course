@@ -1,0 +1,94 @@
+{
+  "planVersion": 1,
+  "scope": "Approval-gated Confluent Cloud private networking and DNS decision plan. Default is disabled; no network, PrivateLink attachment, peering, DNS record or endpoint was created or resolved. Tier/region/zone support, IP overlap, routes, DNS delegation and client connectivity are NOT EXECUTED and must be verified against official docs before enabling.",
+  "cloudActions": "NOT EXECUTED",
+  "defaultMode": "disabled",
+  "decisionRequiredFields": [
+    "privateNetworkMode",
+    "cloudProvider",
+    "region",
+    "tierVerified",
+    "regionAvailabilityVerified",
+    "dnsDecision",
+    "cidrOrCustomerNetworkReference",
+    "approvedBy",
+    "approvalReference"
+  ],
+  "modes": {
+    "disabled": {
+      "description": "No private network resources are created; public endpoints remain a separate explicit decision and are not silently substituted for private connectivity.",
+      "requires": [],
+      "optionalFields": [],
+      "terraformResources": [],
+      "status": "NOT EXECUTED"
+    },
+    "privatelink": {
+      "description": "PrivateLink/Private Service Connect attachment path; conditional Terraform resources require verified tier/region, approved attachment and DNS resolution design.",
+      "requires": [
+        "privateNetworkMode",
+        "cloudProvider",
+        "region",
+        "tierVerified",
+        "regionAvailabilityVerified",
+        "dnsDecision",
+        "approvedBy",
+        "approvalReference"
+      ],
+      "optionalFields": [
+        "cidrOrCustomerNetworkReference"
+      ],
+      "terraformResources": [
+        "confluent_network",
+        "confluent_private_link_attachment"
+      ],
+      "providerResourceName": "privatelink",
+      "dnsNotes": [
+        "Use provider-exported dns_domain/private endpoint metadata after approved apply; never commit actual endpoint IDs or DNS zones.",
+        "Confirm private DNS resolution from the approved client VPC/VNet before client tests.",
+        "Do not claim availability on tiers/regions where official docs do not list private connectivity."
+      ],
+      "status": "NOT EXECUTED"
+    },
+    "peering": {
+      "description": "VPC/VNet peering path; conditional Terraform resources require customer cloud network identifiers supplied only at approved runtime, non-overlapping /16 CIDR per provider docs, routes and DNS design.",
+      "requires": [
+        "privateNetworkMode",
+        "cloudProvider",
+        "region",
+        "tierVerified",
+        "regionAvailabilityVerified",
+        "dnsDecision",
+        "cidrOrCustomerNetworkReference",
+        "approvedBy",
+        "approvalReference"
+      ],
+      "optionalFields": [],
+      "supportedCloudsInCurrentTemplate": [
+        "AWS"
+      ],
+      "templateLimitation": "The current reference 62 Terraform peering template implements the AWS VPC peering block only. Azure VNet peering or GCP VPC peering require a separately reviewed template and approval; they are rejected by the offline network gate and the bootstrap peering precondition.",
+      "terraformResources": [
+        "confluent_network",
+        "confluent_peering"
+      ],
+      "providerResourceName": "peering",
+      "dnsNotes": [
+        "Customer network IDs, accounts, projects, VPC/VNet names and routes are approval-time inputs; templates never include real values.",
+        "Confirm route propagation and DNS resolution from approved workloads before client tests.",
+        "No cross-cloud private connectivity claim without documented verification."
+      ],
+      "status": "NOT EXECUTED"
+    }
+  },
+  "dnsVerification": {
+    "status": "NOT EXECUTED",
+    "dnsRecordResourceIncluded": false,
+    "note": "Provider network attachment/gateway/access-point IDs are only known after approved apply; DNS record creation and resolution checks are approval-gated steps, not static templates (GAP-PRIVATENET-VERIFY)."
+  },
+  "residualChecks": [
+    "PrivateLink attachment/connection or peering absent after teardown",
+    "Confluent network absent after teardown",
+    "Any DNS record/delegation created for the lab removed or explicitly approved/retained",
+    "Customer cloud route table/security group changes reviewed under separate cloud change approval"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "checklistVersion": 1,
+  "reference": "63",
+  "cloudActions": "NOT EXECUTED",
+  "honestyNote": "Local items are verified by deterministic offline drills only. Every cloud item remains NOT EXECUTED and requires reference 62 written approval plus real cloud evidence.",
+  "areas": [
+    {
+      "area": "Official guide and exam honesty",
+      "items": [
+        {
+          "id": "S63-01",
+          "localStatus": "VERIFIED_LOCAL_HONESTY_GATE",
+          "localEvidence": "Catalog records two certification tracks to verify, officialGuideVerification NOT EXECUTED, no exam version/question bank/blueprint weight/passing score/price/SLA/pass guarantee",
+          "cloudEvidence": "NOT EXECUTED: fetch and record current official Confluent/Kafka certification guide title, revision, URL, date and initials on study date"
+        },
+        {
+          "id": "S63-02",
+          "localStatus": "VERIFIED_LOCAL_HONESTY_GATE",
+          "localEvidence": "Local study allocation sums to 100 percent and is explicitly not official exam blueprint weight; no benchmark or zero-cost claim",
+          "cloudEvidence": "NOT EXECUTED: re-check current official domains, eligibility, duration, format, policies, fees and scheduling before booking"
+        }
+      ]
+    },
+    {
+      "area": "Topic configuration",
+      "items": [
+        {
+          "id": "S63-03",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "11 repository topics (8 event + 3 DLQ), 66 total partitions, delete cleanup, positive retention, invalid config rejection",
+          "cloudEvidence": "NOT EXECUTED: approved Confluent Cloud topic creation/describe for partitions, retention, cleanup and auto-create disabled"
+        }
+      ]
+    },
+    {
+      "area": "Replication and ISR",
+      "items": [
+        {
+          "id": "S63-04",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "RF3/minISR2 broker-loss simulation: acks=all accepts one loss, rejects two; acks=1/0 durability weaknesses and unsafe minISR rejected",
+          "cloudEvidence": "NOT EXECUTED: approved cluster actual replication, ISR/min.insync.replicas behavior and broker-loss observation"
+        }
+      ]
+    },
+    {
+      "area": "Producer idempotence and transactions",
+      "items": [
+        {
+          "id": "S63-05",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Idempotent sequence retries suppress duplicate appends, non-idempotent retries duplicate, sequence gap rejected; producer setting validation",
+          "cloudEvidence": "NOT EXECUTED: approved real producer retry/duplicate and ordering observation with Vault-injected credentials"
+        },
+        {
+          "id": "S63-06",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Committed versus aborted transaction visibility; read_committed hides aborted records while read_uncommitted shows them; transactional settings validated",
+          "cloudEvidence": "NOT EXECUTED: approved transaction coordinator/fencing/timeout and isolation-level behavior in real brokers"
+        }
+      ]
+    },
+    {
+      "area": "Consumer groups and offsets",
+      "items": [
+        {
+          "id": "S63-07",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "40 records on 12 partitions, 3 members balanced 4/4/4, committed 24 gives lag 16, catch-up lag 0, earliest/latest reset plan-only executed=false",
+          "cloudEvidence": "NOT EXECUTED: approved consumer group describe, offsets/lag and dry-run reset review against cloud broker"
+        }
+      ]
+    },
+    {
+      "area": "Rebalance and poison DLQ",
+      "items": [
+        {
+          "id": "S63-08",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Range assignment balanced for 2-5 members; cooperative rebalance revokes only moved partitions while eager revokes all; transitions complete with no unassigned partition",
+          "cloudEvidence": "NOT EXECUTED: approved real consumer group rebalance observation, state transitions and duplicate-processing review"
+        },
+        {
+          "id": "S63-09",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Two poison records retried three times then dead-lettered with lineage headers; 10 good processed, source lag 0, one fixed replay ingested once, duplicate replay deduped, one pending DLQ",
+          "cloudEvidence": "NOT EXECUTED: approved synthetic poison/DLQ test, DLQ headers and separate time-boxed operator replay approval"
+        }
+      ]
+    },
+    {
+      "area": "Retention, compaction and tombstones",
+      "items": [
+        {
+          "id": "S63-10",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Time retention removes old records; 20 updates compact to latest per key; recent tombstone retained during delete.retention.ms; expired tombstone removes key; repository event topics stay delete",
+          "cloudEvidence": "NOT EXECUTED: approved real topic retention/cleanup behavior, segment timing and tombstone observation"
+        }
+      ]
+    },
+    {
+      "area": "Schema Registry and subject strategy",
+      "items": [
+        {
+          "id": "S63-11",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "21 repository subjects and schema files loaded; all BACKWARD_TRANSITIVE; 8 evolution cases produce 3 compatible and 5 breaking, breaking does not advance version",
+          "cloudEvidence": "NOT EXECUTED: approved real Subject config/version checks and HTTP 409 breaking-change evidence"
+        },
+        {
+          "id": "S63-12",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Subject strategy comparison shows composite TopicRecordNameStrategy-style names for 21 subjects versus 8 topic-name subjects and 21 record-name subjects",
+          "cloudEvidence": "NOT EXECUTED: verify serializer/deserializer subject strategy and Schema Registry RBAC in approved lab"
+        }
+      ]
+    },
+    {
+      "area": "ACL, SASL, TLS and private network",
+      "items": [
+        {
+          "id": "S63-13",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "9 service accounts/63 explicit ALLOW ACL rows simulated; owned producer and prefixed analytics consumer allowed; cross-service write/group denied; no wildcard or ALL operation",
+          "cloudEvidence": "NOT EXECUTED: approved cloud service accounts, API keys, ACL list and real authorization allow/deny evidence"
+        },
+        {
+          "id": "S63-14",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "SASL_SSL with SCRAM-SHA-512 and TLS hostname verification accepted; PLAINTEXT/SASL_PLAINTEXT/disabled hostname verification rejected; private network default disabled and complete decision gate only",
+          "cloudEvidence": "NOT EXECUTED: approved SASL/TLS handshake, truststore, PrivateLink/peering attachment, DNS resolution and client connectivity"
+        }
+      ]
+    },
+    {
+      "area": "Connect, ksqlDB and Flink boundaries",
+      "items": [
+        {
+          "id": "S63-15",
+          "localStatus": "VERIFIED_LOCAL_CONCEPTUAL",
+          "localEvidence": "8 ecosystem boundary rows with exam traps and non-equivalence warnings; connectors default disabled; no parity, pricing, SLA or execution claim",
+          "cloudEvidence": "NOT EXECUTED: any connector, ksqlDB query or Flink job, with separate approval, official feature/pricing check and teardown"
+        }
+      ]
+    },
+    {
+      "area": "Troubleshooting, capacity and cost",
+      "items": [
+        {
+          "id": "S63-16",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "12 troubleshooting cases route by symptom; lag 40 to 0 after DLQ; reconciliation 120 produced = 119 applied + 1 DLQ + 0 gap; replay dedupes 119 duplicates",
+          "cloudEvidence": "NOT EXECUTED: approved real lag, rebalance, poison, schema, ACL, DNS, retention, replay and reconciliation evidence"
+        },
+        {
+          "id": "S63-17",
+          "localStatus": "VERIFIED_LOCAL_DRILL",
+          "localEvidence": "Assumption arithmetic: 1.16 average/11.57 peak events/s, 60 MB raw/day, 180 MB replicated/day, 2.52 GB decimal 14-day; no price quote, benchmark, SLA or zero cost",
+          "cloudEvidence": "NOT EXECUTED: approved usage/billing review, real capacity metrics and official current pricing verification without storing quotes"
+        }
+      ]
+    },
+    {
+      "area": "CLI, Console, evidence and teardown",
+      "items": [
+        {
+          "id": "S63-18",
+          "localStatus": "VERIFIED_PLAN_ONLY",
+          "localEvidence": "Plan has 14 local runnable commands, 14 optional real-local-broker templates, 14 approved-cloud templates with REPLACE_WITH_* tokens, 12-stage Console study path and every cloud entry NOT EXECUTED",
+          "cloudEvidence": "NOT EXECUTED: Confluent CLI, Kafka CLI, HTTP, Console navigation and redacted cloud output"
+        },
+        {
+          "id": "S63-19",
+          "localStatus": "VERIFIED_LOCAL_TEMPLATE",
+          "localEvidence": "14 redacted evidence entries validated with required/forbidden fields, redaction tokens and cloud NOT EXECUTED status; no credentials or identifiers stored",
+          "cloudEvidence": "NOT EXECUTED: completed redacted evidence record with operator initials, approval reference and reference 62 cloud evidence reference"
+        },
+        {
+          "id": "S63-20",
+          "localStatus": "VERIFIED_LOCAL_TEARDOWN_ORDER",
+          "localEvidence": "11-step teardown preserves reference 62 9-step subsequence, adds local temp evidence cleanup and drill consumer-group cleanup; residual last; billing lag acknowledged; zero cost false",
+          "cloudEvidence": "NOT EXECUTED: approved cloud teardown in order, residual inventory, API key revocation, scheduled billing review and local temp cleanup"
+        }
+      ]
+    }
+  ]
+}

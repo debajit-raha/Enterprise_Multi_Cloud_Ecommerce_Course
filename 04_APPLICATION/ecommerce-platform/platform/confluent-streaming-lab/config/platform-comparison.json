@@ -1,0 +1,287 @@
+{
+  "scope": "Qualitative situation-based comparison matrix for reference 61. Scores are teaching judgements on a 1-5 scale for this ecommerce event platform, not vendor benchmarks or price quotes. Verify official documentation and current prices before any paid lab or procurement decision; cloud actions are NOT EXECUTED.",
+  "weights": {
+    "ordering": 0.20,
+    "replay": 0.20,
+    "ops": 0.15,
+    "delivery": 0.15,
+    "portability": 0.15,
+    "schema": 0.15
+  },
+  "platforms": [
+    {
+      "id": "confluent-cloud",
+      "name": "Confluent Cloud",
+      "category": "managed-kafka",
+      "kafkaApiCompatible": true,
+      "scores": {
+        "ordering": 5,
+        "replay": 5,
+        "ops": 5,
+        "delivery": 5,
+        "portability": 4,
+        "schema": 5
+      },
+      "pros": [
+        "Managed Kafka API with partitions, consumer groups, offsets and replay",
+        "Integrated Schema Registry, connectors, Flink and ACL/service-account model",
+        "Closest managed path to the repository's Apache Kafka contracts"
+      ],
+      "cons": [
+        "Paid managed service; cost scales with cluster type, throughput, storage, networking and connectors",
+        "Requires budget, environment approval, credential handling and teardown discipline",
+        "Provider-specific features can increase lock-in if used heavily"
+      ],
+      "impact": "Recommended target for the approval-gated cloud lab 62; local Kafka remains the zero-cloud teaching path.",
+      "nonEquivalenceWarning": "Managed tiers differ in feature availability, limits and private networking support; verify the chosen tier before use."
+    },
+    {
+      "id": "apache-kafka",
+      "name": "Apache Kafka 4.4.0 (self-managed)",
+      "category": "self-managed-kafka",
+      "kafkaApiCompatible": true,
+      "scores": {
+        "ordering": 5,
+        "replay": 5,
+        "ops": 2,
+        "delivery": 5,
+        "portability": 5,
+        "schema": 3
+      },
+      "pros": [
+        "Exact engine used by the repository local compose (KRaft mode)",
+        "No vendor lock-in; full control over topics, replication, retention and ACLs",
+        "Partition ordering and long retention replay are first-class"
+      ],
+      "cons": [
+        "Operator owns brokers, controllers, storage, upgrades, monitoring and incident response",
+        "Schema Registry, connectors and ACL tooling are separate components",
+        "Single-node local compose is not a production replication or HA story"
+      ],
+      "impact": "Primary local lab engine; production operations would need dedicated SRE capacity or a managed service.",
+      "nonEquivalenceWarning": "Local RF=1/min.insync.replicas=1 proves API behavior only, never durability or HA."
+    },
+    {
+      "id": "amazon-msk",
+      "name": "Amazon MSK",
+      "category": "managed-kafka-aws",
+      "kafkaApiCompatible": true,
+      "scores": {
+        "ordering": 5,
+        "replay": 5,
+        "ops": 4,
+        "delivery": 5,
+        "portability": 4,
+        "schema": 3
+      },
+      "pros": [
+        "Managed Kafka-compatible API inside AWS with VPC/private connectivity",
+        "Works with existing Kafka clients and partition/consumer-group model",
+        "IAM/SASL authentication options; broker operations handled by AWS"
+      ],
+      "cons": [
+        "MSK is not Confluent Cloud: Schema Registry, connectors and Flink are separate services",
+        "Broker sizing, storage, replication and cost decisions remain significant",
+        "AWS-centric identity and networking increase migration friction"
+      ],
+      "impact": "Viable AWS-native managed Kafka alternative if Confluent Cloud approval is not available, with extra schema/connector integration.",
+      "nonEquivalenceWarning": "Do not assume Confluent-specific features, schema registry semantics or CLI commands exist on MSK."
+    },
+    {
+      "id": "amazon-eventbridge",
+      "name": "Amazon EventBridge",
+      "category": "serverless-event-bus",
+      "kafkaApiCompatible": false,
+      "scores": {
+        "ordering": 1,
+        "replay": 2,
+        "ops": 5,
+        "delivery": 4,
+        "portability": 2,
+        "schema": 4
+      },
+      "pros": [
+        "Serverless event bus with content-based rules and many AWS targets",
+        "Schema discovery/registry features and low operational overhead",
+        "Good fit for reactive AWS integration and fan-out to Lambda/SQS"
+      ],
+      "cons": [
+        "No Kafka partition/key ordering contract; ordering is best effort",
+        "No Kafka consumer groups, offsets or long consumer-driven replay",
+        "Payload/event pattern semantics and AWS lock-in differ from Kafka"
+      ],
+      "impact": "Use for AWS-native glue or supplementary notifications only; not a drop-in replacement for ecom event topics.",
+      "nonEquivalenceWarning": "EventBridge archives/replay exist but are not Kafka offset replay; do not promise the same audit guarantees."
+    },
+    {
+      "id": "aws-sqs-sns",
+      "name": "Amazon SQS + SNS",
+      "category": "queue-topic",
+      "kafkaApiCompatible": false,
+      "scores": {
+        "ordering": 2,
+        "replay": 1,
+        "ops": 5,
+        "delivery": 4,
+        "portability": 2,
+        "schema": 2
+      },
+      "pros": [
+        "Simple fully managed queues and pub/sub fan-out",
+        "FIFO variants provide ordering and deduplication within limits",
+        "Mature dead-letter queue and visibility-timeout patterns"
+      ],
+      "cons": [
+        "No partitioned log or consumer-group offset replay like Kafka",
+        "Retention is short compared with Kafka topic retention and audit replay",
+        "SNS/SQS subscription fan-out is not a Kafka topic contract"
+      ],
+      "impact": "Good for work queues and simple fan-out; unsuitable for the repository's Kafka event log and replay model.",
+      "nonEquivalenceWarning": "FIFO ordering is per message group and throughput-limited; standard queues provide at-least-once without ordering."
+    },
+    {
+      "id": "amazon-kinesis",
+      "name": "Amazon Kinesis Data Streams",
+      "category": "managed-stream",
+      "kafkaApiCompatible": false,
+      "scores": {
+        "ordering": 4,
+        "replay": 4,
+        "ops": 4,
+        "delivery": 4,
+        "portability": 2,
+        "schema": 2
+      },
+      "pros": [
+        "Managed shard-based streams with per-shard ordering and replay by sequence number",
+        "Configurable retention up to extended limits and on-demand/provisioned modes",
+        "Integrates with AWS analytics and Lambda consumers"
+      ],
+      "cons": [
+        "Shards and KCL differ from Kafka partitions and consumer groups",
+        "No Kafka protocol, no Schema Registry; AWS lock-in is high",
+        "Resharding and throughput planning differ from Kafka topic operations"
+      ],
+      "impact": "Reasonable AWS-only streaming alternative, but clients, contracts and schema workflow would need redesign.",
+      "nonEquivalenceWarning": "Kinesis shards are not Kafka partitions; sequence numbers and checkpoints are not Kafka offsets."
+    },
+    {
+      "id": "azure-event-hubs",
+      "name": "Azure Event Hubs",
+      "category": "managed-stream",
+      "kafkaApiCompatible": true,
+      "scores": {
+        "ordering": 4,
+        "replay": 4,
+        "ops": 4,
+        "delivery": 4,
+        "portability": 3,
+        "schema": 3
+      },
+      "pros": [
+        "Managed partitioned event stream with a Kafka-compatible surface",
+        "Partitions, consumer groups, checkpoints and capture",
+        "Broad Azure integration and Kafka client compatibility for many workloads"
+      ],
+      "cons": [
+        "Kafka compatibility is a subset; some Kafka configs, ACLs and features differ",
+        "Schema Registry is not the same as Confluent Schema Registry",
+        "Azure-centric identity, networking and pricing"
+      ],
+      "impact": "Portable option for Azure deployments, but protocol-compatible is not feature-equivalent.",
+      "nonEquivalenceWarning": "Validate client version, Kafka config support, ACL model, payload limits and retention against official docs."
+    },
+    {
+      "id": "azure-service-bus",
+      "name": "Azure Service Bus",
+      "category": "broker",
+      "kafkaApiCompatible": false,
+      "scores": {
+        "ordering": 3,
+        "replay": 2,
+        "ops": 4,
+        "delivery": 5,
+        "portability": 2,
+        "schema": 2
+      },
+      "pros": [
+        "Rich enterprise messaging: queues/topics/subscriptions, sessions, transactions, deduplication",
+        "Dead-lettering and scheduled messages are built in",
+        "Strong fit for command/work-queue messaging"
+      ],
+      "cons": [
+        "Not a partitioned Kafka log; no Kafka consumer-group offsets or broad replay",
+        "Ordering requires sessions and is per session/queue semantics",
+        "Azure lock-in and message-size/throughput model differ"
+      ],
+      "impact": "Good for transactional work queues and commands; not a substitute for Kafka event topics with replay.",
+      "nonEquivalenceWarning": "Session ordering and DLQ semantics are not Kafka partition/offset semantics."
+    },
+    {
+      "id": "gcp-pubsub",
+      "name": "Google Cloud Pub/Sub",
+      "category": "managed-messaging",
+      "kafkaApiCompatible": false,
+      "scores": {
+        "ordering": 3,
+        "replay": 4,
+        "ops": 5,
+        "delivery": 4,
+        "portability": 2,
+        "schema": 3
+      },
+      "pros": [
+        "Global serverless pub/sub with subscriptions, ack deadlines and seek/replay",
+        "Optional ordering keys and exactly-once delivery in pull subscriptions",
+        "Managed operations and schema support"
+      ],
+      "cons": [
+        "No Kafka partitions/consumer groups/offsets; concepts map imperfectly",
+        "Subscription backlog and retention are not Kafka retention semantics",
+        "GCP identity, networking and lock-in"
+      ],
+      "impact": "Strong GCP-native option; event contracts and consumer code would need adaptation rather than a broker swap.",
+      "nonEquivalenceWarning": "Pub/Sub subscriptions, ack deadlines and seek are not Kafka consumer-group offsets or topic retention."
+    }
+  ],
+  "nonEquivalenceWarnings": [
+    "No platform is feature-equivalent to another; migration requires contract review, dual-publish/consume windows and consumer testing.",
+    "Kafka-compatible APIs (Event Hubs, managed Kafka) still differ in ACLs, limits, tier features and operational controls; verify officially.",
+    "Ordering is per key/partition/session/group depending on platform; do not claim global ordering.",
+    "Delivery is at-least-once in this repository's design; consumers must stay idempotent by eventId regardless of platform.",
+    "Schema Registry compatibility policy and subject naming are Confluent concepts and do not port automatically.",
+    "No price, SLA, throughput or exam-pass guarantee is made; verify official documentation, prices and exam guides."
+  ],
+  "decisionGuide": [
+    {
+      "situation": "Teaching and local contract validation",
+      "choice": "Apache Kafka 4.4.0 local compose plus offline compatibility lab",
+      "why": "Matches repository engine and contracts without cloud cost or credentials."
+    },
+    {
+      "situation": "Approved managed Kafka lab on AWS/GCP/Azure with full Confluent feature set",
+      "choice": "Confluent Cloud (reference 62 after approval)",
+      "why": "Closest managed match to Kafka API, Schema Registry, ACLs and connector/Flink ecosystem."
+    },
+    {
+      "situation": "AWS-only managed Kafka required without Confluent Cloud",
+      "choice": "Amazon MSK plus separate schema/connector tooling",
+      "why": "Kafka API inside AWS VPC; accept additional integration and operational decisions."
+    },
+    {
+      "situation": "AWS-native notification fan-out or glue",
+      "choice": "EventBridge or SNS/SQS",
+      "why": "Low-ops AWS integration; do not claim Kafka offset replay or partitioned log semantics."
+    },
+    {
+      "situation": "Work queue or command messaging with rich broker features",
+      "choice": "Azure Service Bus or SQS",
+      "why": "Queue/session/DLQ strengths; not a partitioned event log for audit replay."
+    },
+    {
+      "situation": "GCP-native event ingestion and fan-out",
+      "choice": "Google Cloud Pub/Sub",
+      "why": "Serverless global messaging; adapt consumers to subscriptions/ack semantics."
+    }
+  ]
+}

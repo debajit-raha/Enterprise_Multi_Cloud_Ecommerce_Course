@@ -1,0 +1,274 @@
+{
+  "planVersion": 1,
+  "scope": "Approval-gated Confluent Cloud topic plan derived from reference 61 local catalog and repository contracts. Reference 62 names seven primary lab topics and this plan also carries the four catalog extension/DLQ topics so the managed lab can exercise the full repository catalog. Every topic uses cleanup.policy=delete; no event topic is compacted. Repeated partition/retention values are proposals, not cloud-measured capacity. Confluent Cloud manages replication across availability zones; Terraform must not pass a self-managed replication_factor argument. RF3/minISR2 from self-managed proposals is a teaching comparison only and min.insync.replicas setting support must be verified against the selected tier before apply.",
+  "cloudActions": "NOT EXECUTED",
+  "autoCreatePolicy": {
+    "producerAutoCreateAllowed": false,
+    "allTopicsExplicitlyManaged": true,
+    "verificationStatus": "NOT EXECUTED",
+    "note": "Every topic is declared explicitly; cluster-level auto-create disable must be verified during approval because no approved cluster config resource is included (GAP-AUTOCREATE-CONTROL)."
+  },
+  "managedReplicationNote": "Confluent Cloud cluster replication/availability is managed by the service and chosen at cluster tier/availability; unlike self-managed Kafka there is no topic replication-factor argument in Terraform. RF3/minISR2 remains a comparison proposal from reference 61 and is not claimed for the managed service.",
+  "topics": [
+    {
+      "name": "ecom.catalog.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Product lifecycle events from catalog-service.",
+      "key": "aggregateId = productId",
+      "partitions": 6,
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Immutable product event history for audit and replay; compaction would drop intermediate events and is not used.",
+      "producers": ["catalog-service"],
+      "consumers": ["audit-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.catalog.v1-catalog.product.created.v1-value",
+        "ecom.catalog.v1-catalog.product.updated.v1-value",
+        "ecom.catalog.v1-catalog.product.archived.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000"
+      }
+    },
+    {
+      "name": "ecom.inventory.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Stock reservation, release and adjustment events from inventory-service.",
+      "key": "aggregateId = reservationId for reserved/released, sku for adjusted",
+      "partitions": 6,
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Stock state transitions are replayable events; compaction is not used on the shared event topic.",
+      "producers": ["inventory-service"],
+      "consumers": ["audit-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+        "ecom.inventory.v1-inventory.stock.released.v1-value",
+        "ecom.inventory.v1-inventory.stock.adjusted.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000"
+      }
+    },
+    {
+      "name": "ecom.orders.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Order placed, confirmed, cancelled and failed events from order-service.",
+      "key": "aggregateId = orderId",
+      "partitions": 12,
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Order lifecycle events feed notification, analytics and audit; deletion retention preserves the full event log and avoids dropping intermediates.",
+      "producers": ["order-service"],
+      "consumers": ["audit-service", "notification-service", "analytics-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.orders.v1-orders.order.placed.v1-value",
+        "ecom.orders.v1-orders.order.confirmed.v1-value",
+        "ecom.orders.v1-orders.order.cancelled.v1-value",
+        "ecom.orders.v1-orders.order.failed.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "1209600000"
+      }
+    },
+    {
+      "name": "ecom.payments.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Payment authorization, capture, failure and refund events from payment-service.",
+      "key": "aggregateId = paymentId",
+      "partitions": 12,
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Payment lifecycle events are audited and consumed by notification/analytics; compaction is not used and financial audit retention is a policy question for the approved environment.",
+      "producers": ["payment-service"],
+      "consumers": ["audit-service", "notification-service", "analytics-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.payments.v1-payments.payment.authorized.v1-value",
+        "ecom.payments.v1-payments.payment.captured.v1-value",
+        "ecom.payments.v1-payments.payment.failed.v1-value",
+        "ecom.payments.v1-payments.payment.refunded.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "1209600000"
+      }
+    },
+    {
+      "name": "ecom.invoices.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Invoice upload request, processing and failure events from invoice-service.",
+      "key": "aggregateId = invoiceId",
+      "partitions": 6,
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Invoice request/processing events are replayable history; compaction is not used and no document bytes or PII belong in values.",
+      "producers": ["invoice-service"],
+      "consumers": ["audit-service", "notification-service", "analytics-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+        "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+        "ecom.invoices.v1-invoices.invoice.failed.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "2592000000"
+      }
+    },
+    {
+      "name": "ecom.invoices.storage.v1",
+      "kind": "event",
+      "scopeGroup": "catalog-extension-from-61",
+      "namedInReference62": false,
+      "purpose": "Authoritative invoice document completion notification from object storage; no document bytes and no PII.",
+      "key": "aggregateId = invoiceId",
+      "partitions": 3,
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Completion notification is event history consumed by invoice-service; compaction and storing document bytes are not used.",
+      "producers": ["invoice-storage"],
+      "consumers": ["invoice-service"],
+      "dlqTopic": "ecom.invoices.storage.dlq.v1",
+      "schemaSubjects": [
+        "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "2592000000"
+      }
+    },
+    {
+      "name": "ecom.notifications.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Notification sent/failed events from notification-service.",
+      "key": "aggregateId = notificationId",
+      "partitions": 6,
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Notification attempts are event history for audit; compaction is not used.",
+      "producers": ["notification-service"],
+      "consumers": ["audit-service"],
+      "dlqTopic": "ecom.notification.dlq.v1",
+      "schemaSubjects": [
+        "ecom.notifications.v1-notifications.notification.sent.v1-value",
+        "ecom.notifications.v1-notifications.notification.failed.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000"
+      }
+    },
+    {
+      "name": "ecom.analytics.v1",
+      "kind": "event",
+      "scopeGroup": "primary-reference-62",
+      "namedInReference62": true,
+      "purpose": "Aggregated sales projection events from analytics-service.",
+      "key": "aggregateId = projectionId",
+      "partitions": 6,
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "Sales projection updates are event history for audit and replay; compaction is not used without an explicitly approved latest-state design.",
+      "producers": ["analytics-service"],
+      "consumers": ["audit-service"],
+      "dlqTopic": null,
+      "schemaSubjects": [
+        "ecom.analytics.v1-analytics.sales.aggregated.v1-value"
+      ],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "2592000000"
+      }
+    },
+    {
+      "name": "ecom.notification.dlq.v1",
+      "kind": "dlq",
+      "scopeGroup": "catalog-extension-from-61",
+      "namedInReference62": false,
+      "purpose": "Dead-letter topic for notification-service poison records; raw bytes plus dlq-* headers, not a schema-valid envelope.",
+      "key": "raw poison record bytes; preserve original key when present",
+      "partitions": 3,
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "DLQ records are never compacted; deletion retention bounds storage while preserving replay window.",
+      "producers": ["notification-service"],
+      "consumers": [],
+      "dlqTopic": null,
+      "schemaSubjects": [],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000"
+      }
+    },
+    {
+      "name": "ecom.audit.dlq.v1",
+      "kind": "dlq",
+      "scopeGroup": "catalog-extension-from-61",
+      "namedInReference62": false,
+      "purpose": "Dead-letter topic for audit-service poison records; raw bytes plus dlq-* headers, not a schema-valid envelope.",
+      "key": "raw poison record bytes; preserve original key when present",
+      "partitions": 3,
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "DLQ records are never compacted; deletion retention supports audit investigation and replay.",
+      "producers": ["audit-service"],
+      "consumers": [],
+      "dlqTopic": null,
+      "schemaSubjects": [],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "1209600000"
+      }
+    },
+    {
+      "name": "ecom.invoices.storage.dlq.v1",
+      "kind": "dlq",
+      "scopeGroup": "catalog-extension-from-61",
+      "namedInReference62": false,
+      "purpose": "Dead-letter topic for invoice-service storage consumer poison records; raw bytes plus dlq-* headers.",
+      "key": "raw poison record bytes; preserve original key when present",
+      "partitions": 3,
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "compactionRationale": "DLQ records are never compacted; deletion retention supports invoice investigation and replay.",
+      "producers": ["invoice-service"],
+      "consumers": [],
+      "dlqTopic": null,
+      "schemaSubjects": [],
+      "cloudConfig": {
+        "cleanup.policy": "delete",
+        "retention.ms": "2592000000"
+      }
+    }
+  ]
+}

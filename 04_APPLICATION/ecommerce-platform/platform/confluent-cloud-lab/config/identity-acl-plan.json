@@ -1,0 +1,1104 @@
+{
+  "planVersion": 1,
+  "scope": "Least-privilege Confluent Cloud service-account and Kafka ACL plan derived from contracts/subjects.json, reference 61 catalog and service consumer defaults. Credentials/API keys are never created or stored by Terraform; they are injected from Vault reference 43 or an approved secret manager during an approved lab. All cloud actions are NOT EXECUTED.",
+  "cloudActions": "NOT EXECUTED",
+  "denyByDefault": true,
+  "wildcardTopicAcls": false,
+  "broadOperationsForbidden": [
+    "ALL",
+    "ALTER",
+    "DELETE",
+    "ALTER_CONFIGS",
+    "CLUSTER_ACTION"
+  ],
+  "serviceAccounts": [
+    {
+      "key": "catalog-service",
+      "displayName": "sa-ecom-catalog-service",
+      "description": "Catalog product event producer and schema writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.catalog.v1"
+      ],
+      "consumeTopics": [],
+      "consumerGroups": [],
+      "schemaAccess": [
+        {
+          "subject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.catalog.v1-catalog.product.created.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+          "access": "write"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "inventory-service",
+      "displayName": "sa-ecom-inventory-service",
+      "description": "Inventory stock event producer and schema writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.inventory.v1"
+      ],
+      "consumeTopics": [],
+      "consumerGroups": [],
+      "schemaAccess": [
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+          "access": "write"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "order-service",
+      "displayName": "sa-ecom-order-service",
+      "description": "Order lifecycle event producer and schema writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.orders.v1"
+      ],
+      "consumeTopics": [],
+      "consumerGroups": [],
+      "schemaAccess": [
+        {
+          "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+          "access": "write"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "payment-service",
+      "displayName": "sa-ecom-payment-service",
+      "description": "Payment lifecycle event producer and schema writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.payments.v1"
+      ],
+      "consumeTopics": [],
+      "consumerGroups": [],
+      "schemaAccess": [
+        {
+          "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+          "access": "write"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "invoice-service",
+      "displayName": "sa-ecom-invoice-service",
+      "description": "Invoice upload event producer, invoice-storage consumer, storage DLQ producer and schema reader/writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.invoices.v1",
+        "ecom.invoices.storage.dlq.v1"
+      ],
+      "consumeTopics": [
+        "ecom.invoices.storage.v1"
+      ],
+      "consumerGroups": [
+        {
+          "resourceName": "invoice-service-storage-consumer",
+          "patternType": "LITERAL"
+        }
+      ],
+      "schemaAccess": [
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+          "access": "read"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "invoice-storage",
+      "displayName": "sa-ecom-invoice-storage",
+      "description": "Invoice object-storage completion event producer and schema writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.invoices.storage.v1"
+      ],
+      "consumeTopics": [],
+      "consumerGroups": [],
+      "schemaAccess": [
+        {
+          "subject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+          "access": "write"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "notification-service",
+      "displayName": "sa-ecom-notification-service",
+      "description": "Notification event producer, notification DLQ producer, order/payment/invoice consumer and schema reader/writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.notifications.v1",
+        "ecom.notification.dlq.v1"
+      ],
+      "consumeTopics": [
+        "ecom.orders.v1",
+        "ecom.payments.v1",
+        "ecom.invoices.v1"
+      ],
+      "consumerGroups": [
+        {
+          "resourceName": "notification-service-ingest",
+          "patternType": "LITERAL"
+        }
+      ],
+      "schemaAccess": [
+        {
+          "subject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+          "access": "read"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "analytics-service",
+      "displayName": "sa-ecom-analytics-service",
+      "description": "Analytics projection event producer, order/payment/invoice consumer and schema reader/writer.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.analytics.v1"
+      ],
+      "consumeTopics": [
+        "ecom.orders.v1",
+        "ecom.payments.v1",
+        "ecom.invoices.v1"
+      ],
+      "consumerGroups": [
+        {
+          "resourceName": "analytics-projection",
+          "patternType": "PREFIXED"
+        }
+      ],
+      "schemaAccess": [
+        {
+          "subject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+          "access": "write"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+          "access": "read"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "key": "audit-service",
+      "displayName": "sa-ecom-audit-service",
+      "description": "Audit poison DLQ producer, seven-topic consumer and schema reader.",
+      "purpose": "least-privilege runtime service identity for approved cloud lab",
+      "produceTopics": [
+        "ecom.audit.dlq.v1"
+      ],
+      "consumeTopics": [
+        "ecom.catalog.v1",
+        "ecom.inventory.v1",
+        "ecom.orders.v1",
+        "ecom.payments.v1",
+        "ecom.invoices.v1",
+        "ecom.notifications.v1",
+        "ecom.analytics.v1"
+      ],
+      "consumerGroups": [
+        {
+          "resourceName": "audit-service-ingest",
+          "patternType": "LITERAL"
+        }
+      ],
+      "schemaAccess": [
+        {
+          "subject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.catalog.v1-catalog.product.created.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+          "access": "read"
+        },
+        {
+          "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+          "access": "read"
+        }
+      ],
+      "apiKeysCreatedByTerraform": false,
+      "credentialSource": "approved secret manager/Vault 43 injection only; not stored in repository/tfvars/state",
+      "status": "NOT EXECUTED"
+    }
+  ],
+  "acls": [
+    {
+      "principalKey": "catalog-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "catalog-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.catalog.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "catalog-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.catalog.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "inventory-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "inventory-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.inventory.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "inventory-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.inventory.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "order-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "order-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "order-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "payment-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "payment-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "payment-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "invoice-service",
+      "resourceType": "GROUP",
+      "resourceName": "invoice-service-storage-consumer",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may use only its declared group pattern"
+    },
+    {
+      "principalKey": "invoice-storage",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "invoice-storage",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "invoice-storage",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.storage.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notifications.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notifications.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notification.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notification.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "notification-service",
+      "resourceType": "GROUP",
+      "resourceName": "notification-service-ingest",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may use only its declared group pattern"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.analytics.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.analytics.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "analytics-service",
+      "resourceType": "GROUP",
+      "resourceName": "analytics-projection",
+      "patternType": "PREFIXED",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may use only its declared group pattern"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "CLUSTER",
+      "resourceName": "kafka-cluster",
+      "patternType": "LITERAL",
+      "operation": "IDEMPOTENT_WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "idempotent producer delivery without wildcard topic rights"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.audit.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "WRITE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer may append records to its owned topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.audit.dlq.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "producer metadata for its owned topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.catalog.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.catalog.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.inventory.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.inventory.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.orders.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.payments.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.invoices.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notifications.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.notifications.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.analytics.v1",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may read only subscribed topic"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "TOPIC",
+      "resourceName": "ecom.analytics.v1",
+      "patternType": "LITERAL",
+      "operation": "DESCRIBE",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer metadata for subscribed topic only"
+    },
+    {
+      "principalKey": "audit-service",
+      "resourceType": "GROUP",
+      "resourceName": "audit-service-ingest",
+      "patternType": "LITERAL",
+      "operation": "READ",
+      "permission": "ALLOW",
+      "host": "*",
+      "rationale": "consumer may use only its declared group pattern"
+    }
+  ],
+  "operatorPolicy": {
+    "runtimeOperatorReplayServiceAccount": false,
+    "description": "DLQ inspection/replay and consumer-group reset use an approved time-boxed operator identity under Console/CLI approval, not a standing runtime service account. Operator replay ACLs are not provisioned by default.",
+    "forbidden": [
+      "standing cluster admin for runtime services",
+      "wildcard topic read/write",
+      "shared API keys across services",
+      "DLQ replay without approval"
+    ],
+    "status": "NOT EXECUTED"
+  },
+  "notes": [
+    "Schema Registry RBAC/API-key permissions are documented in schemaAccess but not provisioned as Terraform ACL resources; verify package/tier behavior in the approved lab (GAP-RBAC-SCHEMA-VERIFY).",
+    "Each runtime service account receives only its declared topic/group ACL rows; tests and the deterministic identity scenario deny cross-service writes and undeclared reads.",
+    "Kafka ACL support and RBAC role behavior differ by cluster tier and authorization mode; verify official docs before apply."
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "catalogVersion": 1,
+  "scope": "Reference 61 local streaming lab contract derived from repository contracts and services. Production partition/replication values are proposals for an approval-gated Confluent Cloud lab (reference 62); they are not applied to any broker.",
+  "cloudActions": "NOT EXECUTED",
+  "localBroker": {
+    "engine": "Apache Kafka 4.4.0 KRaft single node",
+    "image": "apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f",
+    "bootstrap": "127.0.0.1:19092",
+    "schemaRegistry": "http://127.0.0.1:18085",
+    "schemaRegistryImage": "confluentinc/cp-schema-registry:8.4.1@sha256:fbc6b579ae0df2a978871653f868f6a6c398ebb305e53745a7b36dd13b8adc87",
+    "replicationFactor": 1,
+    "minInsyncReplicas": 1,
+    "autoCreateTopics": true,
+    "autoCreateNote": "Local developer convenience only; approved cloud clusters must disable auto topic creation and create every topic from an approved catalog."
+  },
+  "schemaPolicy": {
+    "compatibility": "BACKWARD_TRANSITIVE",
+    "subjectNaming": "<topic>-<eventType>-value",
+    "schemaFormat": "JSON Schema draft 2020-12",
+    "sourceOfTruth": "contracts/subjects.json and contracts/schemas/events/*.json"
+  },
+  "productionGuardrails": {
+    "autoCreateTopicsEnabled": false,
+    "replicationFactor": 3,
+    "minInsyncReplicas": 2,
+    "producerAcks": "all",
+    "producerIdempotence": true,
+    "uncleanLeaderElection": false,
+    "deleteRecordsRequiresApproval": true,
+    "retentionChangesRequireApproval": true,
+    "cloudActions": "NOT EXECUTED"
+  },
+  "compactionChoice": {
+    "defaultPolicy": "delete",
+    "eventTopicsRationale": "Every ecom.*.v1 topic is an immutable event log replayed by consumers and audit. Compaction would drop intermediate events needed for audit/replay and is therefore not used for these topics. A compacted topic is appropriate only for latest-state snapshots or changelog tables, which this repository does not publish.",
+    "syntheticCompactionTopic": "lab.compacted.v1",
+    "syntheticCompactionNote": "Local simulator topic only; never created on a broker by this package."
+  },
+  "topics": [
+    {
+      "name": "ecom.catalog.v1",
+      "kind": "event",
+      "purpose": "Product lifecycle events from catalog-service.",
+      "key": "aggregateId = productId",
+      "partitions": 6,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "catalog-service"
+      ],
+      "consumers": [
+        "audit-service"
+      ],
+      "schemaSubjects": [
+        "ecom.catalog.v1-catalog.product.created.v1-value",
+        "ecom.catalog.v1-catalog.product.updated.v1-value",
+        "ecom.catalog.v1-catalog.product.archived.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.inventory.v1",
+      "kind": "event",
+      "purpose": "Stock reservation, release and adjustment events from inventory-service.",
+      "key": "aggregateId = reservationId for reserved/released, sku for adjusted",
+      "partitions": 6,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "inventory-service"
+      ],
+      "consumers": [
+        "audit-service"
+      ],
+      "schemaSubjects": [
+        "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+        "ecom.inventory.v1-inventory.stock.released.v1-value",
+        "ecom.inventory.v1-inventory.stock.adjusted.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.orders.v1",
+      "kind": "event",
+      "purpose": "Order placed, confirmed, cancelled and failed events from order-service.",
+      "key": "aggregateId = orderId",
+      "partitions": 12,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "order-service"
+      ],
+      "consumers": [
+        "audit-service",
+        "notification-service",
+        "analytics-service"
+      ],
+      "schemaSubjects": [
+        "ecom.orders.v1-orders.order.placed.v1-value",
+        "ecom.orders.v1-orders.order.confirmed.v1-value",
+        "ecom.orders.v1-orders.order.cancelled.v1-value",
+        "ecom.orders.v1-orders.order.failed.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.payments.v1",
+      "kind": "event",
+      "purpose": "Payment authorization, capture, failure and refund events from payment-service.",
+      "key": "aggregateId = paymentId",
+      "partitions": 12,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "payment-service"
+      ],
+      "consumers": [
+        "audit-service",
+        "notification-service",
+        "analytics-service"
+      ],
+      "schemaSubjects": [
+        "ecom.payments.v1-payments.payment.authorized.v1-value",
+        "ecom.payments.v1-payments.payment.captured.v1-value",
+        "ecom.payments.v1-payments.payment.failed.v1-value",
+        "ecom.payments.v1-payments.payment.refunded.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.invoices.v1",
+      "kind": "event",
+      "purpose": "Invoice upload request, processing and failure events from invoice-service.",
+      "key": "aggregateId = invoiceId",
+      "partitions": 6,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "invoice-service"
+      ],
+      "consumers": [
+        "audit-service",
+        "notification-service",
+        "analytics-service"
+      ],
+      "schemaSubjects": [
+        "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+        "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+        "ecom.invoices.v1-invoices.invoice.failed.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.invoices.storage.v1",
+      "kind": "event",
+      "purpose": "Authoritative invoice document completion notification from object storage; no document bytes and no PII.",
+      "key": "aggregateId = invoiceId",
+      "partitions": 3,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "invoice-storage"
+      ],
+      "consumers": [
+        "invoice-service"
+      ],
+      "schemaSubjects": [
+        "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value"
+      ],
+      "dlqTopic": "ecom.invoices.storage.dlq.v1"
+    },
+    {
+      "name": "ecom.notifications.v1",
+      "kind": "event",
+      "purpose": "Notification sent and failed outcome events from notification-service.",
+      "key": "aggregateId = notificationId",
+      "partitions": 6,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "notification-service"
+      ],
+      "consumers": [
+        "audit-service"
+      ],
+      "schemaSubjects": [
+        "ecom.notifications.v1-notifications.notification.sent.v1-value",
+        "ecom.notifications.v1-notifications.notification.failed.v1-value"
+      ],
+      "dlqTopic": "ecom.notification.dlq.v1"
+    },
+    {
+      "name": "ecom.analytics.v1",
+      "kind": "event",
+      "purpose": "Aggregated sales projection events owned by analytics-service.",
+      "key": "aggregateId = projection key (currency/window)",
+      "partitions": 6,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "analytics-service"
+      ],
+      "consumers": [
+        "audit-service"
+      ],
+      "schemaSubjects": [
+        "ecom.analytics.v1-analytics.sales.aggregated.v1-value"
+      ],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.notification.dlq.v1",
+      "kind": "dlq",
+      "purpose": "Poison records from notification-service consumer; raw bytes plus dlq-* headers for operator replay.",
+      "key": "original record key",
+      "partitions": 3,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 604800000,
+      "retentionHuman": "7d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "notification-service"
+      ],
+      "consumers": [
+        "operator-replay"
+      ],
+      "schemaSubjects": [],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.audit.dlq.v1",
+      "kind": "dlq",
+      "purpose": "Poison records from audit-service consumer; raw bytes plus dlq-* headers for operator replay.",
+      "key": "original record key",
+      "partitions": 3,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 1209600000,
+      "retentionHuman": "14d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "audit-service"
+      ],
+      "consumers": [
+        "operator-replay"
+      ],
+      "schemaSubjects": [],
+      "dlqTopic": null
+    },
+    {
+      "name": "ecom.invoices.storage.dlq.v1",
+      "kind": "dlq",
+      "purpose": "Poison records from invoice storage event consumer; raw bytes plus dlq-* headers for operator replay.",
+      "key": "original record key",
+      "partitions": 3,
+      "local": {
+        "replicationFactor": 1,
+        "minInsyncReplicas": 1
+      },
+      "productionProposal": {
+        "replicationFactor": 3,
+        "minInsyncReplicas": 2
+      },
+      "retentionMs": 2592000000,
+      "retentionHuman": "30d",
+      "cleanupPolicy": "delete",
+      "producers": [
+        "invoice-service"
+      ],
+      "consumers": [
+        "operator-replay"
+      ],
+      "schemaSubjects": [],
+      "dlqTopic": null
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "planVersion": 1,
+  "scope": "Approval-gated reference 62 Confluent Cloud teardown order, dependency rules and residual checklist. The plan is deterministic and offline only; no Terraform destroy, Confluent CLI delete, Console delete, connector deletion, network deletion, API key revocation, billing review or residual cloud inventory was executed.",
+  "cloudActions": "NOT EXECUTED",
+  "connectorsOptional": true,
+  "defaultConnectorsEnabled": false,
+  "connectorBillingRisk": "Any connector is optional, disabled by default, separately billed and must be verified from official docs before a separate approval; it must be deleted first in teardown and included in residual/cost review.",
+  "billingLagPossible": true,
+  "zeroCostClaimed": false,
+  "order": [
+    {
+      "step": 1,
+      "id": "connectors-optional",
+      "label": "Optional connectors",
+      "resource": "confluent_connector (present only if a separate connector approval was granted and applied; absent by default)",
+      "required": false,
+      "terraformResources": [
+        "confluent_connector"
+      ],
+      "teardownAction": "Delete every approved connector first, or confirm none was created. Connectors remain disabled by default in reference 62 templates.",
+      "operatorCheck": "Connector inventory is empty or every approved connector deleted before topics/cluster.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 2,
+      "id": "kafka-topics",
+      "label": "Kafka topics",
+      "resource": "Eleven managed catalog topics (8 event + 3 DLQ) declared by confluent_kafka_topic.catalog",
+      "required": true,
+      "terraformResources": [
+        "confluent_kafka_topic"
+      ],
+      "teardownAction": "Remove the eleven explicit topics after connectors are gone; verify broker-internal topics are not treated as lab topics.",
+      "operatorCheck": "Topic list shows no lab ecom.* catalog topic remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 3,
+      "id": "schema-subjects",
+      "label": "Schema subjects and schemas",
+      "resource": "Twenty-one Schema Registry subjects managed by confluent_subject_config and confluent_schema",
+      "required": true,
+      "terraformResources": [
+        "confluent_subject_config",
+        "confluent_schema"
+      ],
+      "teardownAction": "Remove lab subject configs and subject versions after topics are deleted; use soft-delete aware workflow and obtain approval before any permanent/hard delete.",
+      "operatorCheck": "Subject listing shows no lab subjects remain; any soft-deleted subjects are explicitly approved/retained.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 4,
+      "id": "kafka-acls",
+      "label": "Kafka ACLs",
+      "resource": "Sixty-three explicit ALLOW Kafka ACL rows managed by confluent_kafka_acl.runtime",
+      "required": true,
+      "terraformResources": [
+        "confluent_kafka_acl"
+      ],
+      "teardownAction": "Remove the explicit ACL rows after subject cleanup and before service accounts.",
+      "operatorCheck": "ACL listing shows no lab principals, topics, cluster or group rows remain.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 5,
+      "id": "service-accounts",
+      "label": "Runtime service accounts and API keys",
+      "resource": "Nine runtime confluent_service_account resources plus out-of-band API keys and secret-manager leases",
+      "required": true,
+      "terraformResources": [
+        "confluent_service_account"
+      ],
+      "teardownAction": "Delete the nine runtime service accounts after ACLs are removed; revoke/delete out-of-band API keys, rotate or revoke Vault reference 43 leases, and remove Vault-injected environment values from the operator shell.",
+      "operatorCheck": "Service account listing and API-key inventory show no lab accounts or keys; Vault leases/keys used by the lab are rotated or revoked.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 6,
+      "id": "network-dns-attachments",
+      "label": "Private network, attachments, peering and DNS",
+      "resource": "Conditional confluent_network, confluent_private_link_attachment or confluent_peering resources plus any approval-time DNS records",
+      "required": false,
+      "terraformResources": [
+        "confluent_network",
+        "confluent_private_link_attachment",
+        "confluent_peering"
+      ],
+      "teardownAction": "Delete conditional attachment/peering/network resources created by the lab after service accounts; remove any approval-time DNS records or customer-side route changes under separate cloud change approval.",
+      "operatorCheck": "Network/attachment/peering listing shows no lab resource or DNS record remains; customer route/security-group change is reverted or approved/retained with owner.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 7,
+      "id": "kafka-cluster",
+      "label": "Kafka cluster",
+      "resource": "Disposable lab confluent_kafka_cluster.primary",
+      "required": true,
+      "terraformResources": [
+        "confluent_kafka_cluster"
+      ],
+      "teardownAction": "Delete the approved lab cluster after topics/subjects/ACLs/service accounts/network are gone.",
+      "operatorCheck": "Cluster inventory shows no lab Kafka cluster remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 8,
+      "id": "environment",
+      "label": "Environment",
+      "resource": "Disposable lab confluent_environment.lab with Stream Governance package",
+      "required": true,
+      "terraformResources": [
+        "confluent_environment"
+      ],
+      "teardownAction": "Delete the lab environment last after the cluster is gone.",
+      "operatorCheck": "Environment inventory shows no lab environment remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 9,
+      "id": "residual-check",
+      "label": "Residual, billing and evidence check",
+      "resource": "Post-teardown inventory, billing/usage review and local evidence hygiene",
+      "required": true,
+      "terraformResources": [],
+      "teardownAction": "Run the residual checklist, verify no lab resources or API keys remain, schedule billing/usage review because billing can lag teardown, and delete temporary local evidence containing sensitive values.",
+      "operatorCheck": "Residual inventory clean or approved retained resource has owner/expiry/cost approval; billing lag acknowledged; zero cost never claimed.",
+      "status": "NOT EXECUTED"
+    }
+  ],
+  "invariants": [
+    "connectors-optional precedes kafka-topics and kafka-cluster",
+    "kafka-topics precedes schema-subjects and kafka-cluster",
+    "schema-subjects precedes kafka-acls",
+    "kafka-acls precedes service-accounts because ACL principals reference service-account ids",
+    "service-accounts precede kafka-cluster and environment",
+    "network-dns-attachments precedes kafka-cluster",
+    "kafka-cluster precedes environment",
+    "residual-check is last and includes billing-lag disclosure"
+  ],
+  "residualChecklist": [
+    "No optional connector exists; if any connector was separately approved and created it is deleted and included in billing review.",
+    "No lab ecom.* topic, including the eleven event/DLQ topics, remains in the approved environment.",
+    "No lab Schema Registry subject/schema version remains; soft-deleted or retained subjects have explicit approval and owner.",
+    "No lab Kafka ACL row remains for lab principals, topics, cluster or groups.",
+    "No lab service account or API key remains; out-of-band keys are revoked/deleted and Vault reference 43 leases or injected credentials are rotated/revoked.",
+    "No lab network, PrivateLink attachment, peering or DNS record remains; customer route/security-group changes are reverted or approved/retained.",
+    "No lab Kafka cluster or environment remains.",
+    "Billing/usage review is scheduled after teardown because billing can lag; zero cost is never claimed.",
+    "Temporary local evidence contains no credentials, state, plan, tfvars, broker data, PII or customer data and is removed."
+  ],
+  "residualCommandsPlanOnly": [
+    "confluent environment list --format json (redacted review after approval; plan-only, NOT EXECUTED)",
+    "confluent kafka cluster list --environment REPLACE_WITH_APPROVED_ENVIRONMENT_ID (plan-only, NOT EXECUTED)",
+    "confluent kafka topic list --environment REPLACE_WITH_APPROVED_ENVIRONMENT_ID --cluster REPLACE_WITH_APPROVED_CLUSTER_ID (plan-only, NOT EXECUTED)",
+    "confluent schema-registry subject list --environment REPLACE_WITH_APPROVED_ENVIRONMENT_ID --cluster REPLACE_WITH_APPROVED_CLUSTER_ID (plan-only, NOT EXECUTED)",
+    "confluent iam service-account list (redacted review; plan-only, NOT EXECUTED)",
+    "approved provider billing/usage report review scheduled after teardown (NOT EXECUTED)",
+    "remove temporary local evidence directory after residual sign-off (local hygiene; NOT EXECUTED by this package)"
+  ]
+}

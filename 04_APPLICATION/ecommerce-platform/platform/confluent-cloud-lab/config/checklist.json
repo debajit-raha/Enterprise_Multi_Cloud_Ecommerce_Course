@@ -1,0 +1,175 @@
+{
+  "checklistVersion": 1,
+  "reference": "62",
+  "cloudActions": "NOT EXECUTED",
+  "areas": [
+    {
+      "area": "Approval gate",
+      "items": [
+        {
+          "id": "S62-01",
+          "localStatus": "VERIFIED_LOCAL_GATE",
+          "localEvidence": "Explicit approval fields, budget/time-box/owner and stop conditions validated; execution remains false until all fields exist",
+          "cloudEvidence": "NOT EXECUTED: written approval, account/region/tier, budget, time-box, teardown owner and stop conditions"
+        },
+        {
+          "id": "S62-02",
+          "localStatus": "VERIFIED_LOCAL_GATE",
+          "localEvidence": "Incomplete approvals rejected by deterministic gate; plan-only output never calls cloud",
+          "cloudEvidence": "NOT EXECUTED: human approval record before any cloud action"
+        }
+      ]
+    },
+    {
+      "area": "Official docs and tiers",
+      "items": [
+        {
+          "id": "S62-03",
+          "localStatus": "VERIFIED_STATIC_CHECKLIST",
+          "localEvidence": "Official docs checklist and tier verification rows exist with pricingVerified false",
+          "cloudEvidence": "NOT EXECUTED: official Confluent Cloud docs verification for tier/region/features/pricing and SLA boundaries; no price quotes stored"
+        }
+      ]
+    },
+    {
+      "area": "Terraform environment and cluster",
+      "items": [
+        {
+          "id": "S62-04",
+          "localStatus": "VERIFIED_STATIC_TERRAFORM",
+          "localEvidence": "Pinned provider 2.97.0 templates for environment and cluster pass fmt and static structure audit; provider init/validate/plan NOT EXECUTED",
+          "cloudEvidence": "NOT EXECUTED: terraform init/validate/plan/apply with approved credentials; environment/cluster creation"
+        }
+      ]
+    },
+    {
+      "area": "Topic catalog",
+      "items": [
+        {
+          "id": "S62-05",
+          "localStatus": "VERIFIED_LOCAL_CATALOG",
+          "localEvidence": "11 topics (7 primary reference-62 + 4 catalog extension/DLQ) match reference 61 catalog, retention, delete cleanup, key rationale and schema subjects",
+          "cloudEvidence": "NOT EXECUTED: approved Confluent Cloud topic creation/describe"
+        },
+        {
+          "id": "S62-06",
+          "localStatus": "VERIFIED_STATIC_GUARDRAILS",
+          "localEvidence": "No event topic compaction; auto-create not relied on; managed replication noted; catalog lists every topic explicitly",
+          "cloudEvidence": "NOT EXECUTED: broker-side cleanup/retention/ISR/cluster auto-create verification"
+        }
+      ]
+    },
+    {
+      "area": "Schema Registry compatibility",
+      "items": [
+        {
+          "id": "S62-07",
+          "localStatus": "VERIFIED_LOCAL_SCHEMA_GATE",
+          "localEvidence": "21 subjects and 8 evolution cases (3 compatible/5 breaking) evaluated offline with BACKWARD_TRANSITIVE; breaking rejected without version advance",
+          "cloudEvidence": "NOT EXECUTED: real subject configs, schema registration, compatibility rejection HTTP 409 and subject listing"
+        },
+        {
+          "id": "S62-08",
+          "localStatus": "VERIFIED_PLAN_ONLY",
+          "localEvidence": "Terraform templates declare subject configs and schemas using repository files; no registry call executed",
+          "cloudEvidence": "NOT EXECUTED: approved terraform plan/apply and Confluent CLI/curl schema verification"
+        }
+      ]
+    },
+    {
+      "area": "Identity and ACLs",
+      "items": [
+        {
+          "id": "S62-09",
+          "localStatus": "VERIFIED_LOCAL_IDENTITY",
+          "localEvidence": "9 least-privilege runtime service accounts and explicit allow ACL rows for owned topics/groups; cross-service writes and broad operations denied",
+          "cloudEvidence": "NOT EXECUTED: provider API key/service account creation and cloud ACL/RBAC enforcement"
+        },
+        {
+          "id": "S62-10",
+          "localStatus": "VERIFIED_STATIC_SECRET_BOUNDARY",
+          "localEvidence": "No API key resource, hardcoded keys or credentials in templates/config; operator replay not standing; secret manager boundary recorded",
+          "cloudEvidence": "NOT EXECUTED: Vault/secret-manager injection, operator identity, DLQ replay approval and post-teardown key revocation"
+        }
+      ]
+    },
+    {
+      "area": "Private networking and DNS",
+      "items": [
+        {
+          "id": "S62-11",
+          "localStatus": "VERIFIED_LOCAL_NETWORK_GATE",
+          "localEvidence": "PrivateLink/peering modes disabled by default and require explicit verified tier/region/DNS decision; conditional Terraform static checks pass",
+          "cloudEvidence": "NOT EXECUTED: tier/region availability verification, PrivateLink/peering attachment, DNS resolution and client connectivity"
+        }
+      ]
+    },
+    {
+      "area": "Connectors optional",
+      "items": [
+        {
+          "id": "S62-12",
+          "localStatus": "VERIFIED_STATIC_OPTIONAL",
+          "localEvidence": "Connectors disabled by default with separate approval/billing/teardown note",
+          "cloudEvidence": "NOT EXECUTED: connector availability, pricing, credential setup, creation and teardown"
+        }
+      ]
+    },
+    {
+      "area": "Secret management",
+      "items": [
+        {
+          "id": "S62-13",
+          "localStatus": "VERIFIED_LOCAL_SCANNER",
+          "localEvidence": "Scanner clean; no tfvars/state/plan/backend/credential/secret files; provider credentials only via Vault-injected environment at approved apply",
+          "cloudEvidence": "NOT EXECUTED: Vault reference 43 or approved secret manager injection/rotation and remote encrypted state governance"
+        }
+      ]
+    },
+    {
+      "area": "CLI and Console",
+      "items": [
+        {
+          "id": "S62-14",
+          "localStatus": "VERIFIED_PLAN_ONLY",
+          "localEvidence": "Plan-only Terraform/Confluent CLI/curl templates with REPLACE_WITH_* tokens and 10-stage Console navigation; executed=false",
+          "cloudEvidence": "NOT EXECUTED: redacted cloud CLI/Console output and live smoke/log/lag review"
+        }
+      ]
+    },
+    {
+      "area": "Teardown and residual",
+      "items": [
+        {
+          "id": "S62-15",
+          "localStatus": "VERIFIED_LOCAL_TEARDOWN_ORDER",
+          "localEvidence": "Order connectors->topics->schemas->ACLs->service accounts->network->cluster->environment->residual validated; inversion rejected",
+          "cloudEvidence": "NOT EXECUTED: approved cloud teardown in exact order and inventory/residual review"
+        },
+        {
+          "id": "S62-16",
+          "localStatus": "VERIFIED_LOCAL_RESIDUAL_CHECKLIST",
+          "localEvidence": "Residual checklist covers connectors, topics, subjects, ACLs, service accounts, keys, network/DNS, billing lag and temp evidence",
+          "cloudEvidence": "NOT EXECUTED: billing/usage review and residual-cost sign-off; zero cost never claimed"
+        }
+      ]
+    },
+    {
+      "area": "Validation and reporting",
+      "items": [
+        {
+          "id": "S62-17",
+          "localStatus": "VERIFIED_LOCAL_RUNNER",
+          "localEvidence": "Scanner, 58 tests, 11 deterministic scenarios (88/88 checks), 11-check static audit, contract validator, Terraform fmt check and verifier pass offline; no cache/DB/log/state residue",
+          "cloudEvidence": "NOT EXECUTED: approved cloud evidence bundle with redacted CLI/Console/API outputs"
+        },
+        {
+          "id": "S62-18",
+          "localStatus": "VERIFIED_OFFLINE_ONLY",
+          "localEvidence": "All cloud actions explicitly NOT EXECUTED; package does not claim tier features, prices, SLA, feature parity or exam guarantees",
+          "cloudEvidence": "NOT EXECUTED: post-lab report comparing approved actual results with expectations and updating map only after real validation"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "scope": "Deterministic local streaming lab scenarios. They run in-process against an in-memory event log and never contact Kafka, Schema Registry or Confluent Cloud.",
+  "cloudActions": "NOT EXECUTED",
+  "localOnly": true,
+  "scenarios": {
+    "catalog_integrity": {
+      "expectedEventTopics": 8,
+      "expectedDlqTopics": 3,
+      "expectedSubjects": 21
+    },
+    "sample_event_validation": {
+      "expectedEvents": 21,
+      "expectedSchemaFailures": 0
+    },
+    "schema_evolution": {
+      "expectedCompatible": 3,
+      "expectedBreaking": 5
+    },
+    "partition_ordering": {
+      "topic": "ecom.orders.v1",
+      "partitions": 12,
+      "keys": ["ord-1001", "ord-1002", "ord-1003"],
+      "eventsPerKey": 5
+    },
+    "consumer_rebalance": {
+      "topic": "ecom.orders.v1",
+      "partitions": 12,
+      "consumerCounts": [2, 3, 4],
+      "recordsPerPartition": 4
+    },
+    "offset_lag_replay": {
+      "partitions": 6,
+      "eventsProduced": 600,
+      "consumeBatch": 25,
+      "consumeCycles": 8,
+      "poisonRecords": 2,
+      "duplicateDeliveries": 3
+    },
+    "outbox_relay_retry": {
+      "rows": 12,
+      "batchSize": 50,
+      "maxAttempts": 10,
+      "transientFailureRows": 3,
+      "crashAfterAckRows": 2,
+      "permanentFailureRows": 1
+    },
+    "compaction_tombstone": {
+      "keys": 6,
+      "updatesPerKey": 3,
+      "tombstoneKeys": 1
+    },
+    "dlq_replay": {
+      "records": 8,
+      "poisonIndexes": [2, 5],
+      "transientIndexes": [6],
+      "replayAfterFix": true
+    },
+    "cli_plan": {
+      "expectedTopicCommands": 11,
+      "expectedSubjectCommands": 21
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "gateVersion": 1,
+  "scope": "Offline approval-gated Schema Registry subject/compatibility gate for reference 62. It validates the same 21 repository subjects and 8 evolution cases used by reference 61 against THE offline JSON Schema subset and an in-memory BACKWARD_TRANSITIVE registry. Real Confluent Schema Registry registration, compatibility enforcement, subject quotas and API responses are NOT EXECUTED.",
+  "cloudActions": "NOT EXECUTED",
+  "compatibility": "BACKWARD_TRANSITIVE",
+  "subjectNaming": "<topic>-<eventType>-value",
+  "subjectCount": 21,
+  "subjectSource": "contracts/subjects.json",
+  "schemaSource": "contracts/schemas/events/*.schema.json",
+  "registrationMode": "plan-only via Terraform confluent_subject_config and confluent_schema templates; no registry call executed",
+  "softDeleteDefault": true,
+  "hardDeleteRequiresApproval": true,
+  "evolutionPolicy": {
+    "compatibility": "BACKWARD_TRANSITIVE",
+    "ruleSummary": "A new schema version must accept every payload accepted by all previous versions of the same subject. Additive optional fields are compatible; new required fields, removed required fields, narrowed types, changed constants, removed enum values and changed formats are breaking. Breaking changes require a new major topic/version and a dual-publish/consume window.",
+    "notExecutedNote": "Evaluated offline against the JSON Schema subset used by this repository; no real Schema Registry call is made by the local lab."
+  },
+  "cases": [
+    {
+      "name": "additive_optional_field",
+      "description": "Add an optional field without changing required fields or existing property constraints.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "widen_string_to_string_or_null",
+      "description": "Allow null in addition to string for an existing optional field.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "add_required_field",
+      "description": "Add a new required field so old payloads no longer validate.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "remove_required_field",
+      "description": "Remove a previously required field from required list while old data still contains it; with additionalProperties true the old payload validates, so this is only compatible when the field remains optional.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "narrow_type_to_integer",
+      "description": "Narrow an existing string-typed field (aggregateId) to integer so prior valid string payloads become invalid.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "change_const",
+      "description": "Change a const value such as producer or eventVersion.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "remove_enum_value",
+      "description": "Remove an existing enum value so old payloads become invalid.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "forbid_additional_properties",
+      "description": "Switch additionalProperties from true to false while old payloads contain extra fields.",
+      "expected": "BREAKING"
+    }
+  ],
+  "notes": [
+    "NOT EXECUTED: no Schema Registry subject config, schema registration, compatibility probe or HTTP response was executed against Confluent Cloud; this gate evaluates repository JSON Schema files offline only.",
+    "Every registered event subject must be set to BACKWARD_TRANSITIVE before schema registration in the approved cloud lab.",
+    "Breaking evolution requires a new major topic/version and dual-publish/consume window, never an in-place breaking mutation.",
+    "Schema Registry package/tier subject quota and JSON Schema support must be verified from official docs at approval time; not claimed here."
+  ]
+}

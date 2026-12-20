@@ -1,0 +1,49 @@
+{
+  "evolutionPolicy": {
+    "compatibility": "BACKWARD_TRANSITIVE",
+    "ruleSummary": "A new schema version must accept every payload accepted by all previous versions of the same subject. Additive optional fields are compatible; new required fields, removed required fields, narrowed types, changed constants, removed enum values and changed formats are breaking. Breaking changes require a new major topic/version and a dual-publish/consume window.",
+    "notExecutedNote": "Evaluated offline against the JSON Schema subset used by this repository; no real Schema Registry call is made by the local lab."
+  },
+  "cases": [
+    {
+      "name": "additive_optional_field",
+      "description": "Add an optional field without changing required fields or existing property constraints.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "widen_string_to_string_or_null",
+      "description": "Allow null in addition to string for an existing optional field.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "add_required_field",
+      "description": "Add a new required field so old payloads no longer validate.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "remove_required_field",
+      "description": "Remove a previously required field from required list while old data still contains it; with additionalProperties true the old payload validates, so this is only compatible when the field remains optional.",
+      "expected": "COMPATIBLE"
+    },
+    {
+      "name": "narrow_type_to_integer",
+      "description": "Change a number field to integer while existing data contains fractional values.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "change_const",
+      "description": "Change a const value such as producer or eventVersion.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "remove_enum_value",
+      "description": "Remove an existing enum value so old payloads become invalid.",
+      "expected": "BREAKING"
+    },
+    {
+      "name": "forbid_additional_properties",
+      "description": "Switch additionalProperties from true to false while old payloads contain extra fields.",
+      "expected": "BREAKING"
+    }
+  ]
+}

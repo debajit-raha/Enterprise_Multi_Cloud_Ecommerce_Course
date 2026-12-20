@@ -1,0 +1,152 @@
+{
+  "scope": "Reference 61 hands-on streaming checklist. Local simulator/static items are executed by this package; the real local loopback Docker Kafka 4.4.0 + Schema Registry 8.4.1 drill was executed separately on 2026-12-20 and torn down; cloud broker/Confluent items are NOT EXECUTED.",
+  "cloudActions": "NOT EXECUTED",
+  "areas": [
+    {
+      "area": "Topic catalog",
+      "items": [
+        {
+          "id": "S61-01",
+          "check": "Every ecom.* topic and DLQ is cataloged with partitions, retention, cleanup policy, key and owners",
+          "localEvidence": "topic-catalog.json derived from AsyncAPI channels, subjects.json and service defaults; catalog integrity scenario",
+          "cloudEvidence": "Approved broker topic describe output (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-02",
+          "check": "Compaction decision is explicit per topic",
+          "localEvidence": "All event topics use delete; synthetic lab.compacted.v1 demonstrates compaction/tombstones only in simulator",
+          "cloudEvidence": "Approved cluster cleanup.policy verification (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Schema Registry and evolution",
+      "items": [
+        {
+          "id": "S61-03",
+          "check": "Every event type has a JSON Schema subject with BACKWARD_TRANSITIVE compatibility",
+          "localEvidence": "21 subjects validated offline; sample events validate against repo schemas; separate local loopback Schema Registry 8.4.1 drill registered all 21 subjects with BACKWARD_TRANSITIVE (2026-12-20, torn down)",
+          "cloudEvidence": "Real Schema Registry subject/version listing (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-04",
+          "check": "Breaking schema changes are rejected and require a new major topic/version",
+          "localEvidence": "schema_evolution scenario: additive compatible, required/type/const/enum/additionalProperties breaking; local loopback registry probe accepted additive change and rejected breaking change HTTP 409 (torn down)",
+          "cloudEvidence": "Registry 409/422 compatibility rejection evidence (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Events and envelopes",
+      "items": [
+        {
+          "id": "S61-05",
+          "check": "Envelope carries eventId, eventType, eventVersion, occurredAt, producer, aggregateId, correlationId and schemaSubject",
+          "localEvidence": "21 reconstructed sample events from service factories validated against schemas",
+          "cloudEvidence": "Captured broker messages with headers (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-06",
+          "check": "No raw email, phone, card data or document bytes in event payloads",
+          "localEvidence": "Schema audit forbids those required fields; storage topic carries metadata only",
+          "cloudEvidence": "Redacted message inspection in approved lab (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Partitions, keys and ordering",
+      "items": [
+        {
+          "id": "S61-07",
+          "check": "Records are keyed by aggregateId and ordered only per partition key",
+          "localEvidence": "murmur2-compatible partition simulation proves same-key same-partition and per-key order; separate local loopback drill produced/consumed ecom.orders.v1 with headers and observed same-key ordering (torn down)",
+          "cloudEvidence": "Broker key/partition/offset inspection (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-08",
+          "check": "Partition count and consumer count are planned with headroom",
+          "localEvidence": "Topic catalog proposal plus consumer group rebalance simulation for 2/3/4 consumers on 12 partitions",
+          "cloudEvidence": "Approved load/lag observation (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Consumer groups, offsets, lag and replay",
+      "items": [
+        {
+          "id": "S61-09",
+          "check": "Consumers use manual commit, seek on transient failure and idempotent ingestion by eventId",
+          "localEvidence": "Repository source review of notification/audit consumers and ingestion dedupe",
+          "cloudEvidence": "Approved consumer-group describe and replay drill (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-10",
+          "check": "Offsets/lag/replay calculations match consumer batch size",
+          "localEvidence": "600-event simulator plus separate local loopback consumer-group describe showing committed offsets/lag 0 and --reset-offsets --dry-run only (group deleted, torn down)",
+          "cloudEvidence": "Real kafka-consumer-groups lag/reset evidence (NOT EXECUTED)"
+        },
+        {
+          "id": "S61-11",
+          "check": "DLQ handoff copies headers and records dlq-error/source metadata; replay is operator-gated",
+          "localEvidence": "DLQ simulation and repository source review; analytics parser DLQ gap recorded",
+          "cloudEvidence": "Approved DLQ produce/inspect/replay evidence (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Outbox relay and delivery semantics",
+      "items": [
+        {
+          "id": "S61-12",
+          "check": "Transactional outbox, synchronous ack-gated publish and at-least-once duplicate handling",
+          "localEvidence": "Outbox relay retry/crash-after-ack simulation plus relay source review; duplicates deduped by eventId",
+          "cloudEvidence": "Approved broker acknowledgement and duplicate injection (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "ACLs, identities and security",
+      "items": [
+        {
+          "id": "S61-13",
+          "check": "Per-service least-privilege topic/group ACLs and secret handling are planned",
+          "localEvidence": "CLI plan includes ACL command templates with principal placeholders only; no credentials stored",
+          "cloudEvidence": "Approved service-account/ACL listing and secret-manager evidence (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "CLI and Console operations",
+      "items": [
+        {
+          "id": "S61-14",
+          "check": "Topic/schema/produce/consume/group/ACL commands and Console navigation are documented",
+          "localEvidence": "CLI plan generator and README navigation; no cloud command executed; local loopback topic/produce/consume/group commands executed with kafka:29092 bootstrap and torn down; Console not exercised",
+          "cloudEvidence": "Redacted terminal/Console output (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Comparison and migration",
+      "items": [
+        {
+          "id": "S61-15",
+          "check": "Situation-based comparison with pros/cons/impact and non-equivalence warnings",
+          "localEvidence": "platform-comparison.json scored qualitatively; nine platforms with warnings and decision guide",
+          "cloudEvidence": "Official pricing/limit verification before paid decision (NOT EXECUTED)"
+        }
+      ]
+    },
+    {
+      "area": "Teardown and honesty",
+      "items": [
+        {
+          "id": "S61-16",
+          "check": "Local processes/containers and any approved cloud resources are torn down; claims are evidence-backed",
+          "localEvidence": "VERIFIED_SCAN_AND_VERIFIER: no cloud action; local loopback compose torn down with no container/network/port residue; no state/secrets/caches",
+          "cloudEvidence": "Approved teardown/residual/cost review (NOT EXECUTED)"
+        }
+      ]
+    }
+  ]
+}

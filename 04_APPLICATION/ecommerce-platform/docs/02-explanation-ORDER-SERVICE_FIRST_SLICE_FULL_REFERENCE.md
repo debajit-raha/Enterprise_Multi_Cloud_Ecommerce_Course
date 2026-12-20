@@ -853,7 +853,7 @@ curl -i -X POST http://localhost:8080/v1/orders \
   -H 'X-Correlation-Id: local-demo-1' \
   -d '{"customerRef":"cust_synthetic_001","currency":"USD","lines":[{"sku":"SKU-001","quantity":2,"unitPriceMinor":1299}]}'
 ```
-```
+
 
 ### 🧒 What is this file? (Analogy)
 

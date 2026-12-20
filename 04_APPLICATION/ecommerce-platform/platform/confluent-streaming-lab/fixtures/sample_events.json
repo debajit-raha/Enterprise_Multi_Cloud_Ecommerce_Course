@@ -1,0 +1,751 @@
+{
+  "scope": "Reconstructed deterministic sample events matching the repository service outbox factories and the committed JSON Schema contracts. These are not captured runtime records and no broker or Schema Registry was contacted.",
+  "generatedFor": "reference-61-local-streaming-lab",
+  "events": [
+    {
+      "eventType": "catalog.product.created.v1",
+      "topic": "ecom.catalog.v1",
+      "subject": "ecom.catalog.v1-catalog.product.created.v1-value",
+      "key": "prod_1001",
+      "headers": {
+        "eventId": "11111111-1111-4111-8111-111111111101",
+        "eventType": "catalog.product.created.v1",
+        "correlationId": "corr-catalog-1001",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.created.v1-value",
+        "traceparent": "00-11111111111111111111111111111101-1111111111111101-01"
+      },
+      "envelope": {
+        "eventId": "11111111-1111-4111-8111-111111111101",
+        "eventType": "catalog.product.created.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:00:01Z",
+        "producer": "catalog-service",
+        "aggregateType": "Product",
+        "aggregateId": "prod_1001",
+        "correlationId": "corr-catalog-1001",
+        "causationId": null,
+        "traceparent": "00-11111111111111111111111111111101-1111111111111101-01",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.created.v1-value",
+        "payload": {
+          "productId": "prod_1001",
+          "sku": "SKU-KEYBOARD-01",
+          "title": "Mechanical Keyboard",
+          "price": {
+            "amountMinor": 12999,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "category": "peripherals",
+          "status": "ACTIVE",
+          "version": 1
+        }
+      }
+    },
+    {
+      "eventType": "catalog.product.updated.v1",
+      "topic": "ecom.catalog.v1",
+      "subject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+      "key": "prod_1001",
+      "headers": {
+        "eventId": "11111111-1111-4111-8111-111111111102",
+        "eventType": "catalog.product.updated.v1",
+        "correlationId": "corr-catalog-1002",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+        "traceparent": "00-11111111111111111111111111111102-1111111111111102-01"
+      },
+      "envelope": {
+        "eventId": "11111111-1111-4111-8111-111111111102",
+        "eventType": "catalog.product.updated.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:00:02Z",
+        "producer": "catalog-service",
+        "aggregateType": "Product",
+        "aggregateId": "prod_1001",
+        "correlationId": "corr-catalog-1002",
+        "causationId": null,
+        "traceparent": "00-11111111111111111111111111111102-1111111111111102-01",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.updated.v1-value",
+        "payload": {
+          "productId": "prod_1001",
+          "changedFields": ["title", "price"],
+          "version": 2,
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "eventType": "catalog.product.archived.v1",
+      "topic": "ecom.catalog.v1",
+      "subject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+      "key": "prod_1002",
+      "headers": {
+        "eventId": "11111111-1111-4111-8111-111111111103",
+        "eventType": "catalog.product.archived.v1",
+        "correlationId": "corr-catalog-1003",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+        "traceparent": "00-11111111111111111111111111111103-1111111111111103-01"
+      },
+      "envelope": {
+        "eventId": "11111111-1111-4111-8111-111111111103",
+        "eventType": "catalog.product.archived.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:00:03Z",
+        "producer": "catalog-service",
+        "aggregateType": "Product",
+        "aggregateId": "prod_1002",
+        "correlationId": "corr-catalog-1003",
+        "causationId": null,
+        "traceparent": "00-11111111111111111111111111111103-1111111111111103-01",
+        "schemaSubject": "ecom.catalog.v1-catalog.product.archived.v1-value",
+        "payload": {
+          "productId": "prod_1002",
+          "reason": "DISCONTINUED",
+          "version": 3
+        }
+      }
+    },
+    {
+      "eventType": "inventory.stock.reserved.v1",
+      "topic": "ecom.inventory.v1",
+      "subject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+      "key": "resv_2001",
+      "headers": {
+        "eventId": "22222222-2222-4222-8222-222222222201",
+        "eventType": "inventory.stock.reserved.v1",
+        "correlationId": "corr-inventory-2001",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+        "traceparent": "00-22222222222222222222222222222201-2222222222222201-01"
+      },
+      "envelope": {
+        "eventId": "22222222-2222-4222-8222-222222222201",
+        "eventType": "inventory.stock.reserved.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:01:01Z",
+        "producer": "inventory-service",
+        "aggregateType": "Inventory",
+        "aggregateId": "resv_2001",
+        "correlationId": "corr-inventory-2001",
+        "causationId": null,
+        "traceparent": "00-22222222222222222222222222222201-2222222222222201-01",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.reserved.v1-value",
+        "payload": {
+          "reservationId": "resv_2001",
+          "orderId": "ord_3001",
+          "sku": "SKU-KEYBOARD-01",
+          "quantity": 2,
+          "status": "RESERVED"
+        }
+      }
+    },
+    {
+      "eventType": "inventory.stock.released.v1",
+      "topic": "ecom.inventory.v1",
+      "subject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+      "key": "resv_2002",
+      "headers": {
+        "eventId": "22222222-2222-4222-8222-222222222202",
+        "eventType": "inventory.stock.released.v1",
+        "correlationId": "corr-inventory-2002",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+        "traceparent": "00-22222222222222222222222222222202-2222222222222202-01"
+      },
+      "envelope": {
+        "eventId": "22222222-2222-4222-8222-222222222202",
+        "eventType": "inventory.stock.released.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:01:02Z",
+        "producer": "inventory-service",
+        "aggregateType": "Inventory",
+        "aggregateId": "resv_2002",
+        "correlationId": "corr-inventory-2002",
+        "causationId": null,
+        "traceparent": "00-22222222222222222222222222222202-2222222222222202-01",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.released.v1-value",
+        "payload": {
+          "reservationId": "resv_2002",
+          "orderId": "ord_3002",
+          "sku": "SKU-MOUSE-02",
+          "quantity": 1,
+          "reason": "PAYMENT_FAILED"
+        }
+      }
+    },
+    {
+      "eventType": "inventory.stock.adjusted.v1",
+      "topic": "ecom.inventory.v1",
+      "subject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+      "key": "SKU-KEYBOARD-01",
+      "headers": {
+        "eventId": "22222222-2222-4222-8222-222222222203",
+        "eventType": "inventory.stock.adjusted.v1",
+        "correlationId": "corr-inventory-2003",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+        "traceparent": "00-22222222222222222222222222222203-2222222222222203-01"
+      },
+      "envelope": {
+        "eventId": "22222222-2222-4222-8222-222222222203",
+        "eventType": "inventory.stock.adjusted.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:01:03Z",
+        "producer": "inventory-service",
+        "aggregateType": "Inventory",
+        "aggregateId": "SKU-KEYBOARD-01",
+        "correlationId": "corr-inventory-2003",
+        "causationId": null,
+        "traceparent": "00-22222222222222222222222222222203-2222222222222203-01",
+        "schemaSubject": "ecom.inventory.v1-inventory.stock.adjusted.v1-value",
+        "payload": {
+          "sku": "SKU-KEYBOARD-01",
+          "delta": 25,
+          "reason": "RESTOCK",
+          "actorRef": "operator_42",
+          "onHandQuantity": 125,
+          "reservedQuantity": 2,
+          "availableQuantity": 123
+        }
+      }
+    },
+    {
+      "eventType": "orders.order.placed.v1",
+      "topic": "ecom.orders.v1",
+      "subject": "ecom.orders.v1-orders.order.placed.v1-value",
+      "key": "ord_3001",
+      "headers": {
+        "eventId": "33333333-3333-4333-8333-333333333301",
+        "eventType": "orders.order.placed.v1",
+        "correlationId": "corr-order-3001",
+        "schemaSubject": "ecom.orders.v1-orders.order.placed.v1-value",
+        "traceparent": "00-33333333333333333333333333333301-3333333333333301-01"
+      },
+      "envelope": {
+        "eventId": "33333333-3333-4333-8333-333333333301",
+        "eventType": "orders.order.placed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:02:01Z",
+        "producer": "order-service",
+        "aggregateType": "Order",
+        "aggregateId": "ord_3001",
+        "correlationId": "corr-order-3001",
+        "causationId": null,
+        "traceparent": "00-33333333333333333333333333333301-3333333333333301-01",
+        "schemaSubject": "ecom.orders.v1-orders.order.placed.v1-value",
+        "payload": {
+          "orderId": "ord_3001",
+          "customerRef": "cust_9001",
+          "status": "PLACED",
+          "lines": [
+            {
+              "sku": "SKU-KEYBOARD-01",
+              "quantity": 2,
+              "unitPriceMinor": 12999,
+              "lineTotalMinor": 25998
+            }
+          ],
+          "total": {
+            "amountMinor": 25998,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "placedAt": "2026-12-20T10:02:01Z"
+        }
+      }
+    },
+    {
+      "eventType": "orders.order.confirmed.v1",
+      "topic": "ecom.orders.v1",
+      "subject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+      "key": "ord_3001",
+      "headers": {
+        "eventId": "33333333-3333-4333-8333-333333333302",
+        "eventType": "orders.order.confirmed.v1",
+        "correlationId": "corr-order-3001",
+        "schemaSubject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+        "traceparent": "00-33333333333333333333333333333302-3333333333333302-01"
+      },
+      "envelope": {
+        "eventId": "33333333-3333-4333-8333-333333333302",
+        "eventType": "orders.order.confirmed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:02:02Z",
+        "producer": "order-service",
+        "aggregateType": "Order",
+        "aggregateId": "ord_3001",
+        "correlationId": "corr-order-3001",
+        "causationId": null,
+        "traceparent": "00-33333333333333333333333333333302-3333333333333302-01",
+        "schemaSubject": "ecom.orders.v1-orders.order.confirmed.v1-value",
+        "payload": {
+          "orderId": "ord_3001",
+          "paymentId": "pay_4001",
+          "customerRef": "cust_9001",
+          "status": "CONFIRMED",
+          "confirmedAt": "2026-12-20T10:02:02Z"
+        }
+      }
+    },
+    {
+      "eventType": "orders.order.cancelled.v1",
+      "topic": "ecom.orders.v1",
+      "subject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+      "key": "ord_3002",
+      "headers": {
+        "eventId": "33333333-3333-4333-8333-333333333303",
+        "eventType": "orders.order.cancelled.v1",
+        "correlationId": "corr-order-3002",
+        "schemaSubject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+        "traceparent": "00-33333333333333333333333333333303-3333333333333303-01"
+      },
+      "envelope": {
+        "eventId": "33333333-3333-4333-8333-333333333303",
+        "eventType": "orders.order.cancelled.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:02:03Z",
+        "producer": "order-service",
+        "aggregateType": "Order",
+        "aggregateId": "ord_3002",
+        "correlationId": "corr-order-3002",
+        "causationId": null,
+        "traceparent": "00-33333333333333333333333333333303-3333333333333303-01",
+        "schemaSubject": "ecom.orders.v1-orders.order.cancelled.v1-value",
+        "payload": {
+          "orderId": "ord_3002",
+          "customerRef": "cust_9002",
+          "status": "CANCELLED",
+          "reason": "CUSTOMER_REQUEST",
+          "cancelledAt": "2026-12-20T10:02:03Z"
+        }
+      }
+    },
+    {
+      "eventType": "orders.order.failed.v1",
+      "topic": "ecom.orders.v1",
+      "subject": "ecom.orders.v1-orders.order.failed.v1-value",
+      "key": "ord_3003",
+      "headers": {
+        "eventId": "33333333-3333-4333-8333-333333333304",
+        "eventType": "orders.order.failed.v1",
+        "correlationId": "corr-order-3003",
+        "schemaSubject": "ecom.orders.v1-orders.order.failed.v1-value",
+        "traceparent": "00-33333333333333333333333333333304-3333333333333304-01"
+      },
+      "envelope": {
+        "eventId": "33333333-3333-4333-8333-333333333304",
+        "eventType": "orders.order.failed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:02:04Z",
+        "producer": "order-service",
+        "aggregateType": "Order",
+        "aggregateId": "ord_3003",
+        "correlationId": "corr-order-3003",
+        "causationId": null,
+        "traceparent": "00-33333333333333333333333333333304-3333333333333304-01",
+        "schemaSubject": "ecom.orders.v1-orders.order.failed.v1-value",
+        "payload": {
+          "orderId": "ord_3003",
+          "customerRef": "cust_9003",
+          "status": "FAILED",
+          "reasonCode": "INSUFFICIENT_STOCK",
+          "failedStep": "INVENTORY_RESERVE",
+          "failedAt": "2026-12-20T10:02:04Z"
+        }
+      }
+    },
+    {
+      "eventType": "payments.payment.authorized.v1",
+      "topic": "ecom.payments.v1",
+      "subject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+      "key": "pay_4001",
+      "headers": {
+        "eventId": "44444444-4444-4444-8444-444444444401",
+        "eventType": "payments.payment.authorized.v1",
+        "correlationId": "corr-pay-4001",
+        "schemaSubject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+        "traceparent": "00-44444444444444444444444444444401-4444444444444401-01"
+      },
+      "envelope": {
+        "eventId": "44444444-4444-4444-8444-444444444401",
+        "eventType": "payments.payment.authorized.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:03:01Z",
+        "producer": "payment-service",
+        "aggregateType": "Payment",
+        "aggregateId": "pay_4001",
+        "correlationId": "corr-pay-4001",
+        "causationId": null,
+        "traceparent": "00-44444444444444444444444444444401-4444444444444401-01",
+        "schemaSubject": "ecom.payments.v1-payments.payment.authorized.v1-value",
+        "payload": {
+          "paymentId": "pay_4001",
+          "orderId": "ord_3001",
+          "status": "AUTHORIZED",
+          "amount": {
+            "amountMinor": 25998,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "provider": "SYNTHETIC_PAY",
+          "providerReference": "prov_ref_4001",
+          "authorizedAt": "2026-12-20T10:03:01Z"
+        }
+      }
+    },
+    {
+      "eventType": "payments.payment.captured.v1",
+      "topic": "ecom.payments.v1",
+      "subject": "ecom.payments.v1-payments.payment.captured.v1-value",
+      "key": "pay_4001",
+      "headers": {
+        "eventId": "44444444-4444-4444-8444-444444444402",
+        "eventType": "payments.payment.captured.v1",
+        "correlationId": "corr-pay-4001",
+        "schemaSubject": "ecom.payments.v1-payments.payment.captured.v1-value",
+        "traceparent": "00-44444444444444444444444444444402-4444444444444402-01"
+      },
+      "envelope": {
+        "eventId": "44444444-4444-4444-8444-444444444402",
+        "eventType": "payments.payment.captured.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:03:02Z",
+        "producer": "payment-service",
+        "aggregateType": "Payment",
+        "aggregateId": "pay_4001",
+        "correlationId": "corr-pay-4001",
+        "causationId": null,
+        "traceparent": "00-44444444444444444444444444444402-4444444444444402-01",
+        "schemaSubject": "ecom.payments.v1-payments.payment.captured.v1-value",
+        "payload": {
+          "paymentId": "pay_4001",
+          "orderId": "ord_3001",
+          "status": "CAPTURED",
+          "amount": {
+            "amountMinor": 25998,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "provider": "SYNTHETIC_PAY",
+          "providerReference": "prov_ref_4001",
+          "capturedAt": "2026-12-20T10:03:02Z"
+        }
+      }
+    },
+    {
+      "eventType": "payments.payment.failed.v1",
+      "topic": "ecom.payments.v1",
+      "subject": "ecom.payments.v1-payments.payment.failed.v1-value",
+      "key": "pay_4002",
+      "headers": {
+        "eventId": "44444444-4444-4444-8444-444444444403",
+        "eventType": "payments.payment.failed.v1",
+        "correlationId": "corr-pay-4002",
+        "schemaSubject": "ecom.payments.v1-payments.payment.failed.v1-value",
+        "traceparent": "00-44444444444444444444444444444403-4444444444444403-01"
+      },
+      "envelope": {
+        "eventId": "44444444-4444-4444-8444-444444444403",
+        "eventType": "payments.payment.failed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:03:03Z",
+        "producer": "payment-service",
+        "aggregateType": "Payment",
+        "aggregateId": "pay_4002",
+        "correlationId": "corr-pay-4002",
+        "causationId": null,
+        "traceparent": "00-44444444444444444444444444444403-4444444444444403-01",
+        "schemaSubject": "ecom.payments.v1-payments.payment.failed.v1-value",
+        "payload": {
+          "paymentId": "pay_4002",
+          "orderId": "ord_3002",
+          "status": "FAILED",
+          "amount": {
+            "amountMinor": 4999,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "provider": "SYNTHETIC_PAY",
+          "reasonCode": "PROVIDER_DECLINED",
+          "failedAt": "2026-12-20T10:03:03Z"
+        }
+      }
+    },
+    {
+      "eventType": "payments.payment.refunded.v1",
+      "topic": "ecom.payments.v1",
+      "subject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+      "key": "pay_4001",
+      "headers": {
+        "eventId": "44444444-4444-4444-8444-444444444404",
+        "eventType": "payments.payment.refunded.v1",
+        "correlationId": "corr-pay-4001",
+        "schemaSubject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+        "traceparent": "00-44444444444444444444444444444404-4444444444444404-01"
+      },
+      "envelope": {
+        "eventId": "44444444-4444-4444-8444-444444444404",
+        "eventType": "payments.payment.refunded.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:03:04Z",
+        "producer": "payment-service",
+        "aggregateType": "Payment",
+        "aggregateId": "pay_4001",
+        "correlationId": "corr-pay-4001",
+        "causationId": null,
+        "traceparent": "00-44444444444444444444444444444404-4444444444444404-01",
+        "schemaSubject": "ecom.payments.v1-payments.payment.refunded.v1-value",
+        "payload": {
+          "paymentId": "pay_4001",
+          "orderId": "ord_3001",
+          "status": "REFUNDED",
+          "amount": {
+            "amountMinor": 25998,
+            "currency": "USD"
+          },
+          "currency": "USD",
+          "provider": "SYNTHETIC_PAY",
+          "refundId": "ref_4001",
+          "refundAmountMinor": 25998,
+          "reason": "RETURNED_ITEM",
+          "refundedAt": "2026-12-20T10:03:04Z"
+        }
+      }
+    },
+    {
+      "eventType": "invoices.invoice.upload_requested.v1",
+      "topic": "ecom.invoices.v1",
+      "subject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+      "key": "inv_5001",
+      "headers": {
+        "eventId": "55555555-5555-4555-8555-555555555501",
+        "eventType": "invoices.invoice.upload_requested.v1",
+        "correlationId": "corr-invoice-5001",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+        "traceparent": "00-55555555555555555555555555555501-5555555555555501-01"
+      },
+      "envelope": {
+        "eventId": "55555555-5555-4555-8555-555555555501",
+        "eventType": "invoices.invoice.upload_requested.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:04:01Z",
+        "producer": "invoice-service",
+        "aggregateType": "Invoice",
+        "aggregateId": "inv_5001",
+        "correlationId": "corr-invoice-5001",
+        "causationId": null,
+        "traceparent": "00-55555555555555555555555555555501-5555555555555501-01",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.upload_requested.v1-value",
+        "payload": {
+          "invoiceId": "inv_5001",
+          "orderId": "ord_3001",
+          "objectKey": "invoices/inv_5001/upload.pdf",
+          "expiresAt": "2026-12-20T10:14:01Z",
+          "contentType": "application/pdf",
+          "sizeBytes": 48213
+        }
+      }
+    },
+    {
+      "eventType": "invoices.invoice.processed.v1",
+      "topic": "ecom.invoices.v1",
+      "subject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+      "key": "inv_5001",
+      "headers": {
+        "eventId": "55555555-5555-4555-8555-555555555502",
+        "eventType": "invoices.invoice.processed.v1",
+        "correlationId": "corr-invoice-5001",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+        "traceparent": "00-55555555555555555555555555555502-5555555555555502-01"
+      },
+      "envelope": {
+        "eventId": "55555555-5555-4555-8555-555555555502",
+        "eventType": "invoices.invoice.processed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:04:02Z",
+        "producer": "invoice-service",
+        "aggregateType": "Invoice",
+        "aggregateId": "inv_5001",
+        "correlationId": "corr-invoice-5001",
+        "causationId": null,
+        "traceparent": "00-55555555555555555555555555555502-5555555555555502-01",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.processed.v1-value",
+        "payload": {
+          "invoiceId": "inv_5001",
+          "orderId": "ord_3001",
+          "documentId": "doc_5001",
+          "objectKey": "invoices/inv_5001/upload.pdf",
+          "status": "PROCESSED",
+          "contentType": "application/pdf",
+          "sizeBytes": 48213,
+          "processedAt": "2026-12-20T10:04:02Z"
+        }
+      }
+    },
+    {
+      "eventType": "invoices.invoice.failed.v1",
+      "topic": "ecom.invoices.v1",
+      "subject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+      "key": "inv_5002",
+      "headers": {
+        "eventId": "55555555-5555-4555-8555-555555555503",
+        "eventType": "invoices.invoice.failed.v1",
+        "correlationId": "corr-invoice-5002",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+        "traceparent": "00-55555555555555555555555555555503-5555555555555503-01"
+      },
+      "envelope": {
+        "eventId": "55555555-5555-4555-8555-555555555503",
+        "eventType": "invoices.invoice.failed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:04:03Z",
+        "producer": "invoice-service",
+        "aggregateType": "Invoice",
+        "aggregateId": "inv_5002",
+        "correlationId": "corr-invoice-5002",
+        "causationId": null,
+        "traceparent": "00-55555555555555555555555555555503-5555555555555503-01",
+        "schemaSubject": "ecom.invoices.v1-invoices.invoice.failed.v1-value",
+        "payload": {
+          "invoiceId": "inv_5002",
+          "orderId": "ord_3002",
+          "reasonCode": "TEMPLATE_RENDER_ERROR",
+          "quarantineReference": "quarantine/inv_5002/upload.pdf",
+          "failedAt": "2026-12-20T10:04:03Z"
+        }
+      }
+    },
+    {
+      "eventType": "invoices.storage.object_uploaded.v1",
+      "topic": "ecom.invoices.storage.v1",
+      "subject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+      "key": "inv_5001",
+      "headers": {
+        "eventId": "56565656-5656-4656-8656-565656565601",
+        "eventType": "invoices.storage.object_uploaded.v1",
+        "correlationId": "corr-invoice-storage-5001",
+        "schemaSubject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+        "traceparent": "00-56565656565656565656565656565601-5656565656565601-01"
+      },
+      "envelope": {
+        "eventId": "56565656-5656-4656-8656-565656565601",
+        "eventType": "invoices.storage.object_uploaded.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:04:04Z",
+        "producer": "invoice-storage",
+        "aggregateType": "Invoice",
+        "aggregateId": "inv_5001",
+        "correlationId": "corr-invoice-storage-5001",
+        "causationId": null,
+        "traceparent": "00-56565656565656565656565656565601-5656565656565601-01",
+        "schemaSubject": "ecom.invoices.storage.v1-invoices.storage.object_uploaded.v1-value",
+        "payload": {
+          "invoiceId": "inv_5001",
+          "objectKey": "invoices/inv_5001/upload.pdf",
+          "bucket": "ecom-invoices-local",
+          "etag": "5d41402abc4b2a76b9719d911017c592",
+          "sizeBytes": 48213,
+          "contentType": "application/pdf"
+        }
+      }
+    },
+    {
+      "eventType": "notifications.notification.sent.v1",
+      "topic": "ecom.notifications.v1",
+      "subject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+      "key": "ntf_6001",
+      "headers": {
+        "eventId": "66666666-6666-4666-8666-666666666601",
+        "eventType": "notifications.notification.sent.v1",
+        "correlationId": "corr-notify-6001",
+        "schemaSubject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+        "traceparent": "00-66666666666666666666666666666601-6666666666666601-01"
+      },
+      "envelope": {
+        "eventId": "66666666-6666-4666-8666-666666666601",
+        "eventType": "notifications.notification.sent.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:05:01Z",
+        "producer": "notification-service",
+        "aggregateType": "Notification",
+        "aggregateId": "ntf_6001",
+        "correlationId": "corr-notify-6001",
+        "causationId": null,
+        "traceparent": "00-66666666666666666666666666666601-6666666666666601-01",
+        "schemaSubject": "ecom.notifications.v1-notifications.notification.sent.v1-value",
+        "payload": {
+          "notificationId": "ntf_6001",
+          "channel": "EMAIL",
+          "templateRef": "order-confirmed-v1",
+          "targetRef": "cust_9001",
+          "attempts": 1,
+          "status": "SENT"
+        }
+      }
+    },
+    {
+      "eventType": "notifications.notification.failed.v1",
+      "topic": "ecom.notifications.v1",
+      "subject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+      "key": "ntf_6002",
+      "headers": {
+        "eventId": "66666666-6666-4666-8666-666666666602",
+        "eventType": "notifications.notification.failed.v1",
+        "correlationId": "corr-notify-6002",
+        "schemaSubject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+        "traceparent": "00-66666666666666666666666666666602-6666666666666602-01"
+      },
+      "envelope": {
+        "eventId": "66666666-6666-4666-8666-666666666602",
+        "eventType": "notifications.notification.failed.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:05:02Z",
+        "producer": "notification-service",
+        "aggregateType": "Notification",
+        "aggregateId": "ntf_6002",
+        "correlationId": "corr-notify-6002",
+        "causationId": null,
+        "traceparent": "00-66666666666666666666666666666602-6666666666666602-01",
+        "schemaSubject": "ecom.notifications.v1-notifications.notification.failed.v1-value",
+        "payload": {
+          "notificationId": "ntf_6002",
+          "channel": "EMAIL",
+          "templateRef": "order-failed-v1",
+          "targetRef": "cust_9002",
+          "attempts": 3,
+          "status": "FAILED",
+          "reasonCode": "PROVIDER_TIMEOUT"
+        }
+      }
+    },
+    {
+      "eventType": "analytics.sales.aggregated.v1",
+      "topic": "ecom.analytics.v1",
+      "subject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+      "key": "USD-2026-12-20",
+      "headers": {
+        "eventId": "77777777-7777-4777-8777-777777777701",
+        "eventType": "analytics.sales.aggregated.v1",
+        "correlationId": "corr-analytics-7001",
+        "schemaSubject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+        "traceparent": "00-77777777777777777777777777777701-7777777777777701-01"
+      },
+      "envelope": {
+        "eventId": "77777777-7777-4777-8777-777777777701",
+        "eventType": "analytics.sales.aggregated.v1",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-20T10:06:01Z",
+        "producer": "analytics-service",
+        "aggregateType": "SalesProjection",
+        "aggregateId": "USD-2026-12-20",
+        "correlationId": "corr-analytics-7001",
+        "causationId": null,
+        "traceparent": "00-77777777777777777777777777777701-7777777777777701-01",
+        "schemaSubject": "ecom.analytics.v1-analytics.sales.aggregated.v1-value",
+        "payload": {
+          "windowStart": "2026-12-20T00:00:00Z",
+          "windowEnd": "2026-12-21T00:00:00Z",
+          "currency": "USD",
+          "orderCount": 42,
+          "grossMinor": 1091916
+        }
+      }
+    }
+  ]
+}

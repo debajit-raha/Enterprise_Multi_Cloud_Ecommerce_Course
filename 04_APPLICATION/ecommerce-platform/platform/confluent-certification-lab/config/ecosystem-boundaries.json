@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "reference": "63",
+  "scope": "Conceptual comparison boundaries only. No connector, ksqlDB query, Flink job, Confluent Cloud resource, Schema Registry deployment, broker or security configuration is executed or verified.",
+  "cloudActions": "NOT EXECUTED",
+  "connectorsDefaultEnabled": false,
+  "nonEquivalenceWarnings": [
+    "Kafka Connect, ksqlDB and Flink solve different integration, stream-processing and stateful-computation problems; none is a drop-in substitute for another.",
+    "Managed Confluent Cloud features depend on tier, region and official availability; no parity, SLA or pricing claim is made.",
+    "A Kafka broker acknowledgement, a connector sink acknowledgement and an application transaction are different delivery boundaries.",
+    "Schema compatibility settings constrain evolution; they do not validate business semantics or data quality.",
+    "ACL, RBAC, SASL, TLS and private networking are separate control layers; enabling one does not verify the others."
+  ],
+  "noClaims": {
+    "benchmarkClaimed": false,
+    "priceQuoteIncluded": false,
+    "slaClaimed": false,
+    "examGuarantee": false,
+    "featureParityClaimed": false
+  },
+  "boundaries": [
+    {
+      "id": "apache-kafka-core",
+      "component": "Apache Kafka broker and client protocols",
+      "whatItIs": "Distributed commit log with topics, partitions, replication, producers, consumers, consumer groups and transactions.",
+      "localDrillBoundary": "Deterministic in-process simulation of configs, ISR outcomes, producer sequences, consumer assignments, retention/compaction and offsets.",
+      "notExecutedBoundary": "No broker process, KRaft controller, wire-protocol client, disk I/O, network latency or real fault injection was executed for this reference.",
+      "examTrap": "Confusing min.insync.replicas with replication factor, or assuming acks=all alone guarantees durability without enough in-sync replicas.",
+      "nonEquivalenceWarning": "Simulator arithmetic and state machines are not broker measurements or production behavior.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "confluent-cloud",
+      "component": "Confluent Cloud managed Kafka and control plane",
+      "whatItIs": "Managed Kafka service with control-plane resources, tiers, networking options and managed governance features.",
+      "localDrillBoundary": "Offline catalog and planning from repository contracts; reference 62 approval gate and evidence fields remain plan-only.",
+      "notExecutedBoundary": "No Confluent Cloud environment, cluster, topic, subject, service account, ACL, network, connector, API key or billing call exists or was verified.",
+      "examTrap": "Assuming self-managed configs such as broker-side replication factor arguments map one-to-one to managed cluster Terraform resources or tier capabilities.",
+      "nonEquivalenceWarning": "Tier, region, pricing, availability and SLA behavior must be verified from current official docs before any decision.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "schema-registry",
+      "component": "Schema Registry and schema evolution",
+      "whatItIs": "Subject-based schema store enforcing compatibility policies during producer/consumer evolution.",
+      "localDrillBoundary": "Compact JSON Schema subset validation, 21 repository subjects and 8 evolution cases evaluated in memory under BACKWARD_TRANSITIVE.",
+      "notExecutedBoundary": "No live registry, serializer, REST call, RBAC policy, Avro or Protobuf compatibility check was executed.",
+      "examTrap": "Assuming default TopicNameStrategy matches the repository composite topic-record subject pattern, or lowering compatibility to bypass a 409.",
+      "nonEquivalenceWarning": "A subset compatibility checker is not proof of real registry behavior for every schema feature or format.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "kafka-connect",
+      "component": "Kafka Connect and managed connectors",
+      "whatItIs": "Framework and managed connectors for source/sink integration with external systems using converter and transform pipelines.",
+      "localDrillBoundary": "Conceptual boundary only; connectors remain optional and disabled by default in reference 62 templates.",
+      "notExecutedBoundary": "No connector plugin, worker, managed connector, converter, SMT, dead-letter queue or connector billing was executed or verified.",
+      "examTrap": "Choosing Connect for arbitrary stateful stream joins or assuming connectors are free or enabled by default.",
+      "nonEquivalenceWarning": "Connector capability, exactly-once support, pricing and dead-letter behavior are connector-specific and unverified here.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "ksqldb",
+      "component": "ksqlDB stream processing",
+      "whatItIs": "SQL-based stream processing over Kafka topics with streams, tables, joins, aggregations and persistent queries.",
+      "localDrillBoundary": "Conceptual boundary only; no ksqlDB server, query, stream, table or push query was created or executed.",
+      "notExecutedBoundary": "No ksqlDB availability, syntax, state-store behavior, query capacity or billing was verified.",
+      "examTrap": "Assuming SQL stream processing provides the same operational model as a Kafka client or a full Flink application.",
+      "nonEquivalenceWarning": "ksqlDB and Flink overlap in some processing tasks but differ in engine, state, deployment and supported operations; no parity claim is made.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "apache-flink",
+      "component": "Apache Flink and managed Flink options",
+      "whatItIs": "Distributed stateful stream-processing engine with event time, watermarks, checkpointing and rich windowing.",
+      "localDrillBoundary": "Conceptual boundary only; repository analytics Flink projection jobs are referenced as platform context, not run here.",
+      "notExecutedBoundary": "No Flink job, checkpoint, savepoint, state backend, parallelism experiment, managed Flink resource or billing action was executed.",
+      "examTrap": "Using Kafka transactions or consumer commits as a substitute for Flink checkpoint/sink exactly-once design without checking end-to-end semantics.",
+      "nonEquivalenceWarning": "Flink processing guarantees depend on source, operator state, checkpointing and sink idempotence/transactions; no generic exactly-once claim is made.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "acl-sasl-tls-security",
+      "component": "Kafka ACLs, SASL, TLS and private networking",
+      "whatItIs": "Separate authorization, authentication, transport encryption and private connectivity layers for client and operator access.",
+      "localDrillBoundary": "Offline ACL evaluation from reference 62 identity rows plus validation gates for SASL_SSL/SCRAM/TLS and private-network decisions.",
+      "notExecutedBoundary": "No real principal, SASL handshake, TLS truststore, DNS resolution, PrivateLink attachment, peering route, Schema Registry RBAC or cloud IAM policy was verified.",
+      "examTrap": "Thinking a Kafka ACL grants Schema Registry access, or that private DNS works without attachment/peering, routes, resolver rules and approval.",
+      "nonEquivalenceWarning": "Control-plane IAM, Kafka ACL/RBAC, Schema Registry RBAC and network policy are distinct; simulating one does not prove the others.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    },
+    {
+      "id": "certification-governance",
+      "component": "Certification study governance and evidence",
+      "whatItIs": "Local study plan, hands-on drills, troubleshooting runbooks, redacted evidence templates and honest gap tracking.",
+      "localDrillBoundary": "Official guide verification procedure, 14 local simulator drills, 12 troubleshooting cases, 12-stage Console study path and teardown/residual plan.",
+      "notExecutedBoundary": "Current official guides, exam versions, blueprint weights, registration rules, prices and pass outcomes were not verified or guaranteed.",
+      "examTrap": "Treating local study percentages as official blueprint weights or treating simulator success as an exam-pass prediction.",
+      "nonEquivalenceWarning": "This lab teaches repository-specific reasoning; it contains no exam question bank and promises no certification outcome.",
+      "parityClaimed": false,
+      "cloudStatus": "NOT EXECUTED"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "planVersion": 1,
+  "reference": "63",
+  "scope": "Ordered teardown and residual plan for certification drills. Local simulator drills create no cloud resource and only require temporary evidence removal. Any cloud-lab drill can run only after reference 62 written approval plus real cloud evidence, and must follow the combined order below. Every cloud step is NOT EXECUTED.",
+  "cloudActions": "NOT EXECUTED",
+  "billingLagPossible": true,
+  "zeroCostClaimed": false,
+  "localOnlyNote": "The deterministic local drills operate in memory. Local hygiene is limited to removing temporary JSON/SVG evidence or rendering output and confirming no __pycache__, state, plan, tfvars, backend, log or database residue remains.",
+  "reference62Subsequence": [
+    "connectors-optional",
+    "kafka-topics",
+    "schema-subjects",
+    "kafka-acls",
+    "service-accounts",
+    "network-dns-attachments",
+    "kafka-cluster",
+    "environment",
+    "residual-check"
+  ],
+  "order": [
+    {
+      "step": 1,
+      "id": "local-temp-evidence",
+      "scope": "LOCAL_ONLY",
+      "label": "Temporary local evidence and render output",
+      "resource": "Temporary JSON evidence, SVG renders and any operator scratch files outside the repository",
+      "required": false,
+      "teardownAction": "Remove temporary local evidence/render files after redacted values are recorded; confirm no cache, DB, log, state, plan, tfvars or backend file remains in the package.",
+      "operatorCheck": "Temporary paths are absent and package hygiene scan is clean; no cloud call is involved.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 2,
+      "id": "connectors-optional",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Optional connectors",
+      "resource": "Any separately approved confluent_connector resource; absent by default in reference 62",
+      "required": false,
+      "teardownAction": "Delete every separately approved connector first or confirm none exists; Connector remains optional and disabled by default.",
+      "operatorCheck": "Connector inventory is empty or every approved connector is deleted before topics and cluster.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 3,
+      "id": "drill-consumer-groups",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Certification drill consumer groups and offsets",
+      "resource": "Time-boxed drill consumer groups, committed offsets and any DLQ replay consumer group created only under separate approval",
+      "required": false,
+      "teardownAction": "Delete drill consumer groups after lag/offset evidence is captured and before ACLs or service accounts are removed; never delete runtime service groups.",
+      "operatorCheck": "Group listing shows no certification drill group remains and runtime group ownership is unchanged.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 4,
+      "id": "kafka-topics",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Kafka topics including poison/DLQ drill records",
+      "resource": "The eleven managed catalog topics and any separately approved synthetic compaction drill topic",
+      "required": true,
+      "teardownAction": "Delete lab topics after drill group cleanup and before schema subjects; verify only approved broker-internal topics remain.",
+      "operatorCheck": "Topic listing shows no lab ecom.* topic or approved synthetic drill topic remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 5,
+      "id": "schema-subjects",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Schema Registry subjects and versions",
+      "resource": "Twenty-one repository subjects plus any separately approved breaking-probe subject",
+      "required": true,
+      "teardownAction": "Remove lab subject configs and versions with soft-delete awareness; hard delete only under separate written approval.",
+      "operatorCheck": "Subject listing shows no lab subject remains; any soft-deleted or retained subject has explicit owner and expiry.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 6,
+      "id": "kafka-acls",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Kafka ACLs",
+      "resource": "Sixty-three runtime ACL rows plus any time-boxed drill ACL granted under separate approval",
+      "required": true,
+      "teardownAction": "Remove explicit ACL rows after subjects and before service accounts; revoke any drill-only ACL first.",
+      "operatorCheck": "ACL listing shows no lab principal, topic, group or cluster row remains; no wildcard ACL was ever created.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 7,
+      "id": "service-accounts",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Service accounts and API keys",
+      "resource": "Nine runtime service accounts plus out-of-band API keys and Vault reference 43 leases",
+      "required": true,
+      "teardownAction": "Delete runtime service accounts after ACL removal; revoke/delete API keys, leases and Vault-injected environment values; rotate any shared operator credentials.",
+      "operatorCheck": "Service account and API-key inventory show no lab identity or key; Vault leases are revoked and shell environment values removed.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 8,
+      "id": "network-dns-attachments",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Network, PrivateLink/peering attachments and DNS",
+      "resource": "Conditional network/attachment/peering resources plus any approval-time DNS records or customer route changes",
+      "required": false,
+      "teardownAction": "Delete approved attachments, peering and network after service accounts; remove DNS records or customer-side route changes or record an approved retained owner.",
+      "operatorCheck": "Network/attachment/DNS inventory shows no lab resource; customer cloud change is reverted or explicitly approved/retained.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 9,
+      "id": "kafka-cluster",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Kafka cluster",
+      "resource": "Disposable approved Confluent Cloud Kafka cluster",
+      "required": true,
+      "teardownAction": "Delete the approved lab cluster after drill groups, topics, subjects, ACLs, accounts and network resources are gone.",
+      "operatorCheck": "Cluster inventory shows no lab cluster remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 10,
+      "id": "environment",
+      "scope": "APPROVED_CLOUD_ONLY",
+      "label": "Environment",
+      "resource": "Disposable approved Confluent Cloud environment and Stream Governance resources",
+      "required": true,
+      "teardownAction": "Delete the lab environment last after the cluster and network resources are gone.",
+      "operatorCheck": "Environment inventory shows no lab environment remains.",
+      "status": "NOT EXECUTED"
+    },
+    {
+      "step": 11,
+      "id": "residual-check",
+      "scope": "ALWAYS",
+      "label": "Residual inventory, billing-lag review and evidence hygiene",
+      "resource": "Post-teardown inventory, scheduled billing/usage review and local evidence cleanup",
+      "required": true,
+      "teardownAction": "Run the residual checklist, schedule billing/usage review because charges can lag teardown, remove temporary evidence and record owner sign-off.",
+      "operatorCheck": "Residual inventory clean or retained resources have owner/expiry/budget approval; billing-lag review scheduled; zero cost never claimed.",
+      "status": "NOT EXECUTED"
+    }
+  ],
+  "residualChecklist": [
+    "No optional connector exists; any separately approved connector is deleted and included in billing review.",
+    "No certification drill consumer group or committed offset remains; runtime service groups are unchanged.",
+    "No lab ecom.* topic or approved synthetic drill topic remains, including poison/DLQ test records.",
+    "No lab Schema Registry subject, schema version or breaking-probe subject remains; soft-deleted/retained items have explicit approval and owner.",
+    "No lab Kafka ACL row or time-boxed drill ACL remains; no wildcard ACL was created.",
+    "No lab service account, API key or Vault-injected credential remains; keys and leases are revoked and shared credentials rotated if exposed.",
+    "No lab network, PrivateLink attachment, peering, DNS record or customer-side route change remains unless separately approved with owner and expiry.",
+    "No lab Kafka cluster or environment remains.",
+    "Billing/usage review is scheduled after teardown because billing can lag; no zero-cost claim is made.",
+    "Temporary local evidence and render files are removed; no credential, state, plan, tfvars, backend file, cache, log, database or PII remains."
+  ]
+}
